@@ -3,7 +3,7 @@ updated: 2026-10-15
 ---
 # System discovery
 
-This page explains what the `from`, `ip`, `cache`, `bext`, `toram`, and `toram=full` boot parameters change. It is intended for custom boot entries, network boot, and troubleshooting. Most users can select a normal entry in the boot menu without setting these parameters manually.
+This page explains what the `from`, `bootuuid`, `ip`, `cache`, `bext`, `toram`, and `toram=full` boot parameters change. It is intended for custom boot entries, network boot, and troubleshooting. Most users can select a normal entry in the boot menu without setting these parameters manually.
 
 After the bootloader loads the kernel and initramfs, the initramfs must locate the MiniOS data tree that supplies the `.sb` system modules. This happens before the normal userspace network stack, desktop, and persistent session are active.
 
@@ -20,6 +20,7 @@ Finding a drive does not prove that the module set is complete, and finding the 
 | `from=PATH` | Look for MiniOS in a particular directory or ISO instead of accepting the first matching local source. | Boot an ISO stored on a disk or use a nonstandard directory. |
 | `from=askdisk` | Open an interactive selector for the partition that contains MiniOS. | Several connected drives contain possible sources. |
 | `from=http://...` | Mount an ISO from a plain HTTP server. | Controlled network boot where the running system may continue to depend on the server. |
+| `bootuuid=UUID` | Prefer the device with this filesystem UUID during automatic local discovery. Ignored with explicit `from=` or networking. | Prefer the boot device when several drives contain MiniOS. |
 | `ip=...` | Use early static networking. Without an HTTP `from=`, it selects PXE data download and skips local drives. | PXE deployment or static addressing for an HTTP ISO. |
 | `cache=MB` | Allocate an httpfs cache for an HTTP ISO. It does not guarantee that the complete ISO is downloaded. | Reduce repeated reads from an HTTP source. |
 | `bext=EXTENSION` | Search for module filenames with another extension instead of `.sb`. | Specialized images only; it does not convert modules. |
@@ -45,7 +46,9 @@ This order has two important consequences:
 
 ## Local discovery
 
-Without an HTTP source or nonempty `ip=`, MiniOS makes 45 discovery passes, approximately one per second. Each pass refreshes device nodes and obtains block device candidates from `blkid`. If `/dev/mapper/ventoy` exists, that ISO mapping is tried first; remaining candidates are sorted by device name and duplicates removed. The first qualifying MiniOS source is retained. This prevents replacement modules on the Ventoy data partition from being mistaken for the main ISO source.
+Without an HTTP source or nonempty `ip=`, MiniOS makes 45 discovery passes, approximately one per second. Each pass refreshes device nodes and obtains block device candidates from `blkid`. Ordinarily, if `/dev/mapper/ventoy` exists, that ISO mapping is tried first; remaining candidates are sorted by device name and duplicates removed. The first qualifying MiniOS source is retained. This ordering prevents replacement modules on the Ventoy data partition from being mistaken for the main ISO source.
+
+When neither an explicit `from=` nor networking is used, `bootuuid=UUID` is an optional filesystem UUID hint. MiniOS resolves it with `blkid -U`. An active `/dev/mapper/ventoy` remains first, followed by the preferred UUID device and then ordinary candidates. This preserves the ISO as the main source when its backing partition contains replacement bundles. If the UUID is not yet found, discovery waits for up to three early attempts before proceeding with the ordinary scan; an active Ventoy mapping suppresses this delay. The hint does not require the preferred device to contain a qualifying source and does not prevent fallback to other candidates.
 
 If `from=` is empty, the path tested on each filesystem is `minios`. A source qualifies when either that directory or its immediate `modules/` subdirectory contains at least one file whose extension is `.sb` by default. The `bext=` parameter changes the extension used by this test. Discovery does not validate that the found module set is complete or bootable.
 
@@ -135,6 +138,8 @@ MiniOS configures the first detected non-loopback interface without proving it h
 ## Copying and detaching with `toram=full`
 
 `toram=full` matters to discovery because it may remove the continuing dependency on the selected source. After discovering the source and any external MiniOS tree, it copies system data into RAM and then tries to unmount the source and move the RAM copy into its place. Only a successful unmount and move detach that source; ISO host filesystems and Ventoy mappings also need to be released.
+
+After system RAM-copy handling, `/run/initramfs/minios-data-path` records the absolute path of the active MiniOS data tree. This may be the RAM staging path if moving the copy into place fails; it is not proof that the original source has detached.
 
 Sharp limitations:
 

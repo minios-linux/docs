@@ -102,7 +102,7 @@ A current image is organized as follows. Optional directories appear only when t
     `-- log/                       optional exported boot logs
 ```
 
-The booted paths under `/run/initramfs/memory/` are implementation mounts, not a second persistent copy of this tree.
+The booted paths under `/run/initramfs/memory/` are implementation mounts, not a second persistent copy of this tree. After system `toram` handling, `/run/initramfs/minios-data-path` records the absolute path of the active MiniOS data tree, which can be RAM-backed. This marker does not by itself establish durability or successful source detachment.
 
 ## Related documentation
 
