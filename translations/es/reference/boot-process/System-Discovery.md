@@ -1,12 +1,12 @@
 ---
-updated: 2026-10-15
+updated: 2026-11-30
 ---
 
-# Descubrimiento del sistema
+# Detección del sistema
 
-Esta página explica qué modifican los parámetros de arranque `from`, `ip`, `cache`, `bext`, `toram` y `toram=full`. Está dirigida a entradas de arranque personalizadas, arranque por red y resolución de problemas. La mayoría de los usuarios pueden seleccionar una entrada normal en el menú de arranque sin configurar estos parámetros manualmente.
+Esta página explica qué cambian `from`, `bootuuid`, `ip`, `cache`, `bext`, `toram`, y `toram=full`los parámetros de arranque. Está dirigida a entradas de arranque personalizadas, al arranque por red y a la resolución de problemas. La mayoría de los usuarios pueden seleccionar una entrada normal en el menú de arranque sin configurar estos parámetros manualmente.
 
-Después de que el gestor de arranque carga el kernel y el initramfs, el initramfs debe localizar el árbol de datos MiniOS que proporciona los módulos del sistema `.sb`. Esto ocurre antes de que estén activos la pila de red de usuarios, el entorno gráfico y la sesión persistente.
+Una vez que el cargador de arranque carga el kernel y el initramfs, este último debe localizar el árbol de datos MiniOS que proporciona los `.sb` módulos del sistema. Esto ocurre antes de que estén activos la pila de red normal del espacio de usuario, el escritorio y la sesión persistente.
 
 ## En términos sencillos
 
@@ -14,19 +14,20 @@ MiniOS necesita encontrar el directorio que contiene sus módulos de sistema. No
 
 Encontrar una unidad no garantiza que el conjunto de módulos esté completo, y encontrar los archivos de sistema no habilita la persistencia. Son pasos de inicio separados.
 
-## Parámetros explicados
+## Explicación de los parámetros
 
-| Parámetro | Qué indica MiniOS | Uso típico |
+| Parámetro | Qué indica MiniOS | Uso habitual |
 |---|---|---|
-| `from=PATH` | Busca MiniOS en un directorio específico o en una ISO en lugar de aceptar la primera fuente local coincidente. | Arrancar una ISO almacenada en un disco o usar un directorio no estándar. |
-| `from=askdisk` | Abre un selector interactivo para la partición que contiene MiniOS. | Hay varias unidades conectadas que contienen posibles fuentes. |
-| `from=http://...` | Monta una ISO desde un servidor HTTP simple. | Arranque de red controlado donde el sistema en ejecución puede seguir dependiendo del servidor. |
-| `ip=...` | Usa red estática temprana. Sin un HTTP `from=`, selecciona la descarga de datos PXE y omite las unidades locales. | Despliegue PXE o direccionamiento estático para una ISO HTTP. |
-| `cache=MB` | Asigna una caché httpfs para una ISO HTTP. No garantiza que la ISO completa se descargue. | Reduce las lecturas repetidas desde una fuente HTTP. |
-| `bext=EXTENSION` | Busca nombres de archivos de módulos con otra extensión en lugar de `.sb`. | Solo para imágenes especializadas; no convierte módulos. |
-| `toram` o `toram=full` | Copia los datos del sistema MiniOS detectados, incluyendo entradas ocultas de nivel superior pero excluyendo `changes/`, en RAM e intenta desmontar la fuente. La copia de sesión utiliza `perchtoram` por separado. La forma simple significa `full`. | Operación RAM en una máquina con suficiente memoria. |
+| `from=PATH` | Busca MiniOS en un directorio o ISO específico, en lugar de aceptar la primera fuente local que coincida. | Arrancar desde un ISO almacenado en un disco o usar un directorio no estándar. |
+| `from=askdisk` | Abrir un selector interactivo para elegir la partición que contiene MiniOS. | Hay varias unidades conectadas que contienen posibles fuentes. |
+| `from=http://...` | Montar un ISO desde un servidor HTTP sin cifrar. | Arranque controlado por red en el que el sistema en ejecución puede seguir dependiendo del servidor. |
+| `bootuuid=UUID` | Dar preferencia al dispositivo con este UUID del sistema de archivos durante la detección local automática. Se ignora si se especifica `from=` explícitamente o se usa la red. | Dar preferencia al dispositivo de arranque si varias unidades contienen MiniOS. |
+| `ip=...` | Usar la configuración estática de red anticipada. Si no se especifica un `from=`, se selecciona la descarga de datos PXE y se omiten las unidades locales. | Implementación mediante PXE o direccionamiento estático para un ISO HTTP. |
+| `cache=MB` | Asignar una caché httpfs para un ISO HTTP. Esto no garantiza que se descargue el ISO completo. | Reducir las lecturas repetidas desde una fuente HTTP. |
+| `bext=EXTENSION` | Buscar nombres de archivo de módulos con otra extensión en lugar de `.sb`. | Solo para imágenes especializadas; no convierte módulos. |
+| `toram` o `toram=full` | Copiar los datos del sistema detectados de MiniOS, incluidas las entradas ocultas del nivel superior, pero sin incluir `changes/`, en RAM e intentar desconectar la fuente. La copia de la sesión usa `perchtoram` por separado. La forma sin argumentos significa `full`. | Operación RAM en una máquina con suficiente memoria. |
 
-Si el arranque local por USB se detiene antes de que aparezca el escritorio, primero elimina los valores personalizados de `from=` y `ip=`. Un valor no vacío accidental de `ip=` impide el descubrimiento de la unidad local, mientras que un valor incorrecto de `from=` puede hacer que MiniOS busque una ruta que no existe.
+Si el arranque local desde USB se detiene antes de que aparezca el escritorio, elimina primero los valores personalizados de `from=` y `ip=`. Un valor no vacío accidental de `ip=` impide detectar las unidades locales, mientras que un valor incorrecto de `from=` puede hacer que MiniOS busque una ruta que no existe.
 
 ## Precedencia de fuentes
 
@@ -44,13 +45,15 @@ Este orden tiene dos consecuencias importantes:
 - `from=http://...` tiene prioridad sobre `ip=`. El parámetro opcional `ip=` luego proporciona direccionamiento estático para la conexión ISO HTTP.
 - Un `ip=` no vacío tiene prioridad sobre cualquier valor local de `from=`, incluyendo dispositivo, directorio, ruta de ISO o `askdisk`. No uses `ip=` solo para configurar la red de un sistema arrancado localmente.
 
-## Descubrimiento local
+## Detección local
 
-Sin una fuente HTTP ni un `ip=` no vacío, MiniOS realiza 45 pasadas de descubrimiento, aproximadamente una por segundo. Cada pasada actualiza los nodos de dispositivos y obtiene candidatos de dispositivos de bloque desde `blkid`. Si `/dev/mapper/ventoy` existe, primero se prueba ese mapeo ISO; los candidatos restantes se ordenan por nombre de dispositivo y se eliminan los duplicados. Se conserva la primera fuente MiniOS que cumpla los requisitos. Esto evita que los módulos de reemplazo en la partición de datos Ventoy sean confundidos con la fuente ISO principal.
+Si no se usa una fuente HTTP ni una `ip=` no vacía, MiniOS realiza 45 pasadas de detección, aproximadamente una por segundo. En cada pasada actualiza los nodos de dispositivo y obtiene candidatos de dispositivos de bloque de `blkid`. Normalmente, si existe `/dev/mapper/ventoy`, se prueba primero esa asignación ISO; los candidatos restantes se ordenan por nombre de dispositivo y se eliminan los duplicados. Se conserva la primera fuente MiniOS válida. Este orden evita confundir los módulos de reemplazo de la partición de datos Ventoy con la fuente ISO principal.
 
-Si `from=` está vacío, la ruta que se prueba en cada sistema de archivos es `minios`. Una fuente es válida cuando ese directorio o su subdirectorio inmediato `modules/` contiene al menos un archivo cuya extensión sea `.sb` por defecto. El parámetro `bext=` permite cambiar la extensión utilizada en esta prueba. El descubrimiento no valida que el conjunto de módulos encontrado esté completo o sea arrancable.
+Cuando no se usa ni `from=` explícita ni la red, `bootuuid=UUID` es una sugerencia opcional de UUID del sistema de archivos. MiniOS la resuelve con `blkid -U`. Una `/dev/mapper/ventoy` activa sigue teniendo prioridad, seguida del dispositivo UUID preferido y, después, de los candidatos habituales. Así, la ISO se mantiene como fuente principal cuando su partición subyacente contiene paquetes de reemplazo. Si aún no se encuentra el UUID, la detección espera hasta tres intentos iniciales antes de continuar con el análisis habitual; una asignación Ventoy activa suprime esta demora. La sugerencia no exige que el dispositivo preferido contenga una fuente válida ni impide recurrir a otros candidatos.
 
-Cada candidato se monta inicialmente en modo solo lectura. Una vez validado, MiniOS intenta que ese punto de montaje de datos sea escribible, pero si no es posible, esto no descarta una fuente válida.
+Si `from=` está vacío, MiniOS comprueba el directorio `minios` en cada sistema de archivos candidato. Al menos el nombre de un paquete debe coincidir con `*.sb` directamente en ese directorio (`bext=` cambia la extensión). Se omiten las unidades que solo contienen `minios/modules/50-extra.sb`; los complementos se tienen en cuenta [durante la carga de módulos](/reference/boot-process/Module-Loading), una vez seleccionada la fuente del sistema. Encontrar un paquete en el nivel superior no demuestra que el conjunto esté completo ni que permita arrancar el sistema.
+
+Cada candidato se monta inicialmente como de solo lectura. Cuando cumple los requisitos, MiniOS intenta habilitar la escritura en ese montaje de datos seleccionado, pero no poder hacerlo no invalida una fuente que, por lo demás, sea válida.
 
 ### Formatos locales de `from=`
 
@@ -133,18 +136,20 @@ No se admiten formatos genéricos de kernel o dracut como `ip=dhcp` y `ip=:::::e
 
 MiniOS configura la primera interfaz detectada que no sea loopback sin comprobar si tiene enlace activo. Primero solicita `PXEFILELIST` y los archivos MiniOS listados vía HTTP desde el servidor. TFTP es un recurso limitado de respaldo: solo se selecciona cuando la solicitud HTTP inicial de `PXEFILELIST` falla. No es conmutación general de interfaz, ni recurso local, ni recuperación ante cualquier fallo parcial de descarga HTTP.
 
-## Copiar y desvincular con `toram=full`
+## Copiar y desacoplar con `toram=full`
 
-`toram=full` es relevante para el descubrimiento porque puede eliminar la dependencia continua de la fuente seleccionada. Después de detectar la fuente y cualquier árbol externo MiniOS, se copian los datos del sistema en RAM y luego se intenta desmontar la fuente y mover la copia RAM a su lugar. Solo un desmontaje y traslado exitosos desvinculan esa fuente; los sistemas de archivos ISO host y los mapeos Ventoy también deben ser liberados.
+`toram=full` es importante para el proceso de descubrimiento, porque puede eliminar la dependencia continua del origen seleccionado. Tras descubrir el origen y cualquier árbol externo MiniOS, copia los datos del sistema en RAM y luego intenta desmontar el origen y mover la copia RAM a su lugar. Solo si el desmontaje y el traslado se completan correctamente se desacopla ese origen; también es necesario liberar los sistemas de archivos del host ISO y las asignaciones Ventoy.
+
+Tras gestionar la copia RAM del sistema, `/run/initramfs/minios-data-path` registra la ruta absoluta del árbol de datos MiniOS activo. Puede tratarse de la ruta de preparación RAM si falla el traslado de la copia a su ubicación; esto no demuestra que el origen original se haya desacoplado.
 
 Limitaciones importantes:
 
-- No hay una comprobación previa que verifique si el espacio disponible en RAM puede alojar la copia.
-- La copia completa del sistema incluye entradas ocultas de nivel superior y omite `changes/` independientemente de si se solicitó persistencia. Un árbol externo MiniOS detectado se copia sobre el árbol de origen, incluyendo los módulos de reemplazo.
-- Los contenedores de sesión compatibles se copian por separado con `perchtoram=trim|full`; `perchtoram=off` mantiene la dependencia de almacenamiento. Las sesiones nativas tienen una limitación adicional descrita en [Modos de arranque](/using-minios/Boot-Modes).
-- Los errores durante la copia del sistema llevan al proceso fatal de initramfs. Si falla el desmontaje o el traslado, la fuente original puede quedar montada mientras el arranque utiliza la ruta de staging RAM. No asuma que `toram=full` hace segura la extracción o la pérdida de red; verifique que la desvinculación se haya realizado.
+- No se comprueba antes de empezar si el RAM disponible tiene espacio suficiente para la copia.
+- La copia completa del sistema incluye las entradas ocultas del nivel superior y omite `changes/` independientemente de si se solicitó la persistencia. El árbol externo MiniOS detectado se copia sobre el árbol de origen, incluidos los módulos de reemplazo.
+- Los contenedores de sesión compatibles se copian por separado con `perchtoram=trim|full`; `perchtoram=off` conserva la dependencia del almacenamiento. Las sesiones nativas tienen otra limitación, descrita en [Modos de arranque](/using-minios/Boot-Modes).
+- Los errores al copiar el sistema llevan a la ruta de inicialización fatal de initramfs. Si falla el desmontaje o el traslado, el origen original puede seguir montado mientras el arranque utiliza la ruta de preparación RAM. No des por sentado que `toram=full` hace que sea seguro retirar el dispositivo o perder la conexión de red; verifica que se haya desacoplado.
 
-Consulte [Persistencia de initrd](/reference/boot-process/Persistence-Internals) antes de combinar `toram` con `perch` o `perchdir`.
+Consulta [Persistencia en initrd](/reference/boot-process/Persistence-Internals) antes de combinar `toram` con `perch` o `perchdir`.
 
 ## Fallos y diagnóstico
 

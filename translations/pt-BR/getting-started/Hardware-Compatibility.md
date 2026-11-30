@@ -1,5 +1,5 @@
 ---
-updated: 2026-10-15
+updated: 2026-11-30
 ---
 
 # Compatibilidade de hardware
@@ -75,12 +75,14 @@ Para o uso normal da rede após a inicialização, MiniOS usa o NetworkManager. 
 
 ## Armazenamento
 
-Para uma inicialização em tempo real MiniOS, o controlador de armazenamento é importante em dois momentos: o firmware precisa conseguir iniciar o carregador de inicialização, e o initramfs MiniOS precisa conseguir acessar o dispositivo que contém a`minios/` árvore de dados.
+Escolha a capacidade da unidade de acordo com o método de instalação. Para gravar uma imagem raw, o dispositivo precisa ter pelo menos o mesmo tamanho do arquivo ISO em bytes. Em uma instalação baseada em arquivos, reserve espaço para a árvore extraída e para as sessões e os arquivos que você pretende manter. Para Ventoy, reserve espaço para todas as ISOs e quaisquer imagens de persistência na partição de dados. O tamanho de uma única ISO não é um mínimo adequado para um sistema gravável de uso diário.
 
-MiniOS inclui intencionalmente apenas drivers de armazenamento selecionados no initramfs.
-Os builders atuais sempre incluem suporte a IDE/PATA/SATA, NVMe, SD/MMC, armazenamento USB/UAS e armazenamento Hyper-V. Standard, Toolbox e Ultra também adicionam suporte a VirtIO block/SCSI e VMware PVSCSI ao initramfs; Flux não.
+Em uma inicialização live de MiniOS, o controlador de armazenamento é importante em dois momentos: o firmware precisa conseguir iniciar o carregador de inicialização, e o initramfs de MiniOS precisa então conseguir detectar o dispositivo que contém a `minios/` árvore de dados.
 
-A árvore completa de módulos do kernel contém drivers de armazenamento adicionais que não estão disponíveis durante a descoberta inicial de origem MiniOS. Se o menu de inicialização aparecer, mas MiniOS não encontrar seus módulos, consulte [Descoberta de sistemas no initrd](/reference/boot-process/System-Discovery).
+MiniOS inclui intencionalmente apenas alguns drivers de armazenamento no initramfs.
+Os builders atuais sempre incluem suporte a IDE/PATA/SATA, NVMe, SD/MMC, armazenamento em massa USB/UAS e armazenamento Hyper-V. Standard, Toolbox e Ultra também adicionam suporte a VirtIO block/SCSI e VMware PVSCSI ao initramfs; Flux não.
+
+A árvore completa de módulos do kernel contém drivers de armazenamento adicionais que não estão disponíveis durante a detecção inicial de dispositivos de origem do MiniOS. Se o menu de inicialização aparecer, mas MiniOS não encontrar os módulos, consulte [Detecção do sistema pelo initrd](/reference/boot-process/System-Discovery).
 
 ## Máquinas virtuais
 

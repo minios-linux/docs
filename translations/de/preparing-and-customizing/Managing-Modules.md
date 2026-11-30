@@ -1,5 +1,5 @@
 ---
-updated: 2026-10-15
+updated: 2026-11-30
 program_commits:
     minios-module-manager: 356c7582cf81884d606da388c93c674bf32049ba
     minios-tools: bc6de2e7649ef7629fe6491b906de2290e394fd0
@@ -81,9 +81,12 @@ Das Ablegen eines Elements führt keinen Code aus und ändert weder Aktuell lauf
 
 ## Module erstellen
 
-MiniOS-Module sind schreibgeschützte SquashFS-Dateisystem-Abbilder, die üblicherweise mit der `.sb`-Erweiterung benannt werden. Beim Booten ordnet MiniOS die ausgewählten Module zu einem geschichteten Root-Dateisystem an. Dateien in einer höher priorisierten Schicht können Dateien aus niedrigeren Schichten ergänzen oder ausblenden. Diese modulare Live-Pipeline ist Teil der grundlegenden MiniOS-Architektur, wie beschrieben in [Über MiniOS](/getting-started/About-MiniOS) und [Boot-Modi](/using-minios/Boot-Modes). Nach der nativen Umwandlung wird das geschichtete `.sb`-Root durch ein konventionelles beschreibbares Debian-Dateisystem ersetzt. Die MiniOS-Modulverwaltung wird entfernt, da Modul-Workflows nicht mehr gelten, während die gewählte Desktop-Umgebung und normale Anwendungen als Standardpakete installiert bleiben.
+Wenn Sie Module mit Paketen aus einer älteren MiniOS-Version übernehmen, prüfen Sie deren Paketmetadaten. MiniOS 6 erwartet Änderungen unter `var/lib/dpkg/status.d/`; ein Modul mit einem alten, vollständigen `var/lib/dpkg/status` wird abgelehnt. Erstellen Sie es mit den aktuellen Tools aus den Originalpaketen oder dem Rezept neu. Ein Modul, das nur Dateien wie Grafiken enthält, benötigt keine dpkg-Einträge. Diese Regel gilt für Module, nicht für Backups einer beschreibbaren Sitzung.
 
-Diese Anleitung dokumentiert die aktuellen MiniOS Tools-Kommandozeilen-Workflows. Für die grafische Anwendung siehe [MiniOS-Modulmanager](/preparing-and-customizing/Managing-Modules). Für den vollständigen Image-Bauprozess und die Systemarchitektur siehe [MiniOS erstellen](/development/Building-MiniOS). Die beim Bau von MiniOS verwendeten Paketlisten sind in der [CondinAPT-Dokumentation](/development/CondinAPT) beschrieben.
+
+MiniOS-Module sind schreibgeschützte SquashFS-Dateisystemabbilder, die üblicherweise die Erweiterung `.sb` tragen. Beim Start ordnet MiniOS ausgewählte Module zu einem geschichteten Root-Dateisystem an. Dateien in einer höher priorisierten Ebene können Dateien aus niedrigeren Ebenen ergänzen oder ausblenden. Diese modulare Live-Pipeline ist Teil der grundlegenden MiniOS-Architektur, die unter [Über MiniOS](/getting-started/About-MiniOS) und [Startmodi](/using-minios/Boot-Modes) beschrieben wird. Nach der nativen Konvertierung wird das geschichtete `.sb` Root-Dateisystem durch ein herkömmliches beschreibbares Debian-Dateisystem ersetzt. Die MiniOS-Modulverwaltungssoftware wird entfernt, da Modul-Workflows nicht mehr benötigt werden. Die ausgewählte Desktop-Umgebung und gewöhnliche Anwendungen bleiben als normale Pakete installiert.
+
+Diese Anleitung beschreibt die aktuellen Befehlszeilen-Workflows der MiniOS Tools. Informationen zur grafischen Anwendung finden Sie unter [MiniOS-Modulmanager](/preparing-and-customizing/Managing-Modules)Den vollständigen Image-Erstellungsprozess und die Systemarchitektur beschreibt [MiniOS erstellen](/development/Building-MiniOS). Paketlisten, die beim Erstellen von MiniOS verwendet werden, sind in der [Dokumentation zu CondinAPT](/development/CondinAPT) beschrieben.
 
 ### Sicherheits- und Privilegiengrenzen
 

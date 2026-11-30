@@ -79,9 +79,9 @@ Durante o desligamento normal, o sistema em execução tem primeiro a oportunida
 
 Em seguida, o initramfs de desligamento desconecta dispositivos loop não utilizados, desmonta a raiz antiga e a camada gravável, marca como limpa uma sessão salva com sucesso, desmonta a mídia e fecha um mapeamento LUKS pertencente a MiniOS. A mídia óptica pode então ser ejetada antes de desligar ou reiniciar. Os salvamentos manuais e periódicos de SquashFS usam o mesmo backend de snapshot, mas somente a política de desligamento configurada impede a finalização como limpa quando falta um salvamento no desligamento.
 
-## Árvore da mídia
+## Árvore de mídia
 
-Uma imagem atual está organizada da seguinte forma. Os diretórios opcionais aparecem somente quando o recurso relacionado cria conteúdo.
+Uma imagem atual é organizada da seguinte forma. Os diretórios opcionais aparecem apenas quando o recurso relacionado cria conteúdo.
 
 ```text
 /
@@ -102,7 +102,7 @@ Uma imagem atual está organizada da seguinte forma. Os diretórios opcionais ap
     `-- log/                       optional exported boot logs
 ```
 
-Os caminhos inicializados em `/run/initramfs/memory/` são pontos de montagem da implementação, não uma segunda cópia persistente desta árvore.
+Os caminhos inicializados em `/run/initramfs/memory/` são pontos de montagem de implementação, não uma segunda cópia persistente desta árvore. Após o tratamento do sistema `toram` , `/run/initramfs/minios-data-path` registra o caminho absoluto da árvore de dados ativa MiniOS, que pode usar RAM. Esse marcador, por si só, não comprova a durabilidade nem o desanexamento bem-sucedido da origem.
 
 ## Documentação relacionada
 

@@ -1,5 +1,5 @@
 ---
-updated: 2026-10-15
+updated: 2026-11-30
 program_commits:
     minios-store: c3d0d31db7966cd7809f0f4ba1ca642133c8f07a
 ---
@@ -42,16 +42,11 @@ Une seule série d’installations par le service peut être exécutée à la fo
 
 ### Mode module
 
-Le mode module exécute `apt2sb` ou `script2sb` dans un environnement isolé de création de modules. Il écrit les fichiers `.sb` obtenus dans le premier emplacement accessible en écriture ci-dessous :
+Le mode module exécute `apt2sb` ou `script2sb` dans un environnement de compilation isolé. Sur un périphérique de démarrage inscriptible, Store place le `.sb` obtenu dans `modules/` sous l’arborescence live indiquée par `minios-data-path`. Il peut s’agir d’un répertoire différent de `minios/`habituellement utilisé lorsque vous démarrez avec `from=`.
 
-1. `/run/initramfs/memory/data/minios/modules`
-2. `/var/lib/minios-store/modules`
+Si Store ne peut pas vérifier qu’un périphérique de démarrage est inscriptible, par exemple après avoir copié le système sur RAM ou après avoir démarré depuis une image ISO en lecture seule, il utilise `/var/lib/minios-store/modules`. Utilisez **Ouvrir le dossier** pour trouver le résultat. Les fichiers qui s’y trouvent appartiennent à la session en cours : dans une session temporaire, ils disparaissent à l’arrêt. Pour conserver un module au prochain démarrage, utilisez l’option **Ajouter au prochain démarrage** de Module Manager sur un support inscriptible, ou copiez le fichier dans le répertoire `modules/` de l’arborescence live souhaitée avant l’arrêt. La création d’un module ne l’active pas dans la session en cours.
 
-Le premier chemin correspond au répertoire des modules de l’arborescence de données effective MiniOS. Lors d’un démarrage normal avec accès en écriture, il se trouve sur le stockage, mais après une `toram`copie système, il peut être adossé à RAM ; Store vérifie l’accès en écriture, pas la durabilité. Un module créé n’est pas activé dans la session en cours. Il ne sera chargé lors d’un démarrage ultérieur que s’il est copié sur un stockage durable `minios/modules/`et autorisé par les filtres de démarrage. Utilisez **Ajouter au prochain démarrage** ou `sudo sb next-boot add /path/to/module.sb`si un stockage durable adapté est disponible.
-
-Le second chemin est un emplacement de secours utilisé lorsque le répertoire normal des modules n’est pas accessible en écriture. Un module dans cet emplacement n’est pas automatiquement inclus dans le prochain démarrage actif. Utilisez `Open folder`, puis copiez le module terminé dans le répertoire `minios/modules` du support de démarrage MiniOS accessible en écriture avant de redémarrer.
-
-Un module combiné contient toutes les recettes sélectionnées. Avec un empaquetage séparé, une erreur peut affecter une recette, tandis que les modules achevés plus tôt dans le lot restent dans le répertoire cible.
+Un module combiné contient toutes les recettes sélectionnées. Avec un empaquetage séparé, un échec peut affecter une recette tandis que les modules terminés plus tôt dans le lot restent dans le répertoire cible.
 
 ### Mode système
 

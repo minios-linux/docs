@@ -1,5 +1,5 @@
 ---
-updated: 2026-10-15
+updated: 2026-11-30
 ---
 
 # Contenuti dei pacchetti e delle edizioni
@@ -233,40 +233,42 @@ Gli ambienti grafici condividono la base Xorg e di rendering riportata di seguit
 
 | Pacchetto | Standard | Toolbox | Ultra | Scopo o condizione |
 |---|:---:|:---:|:---:|---|
-| `thunar`, `thunar-volman` | Sì | Sì | Sì | File manager e integrazione dei supporti rimovibili |
-| `xfce4-panel`, `xfce4-session`, `xfce4-settings` | Sì | Sì | Sì | Le impostazioni usano il pacchetto adattato a MiniOS, con ridimensionamento automatico dell'interfaccia su Trixie/Excalibur |
-| `xfdesktop4`, `xfconf` | Sì | Sì | Sì | Desktop e servizio di configurazione; su Trixie/Excalibur integrazione del menu desktop tramite MiniOS |
-| `xfwm4-gl` / `xfwm4` | Condizionale | Condizionale | Condizionale | Su Trixie/Excalibur viene selezionato `xfwm4-gl` con OpenGL/XRender, effetti e Peek; nelle altre suite viene selezionato `xfwm4` |
-| `xfce4-tasklist-minios-plugin`, `xfce4-showdesktop-minios-plugin` | Condizionale | Condizionale | Condizionale | MiniOS barra delle applicazioni bloccata, anteprime raggruppate e barra Mostra desktop su Trixie/Excalibur |
-| `greybird-minios-gtk-theme` / `greybird-gtk-theme` | Condizionale | Condizionale | Condizionale | MiniOS tema chiaro/scuro, con il tema della distribuzione come alternativa se non disponibile |
+| `thunar`, `thunar-volman` | Sì | Sì | Sì | Gestione file e integrazione dei supporti rimovibili |
+| `xfce4-panel`, `xfce4-session`, `xfconf` | Sì | Sì | Sì | Pannello, sessione e servizio di configurazione |
+| `xfce4-settings-minios` / `xfce4-settings` | Condizionale | Condizionale | Condizionale | Trixie ed Excalibur richiedono `xfce4-settings-minios` per il ridimensionamento automatico dell'interfaccia; le altre suite richiedono `xfce4-settings` |
+| `xfdesktop4-minios` / `xfdesktop4` | Condizionale | Condizionale | Condizionale | Trixie ed Excalibur richiedono `xfdesktop4-minios` per l'integrazione con il menu del desktop; le altre suite richiedono `xfdesktop4` |
+| `xfwm4-gl` / `xfwm4` | Condizionale | Condizionale | Condizionale | Trixie/Excalibur selezionano `xfwm4-gl` con OpenGL/XRender, effetti e Peek; le altre suite selezionano `xfwm4` |
+| `xfce4-tasklist-minios-plugin`, `xfce4-showdesktop-minios-plugin` | Condizionale | Condizionale | Condizionale | MiniOS barra delle applicazioni fissata, anteprime raggruppate e barra Mostra desktop su Trixie/Excalibur |
+| `greybird-minios-gtk-theme` / `greybird-gtk-theme` | Condizionale | Condizionale | Condizionale | MiniOS tema chiaro/scuro, con il tema della distribuzione come ripiego se non disponibile |
 | `xfce4-appfinder`, `xfce4-xkb-plugin` | Sì | Sì | Sì | Ricerca applicazioni e indicatore della tastiera |
-| `mousepad`, `ristretto` | Sì | Sì | Sì | Editor di testo e visualizzatore immagini |
-| `at-spi2-core`, `dbus-x11` | Sì | Sì | Sì | Accessibilità e supporto del message bus desktop |
-| `gvfs-backends` | Sì | Sì | Sì | Integrazione del file manager con filesystem remoti e rimovibili |
-| `lightdm`, `lightdm-gtk-greeter` | Sì | Sì | Sì | Gestore di accesso grafico |
-| `network-manager-gnome`, `blueman` | Sì | Sì | Sì | Controlli desktop per rete e Bluetooth |
-| `avahi-daemon` | Sì | Sì | Sì | Rilevamento dei servizi nella rete locale |
-| Stack PipeWire / stack PulseAudio | Condizionale | Condizionale | Condizionale | Audio desktop selezionato in base alla suite |
+| `mousepad`, `ristretto` | Sì | Sì | Sì | Editor di testo e visualizzatore di immagini |
+| `at-spi2-core`, `dbus-x11` | Sì | Sì | Sì | Supporto per l'accessibilità e il bus di messaggi del desktop |
+| `gvfs-backends` | Sì | Sì | Sì | Integrazione dei file system remoti e rimovibili nel gestore file |
+| `lightdm` | Sì | Sì | Sì | Gestore di accesso grafico |
+| `lightdm-gtk-greeter-minios` / `lightdm-gtk-greeter` | Condizionale | Condizionale | Condizionale | Trixie ed Excalibur preferiscono il greeter MiniOS se disponibile; altrimenti viene usato quello della distribuzione |
+| `network-manager-gnome`, `blueman` | Sì | Sì | Sì | Controlli di rete e Bluetooth del desktop |
+| `avahi-daemon` | Sì | Sì | Sì | Rilevamento dei servizi sulla rete locale |
+| Stack PipeWire / stack PulseAudio | Condizionale | Condizionale | Condizionale | Audio del desktop scelto dalla suite |
 | `pavucontrol` | Sì | Sì | Sì | Mixer audio grafico |
-| `engrampa`, `thunar-archive-plugin` | Sì | Sì | Sì | Gestore archivi e integrazione con il file manager |
-| `xfce4-screensaver`, `xfce4-screenshooter` | Sì | Sì | Sì | Blocco schermo e screenshot |
-| `xfce4-power-manager-plugins` | Sì | Sì | Sì | Integrazione con la gestione dell'alimentazione di Xfce |
+| `engrampa`, `thunar-archive-plugin` | Sì | Sì | Sì | Gestore di archivi e integrazione con il gestore file |
+| `xfce4-screensaver`, `xfce4-screenshooter` | Sì | Sì | Sì | Blocco dello schermo e schermate |
+| `xfce4-power-manager-plugins` | Sì | Sì | Sì | Integrazione con la gestione energetica di Xfce |
 | `xfce4-taskmanager`, `xfce4-terminal` | Sì | Sì | Sì | Gestore attività ed emulatore di terminale |
-| `xfce4-whiskermenu-plugin`, `xfce4-notifyd` | Sì | Sì | Sì | Menu applicazioni e notifiche |
-| `minios-configurator` | Sì | Sì | Sì | Editor della configurazione di avvio e sessione MiniOS |
-| `minios-installer` | Sì | Sì | Sì | Installer grafico e `minios-deploy` CLI |
+| `xfce4-whiskermenu-plugin`, `xfce4-notifyd` | Sì | Sì | Sì | Menu delle applicazioni e notifiche |
+| `minios-configurator` | Sì | Sì | Sì | MiniOS editor di configurazione dell'avvio e della sessione |
+| `minios-installer` | Sì | Sì | Sì | Programma di installazione grafico e `minios-deploy` CLI |
 | `minios-session-manager` | Sì | Sì | Sì | Gestore di sessioni persistenti e `minios-session` CLI |
 | `minios-kernel-manager` | Sì | Sì | Sì | Gestore modulare del kernel e `minios-kernel` CLI |
-| `minios-store`, `minios-store-gui` | Sì | Sì | Sì | Catalogo e installer delle applicazioni MiniOS |
-| `minios-image-builder` | Sì | Sì | Sì | Ambiente grafico per rimasterizzare ISO |
-| `minios-module-manager` | Sì | Sì | Sì | Gestore grafico dei moduli `.sb` |
-| `minios-help` | Sì | Sì | Sì | Visualizzatore della documentazione installata MiniOS |
-| `driveutility` | Sì | Sì | Sì | Scrittura, lettura, formattazione e cancellazione di immagini disco |
-| `firefox` / `firefox-esr` | Condizionale | Condizionale | Condizionale | Browser e localizzazione selezionati in base alla suite e alla lingua |
+| `minios-store`, `minios-store-gui` | Sì | Sì | Sì | MiniOS catalogo di applicazioni e programma di installazione |
+| `minios-image-builder` | Sì | Sì | Sì | Ambiente grafico per la rimasterizzazione delle immagini ISO |
+| `minios-module-manager` | Sì | Sì | Sì | Gestore grafico dei `.sb` moduli |
+| `minios-help` | Sì | Sì | Sì | Visualizzatore della documentazione MiniOS installato |
+| `driveutility` | Sì | Sì | Sì | Scrittura, lettura, formattazione e cancellazione delle immagini disco |
+| `firefox` / `firefox-esr` | Condizionale | Condizionale | Condizionale | Browser e localizzazione scelti in base alla suite e alla lingua |
 | `menulibre` | - | Sì | Sì | Editor grafico dei menu |
 | `open-vm-tools-desktop` | - | Sì | Sì | Integrazione desktop VMware |
 | `virtualbox-guest-x11` | - | Condizionale | Condizionale | Integrazione desktop VirtualBox in alcune suite |
-| Temi GTK per Qt | - | Sì | Sì | Integrazione dell'aspetto GTK nelle applicazioni Qt |
+| Temi della piattaforma Qt GTK | - | Sì | Sì | Integrazione dell'aspetto GTK per le applicazioni Qt |
 
 ## Applicazioni grafiche di Toolbox
 

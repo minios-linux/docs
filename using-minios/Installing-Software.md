@@ -1,5 +1,5 @@
 ---
-updated: 2026-10-15
+updated: 2026-11-30
 program_commits:
   minios-store: c3d0d31db7966cd7809f0f4ba1ca642133c8f07a
 ---
@@ -42,14 +42,9 @@ Only one daemon installation batch can run at a time. Closing the progress dialo
 
 ### Module mode
 
-Module mode runs `apt2sb` or `script2sb` in an isolated module-building environment. It writes the resulting `.sb` files to the first writable location below:
+Module mode runs `apt2sb` or `script2sb` in an isolated build environment. On a writable boot device, Store puts the resulting `.sb` in `modules/` under the live tree reported by `minios-data-path`. This can be a different directory from the usual `minios/` when you boot with `from=`.
 
-1. `/run/initramfs/memory/data/minios/modules`
-2. `/var/lib/minios-store/modules`
-
-The first path is the effective MiniOS data tree's modules directory. In a normal writable boot it is on storage, but after system `toram` copying it can be RAM-backed; Store checks writability, not durability. A created module is not activated in the current session. It loads at a later boot only if copied to durable `minios/modules/` storage and allowed by the boot filters. Use Module Manager's **Add to Next Boot** or `sudo sb next-boot add /path/to/module.sb` when suitable durable storage is available.
-
-The second path is a fallback used when the normal modules directory is not writable. A module in the fallback directory is not automatically part of the next live boot. Use `Open folder`, then copy the finished module to the `minios/modules` directory on writable MiniOS boot media before rebooting.
+If Store cannot verify a writable boot device, for example after copying the system to RAM or when booted from a read-only ISO, it uses `/var/lib/minios-store/modules`. Use **Open folder** to find the result. Files there belong to the running session: in a temporary session they disappear at shutdown. To keep a module for the next boot, use Module Manager's **Add to Next Boot** on writable media, or copy the file to the intended live tree's `modules/` directory before shutting down. Creating a module does not activate it in the current session.
 
 A combined module contains all selected recipes. With separate packaging, a failure can affect one recipe while modules completed earlier in the batch remain in the target directory.
 

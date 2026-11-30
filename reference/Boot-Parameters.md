@@ -1,11 +1,13 @@
 ---
-updated: 2026-10-15
+updated: 2026-11-30
 ---
 # Boot parameters
 
 
 ## How to use boot parameters
-Boot parameters customize how MiniOS starts. Separate parameters with spaces on the kernel command line.
+Edit the kernel command line in the boot menu to change one boot. Separate parameters with spaces. After startup, `cat /proc/cmdline` shows what the bootloader passed.
+
+The same line controls several stages. The **initramfs** finds the system, selects modules and opens persistence. **`minios-boot`** applies early storage policy after the live root is assembled. **`live-config`** configures the running system, including accounts and the wired network. For example, `ip=` tells the initramfs to use the network to *load MiniOS*; use `network-method=` to configure Ethernet *after MiniOS has loaded*. Putting `from=` or `perchdir=` in `LIVE_CONFIG_CMDLINE` is too late to change the boot source or session.
 
 ### Syslinux
 - Press <kbd>Esc</kbd> during the MiniOS boot sequence to access the boot menu.
@@ -22,8 +24,11 @@ The application column distinguishes parameters normally accepted on every boot 
 
 This table is a quick reference. Source precedence and accepted `from=` forms are defined in [Initrd system discovery](/reference/boot-process/System-Discovery), module filtering in [Initrd module loading](/reference/boot-process/Module-Loading), persistence selection in [Initrd persistence](/reference/boot-process/Persistence-Internals), and supported combinations in [Boot modes](/using-minios/Boot-Modes).
 
+### Live boot, source and persistence
+
 | Parameter | Application | Description | Example |
 |---|---|---|---|
+| `boot=live` | Live boot | Keep this in custom MiniOS boot entries. The MiniOS Dracut module uses it to select the live root, and `live-config` uses it to enable live configuration. It does not request persistence. | `boot=live` |
 | `from` | Every boot | Loads MiniOS data from a directory, supported device path, or ISO. UUID, PARTUUID, and by-id device forms are not parsed. A literal **`http://` only** URL takes precedence over `ip=` and starts [network boot](/reference/boot-process/Network-Boot) through httpfs2. | `from=/minios/`<br>`from=/Downloads/minios.iso`<br>`from=http://domain.com/minios.iso`<br>`from=/dev/sr0/minios`<br>`from=/dev/disk/by-label/MyFlash/minios`<br>`from=askdisk`<br>`from=askdisk:customdir` |
 | `bootuuid` | Local discovery without `from=` or networking | Hints at the filesystem UUID of the preferred boot device. MiniOS resolves it with `blkid -U`, trying an active Ventoy mapping first, then the preferred device, then ordinary candidates. It is not a `from=` UUID path. | `bootuuid=1234-ABCD` |
 | `load` | Every boot | Keeps `.sb` candidates whose path matches an unanchored extended regular expression; commas become alternation, and a whole ascending numeric range has special expansion. Also filters `toram=trim`. It can exclude core or kernel modules and make the system unbootable. | `load=00-core`<br>`load=core,kernel,firmware`<br>`load=00,01,02`<br>`load=00-03` |
@@ -43,8 +48,17 @@ This table is a quick reference. Source precedence and accepted `from=` forms ar
 | `perch` | Every boot | Enables the legacy persistence resume path. Unlike `perchdir=resume`, it does not automatically create a compatible replacement when no usable default session exists. | `perch` |
 | `toram` | Every boot | Controls copying of the MiniOS **system data** to RAM. Bare `toram` is `full`; `trim` copies the required configuration and selected module set while omitting unrelated source data. Persistence copying is controlled separately by `perchtoram`. When persistence is requested and `perchtoram` is not specified, any active `toram` mode defaults persistence copying to `trim`. Remove media only after confirming that the original source, loops, mappings, and any required persistence store have detached successfully. | `toram`<br>`toram=trim`<br>`toram=full` |
 | `perchtoram` | Every boot with persistence | `off` keeps the original store; `trim` copies the selected Raw, DynFileFS, DynBlk, VMDK, or SquashFS session; `full` copies all supported containers/snapshots and matching metadata. Default: `trim` with system `toram`, otherwise `off`. It does not request persistence by itself. Native data is not copied: a successful native RAM request starts a new empty container, except during reset, which disables copying. Failed copying retains on-storage operation. RAM changes require saving to the original writable store or as a new session. Ignored with the selected Ventoy Persistence Plugin backend. | `perchtoram=off`<br>`perchtoram=trim`<br>`perchtoram=full` |
+For native creation on FAT32/NTFS/exFAT or a failed POSIX probe, the initrd prefers DynBlk when available and allowed by Secure Boot, otherwise DynFileFS. This fallback does not change the storage mode of an existing session. With a selected Ventoy Persistence Plugin backend, a persistence request uses that one ext4 image instead of numbered sessions; `perchdir` session choices are ignored. See [Persistence internals](/reference/boot-process/Persistence-Internals).
+
+On a normal mount, the current DynFileFS helper automatically converts format 400 or 500 to 600 in place if the legacy split size is an even number of MiB. An odd-MiB split is refused without modification. No boot parameter selects the old formats or enables conversion.
+
+### Console, devices and services
+
+| Parameter | Application | Description | Example |
+|---|---|---|---|
 | `text` | Every boot | Starts in text console mode. | `text` |
 | `automount` | Every boot | Enables automatic mounting of storage devices. | `automount` |
+| `noautomount` | Device events after startup | Makes `minios-automount` ignore device events, even when `automount` is also present. This does not disable all mounting: the initramfs separately looks for the text `automount` (also present in `noautomount`) when generating `/etc/fstab`. | `noautomount` |
 | `debug` | Every boot | Enables additional startup diagnostics. | `debug` |
 | `nozram` | Every boot | Disables zram swap. | `nozram` |
 | `zramsize` | Every boot | Sets the zram swap size in MiB. If omitted, MiniOS calculates it from total RAM. | `zramsize=512`<br>`zramsize=2048` |
@@ -54,6 +68,12 @@ This table is a quick reference. Source precedence and accepted `from=` forms ar
 | `disable-services` | Every boot | Disables specified systemd services at boot. | `disable-services=apache2`<br>`disable-services=nginx` |
 | `novirtres` | Every boot | Disables automatic screen resolution changes in virtual machines. The XFCE default is 1280x800. | `novirtres` |
 | `virtres` | Every boot | Sets the XFCE screen resolution in virtual machines. | `virtres=1920x1080`<br>`virtres=1024x768` |
+### Live configuration after the root is assembled
+
+These options are consumed by `live-config`. The table uses short names; the [live-config reference](/reference/configuration/live-config) gives the corresponding `live-config.` spellings, configuration variables and component-specific conditions. Passing an option again does not necessarily rerun a component that has already completed in a persistent session.
+
+| Parameter | Application | Description | Example |
+|---|---|---|---|
 | `components` | Every boot | Runs only the listed live-config components, in component order. | `components=hostname,user-setup,sudo` |
 | `nocomponents` | Every boot | Runs all live-config components except those listed. | `nocomponents=anacron,apport` |
 | `hostname` | Every boot | Sets the system hostname. | `hostname=minios` |
@@ -82,17 +102,13 @@ This table is a quick reference. Source precedence and accepted `from=` forms ar
 | `user-dirs-path` | Every boot | Sets the media-relative location used by `link-user-dirs` or `bind-user-dirs`. Default: `/minios/userdata`. | `user-dirs-path=/minios/userdata` |
 | `hooks` | Every boot | Fetches and executes hooks from the filesystem, live medium, or wget-supported URLs. | `hooks=filesystem`<br>`hooks=http://example.com/script.sh` |
 
-For native creation on FAT32/NTFS/exFAT or a failed POSIX probe, the initrd prefers DynBlk when available and allowed by Secure Boot, otherwise DynFileFS. This fallback does not change the storage mode of an existing session. With a selected Ventoy Persistence Plugin backend, a persistence request uses that one ext4 image instead of numbered sessions; `perchdir` session choices are ignored. See [Persistence internals](/reference/boot-process/Persistence-Internals).
-
-On a normal mount, the current DynFileFS helper automatically converts format 400 or 500 to 600 in place if the legacy split size is an even number of MiB. An odd-MiB split is refused without modification. No boot parameter selects the old formats or enables conversion.
-
 ## Security considerations
 
 The kernel command line is plaintext and is normally visible in bootloader configuration, `/proc/cmdline`, and diagnostics. Do not put reusable secrets in `root-password=` or `user-password=`. Prefer the corresponding `*-crypted` parameters, while still treating exposed password hashes as sensitive.
 
 Hooks execute as privileged boot code. An `http://` hook has neither transport encryption nor server authentication, so anyone able to alter the network path can replace it. Use only content and delivery mechanisms you trust; do not use an unauthenticated HTTP hook for security-sensitive startup.
 
-Separate commands with spaces. See the `man bootparam` reference pages for additional kernel parameters common to all Linux distributions.
+See `man 7 bootparam` for general Linux kernel parameters.
 
 For detailed information about live-config parameters, see [live-config](/reference/configuration/live-config).
 

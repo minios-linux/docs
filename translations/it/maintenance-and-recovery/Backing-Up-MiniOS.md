@@ -1,5 +1,5 @@
 ---
-updated: 2026-10-15
+updated: 2026-11-30
 ---
 
 # Backup di MiniOS
@@ -20,22 +20,24 @@ I file archiviati al di fuori del livello della sessione, ad esempio in una posi
 
 ## Esportare sessioni persistenti
 
-Il Gestore sessioni MiniOS può esportare una sessione **non in esecuzione** `native`, `dynfilefs`, `dynblk`, `vmdk` o `raw` sessione, comprese le varianti supportate con crittografia LUKS2, in un archivio `.tar.zst`verificato. Per prima cosa, identifica la sessione:
+**Sessioni DynFileFS precedenti (formati 400 e 500):** esegui il primo backup quando il container è scollegato. Copia l'intero archivio della sessione su un altro dispositivo oppure crea un'immagine offline dell'intero dispositivo. Gestore sessioni rifiuta un'esportazione logica che richiederebbe la conversione della sorgente. Non montare l'unica copia per prepararla all'esportazione: un normale montaggio può convertirla sul posto al formato 600, che i vecchi initrd di avvio non riescono ad aprire. Consulta [Sessioni e persistenza](/using-minios/Sessions-and-Persistence) prima di usare la copia.
+
+Il Gestore sessioni MiniOS può esportare una **non in esecuzione** `native`, `dynfilefs`, `dynblk`, `vmdk`, oppure `raw` sessione, incluse le varianti supportate con cifratura LUKS2, in un archivio `.tar.zst` verificato. Per prima cosa identifica la sessione:
 
 ```bash
 sudo minios-session list
 sudo minios-session running
 ```
 
-Avvia quindi un'altra sessione o **Avviare senza salvare** ed esporta la sessione inattiva:
+Avvia quindi un'altra sessione oppure **Avviare senza salvare** ed esporta la sessione inattiva:
 
 ```bash
 sudo minios-session export <id> /path/to/session.tar.zst
 ```
 
-L'esportazione è una copia logica dei contenuti della sessione, non una copia byte per byte del suo contenitore di archiviazione. Salvala su un altro dispositivo.
+L'esportazione è una copia logica dei contenuti della sessione, non una copia byte per byte del relativo container di archiviazione. Salvala su un altro dispositivo.
 
-Se il backend di una sessione, Raw, DynFileFS, DynBlk o VMDK, è protetto da LUKS2, l'archivio contiene i file logici decrittografati. Proteggi l'archivio separatamente se i dati devono rimanere crittografati.
+Per una sessione il cui backend Raw, DynFileFS, DynBlk o VMDK è protetto da LUKS2, l'archivio contiene i file logici decrittografati. Se i dati devono rimanere cifrati, proteggi l'archivio separatamente.
 
 ### Sessioni SquashFS
 

@@ -1,7 +1,7 @@
 ---
-updated: 2026-10-15
+updated: 2026-11-30
 program_commits:
-    minios-installer: e895f8065faef84356f9c1cda4dbfa97700b0370
+    minios-installer: bec06adcd0fd717d1184edaf6995b68ed1ee6d4f
 ---
 
 # Instalador do MiniOS
@@ -36,20 +36,21 @@ minios-installer
 
 O assistente reúne as configurações do modo de instalação, segurança, localização, rede cabeada, teclado, conta, módulos, armazenamento e inicialização. Confira a geometria exata das partições e o resumo das operações antes de aceitar a confirmação final de destruição de dados.
 
-## Opções de instalação e layouts de boot
+## Opções de instalação e layouts de inicialização
 
-O instalador gráfico oferece estas opções de instalação quando o destino é compatível:
+O instalador gráfico oferece as seguintes opções de instalação quando o destino é compatível:
 
 - Apagar tudo cria uma nova tabela de partições e destrói todos os dados do disco de destino.
-- Espaço livre usa espaço não alocado adequado sem reduzir um sistema de arquivos existente.
-- Instalar ao lado reduz uma partição ext2, ext3, ext4 ou NTFS elegível, desmontada e localizada no final do disco. Layouts com inconsistências, montados, aninhados, ambíguos ou que apresentem outros riscos não são aceitos. O instalador pode solicitar autorização antes de baixar ferramentas de sistema de arquivos ausentes.
-- O particionamento manual está disponível apenas para conversões nativas na interface gráfica, em discos diretos compatíveis. As alterações ficam preparadas até a confirmação final.
+- Espaço livre usa espaço não alocado adequado, sem reduzir um sistema de arquivos existente.
+- No modo Live, **Instalar o Live em /minios em uma partição existente** mantém a partição e o rótulo dela. Essa opção aceita ext2, ext3, ext4, FAT32 ou NTFS compatível. Em ext2 e FAT32, `/minios` não pode existir previamente. Em ext3/ext4, a substituição requer suporte à troca atômica de diretórios; o NTFS precisa estar íntegro e permitir gravação. Confirmar a substituição substitui a **árvore inteira**, incluindo sessões salvas e módulos personalizados. Faça um backup antes.
+- A opção Ao lado reduz uma partição ext2, ext3, ext4 ou NTFS compatível, desmontada e localizada no final. Layouts sujos, montados, aninhados, ambíguos ou considerados inseguros por outros motivos são recusados. O instalador pode solicitar autorização antes de baixar ferramentas de sistema de arquivos ausentes.
+- O particionamento manual só está disponível para conversões nativas na interface gráfica e em discos diretos compatíveis. As alterações ficam pendentes até a confirmação final.
 
-Os layouts de boot automáticos são BIOS/MBR, UEFI/MBR e UEFI/GPT. UEFI funciona com layouts GPT ou MBR primário. BIOS é compatível com MBR primário, mas não com GPT. Layouts MBR preservados com partições estendidas ou lógicas não são compatíveis.
+Os layouts de inicialização automáticos são BIOS/MBR, UEFI/MBR e UEFI/GPT. UEFI funciona com layouts GPT ou MBR primário. BIOS é compatível com MBR primário, mas não com GPT. Layouts MBR preservados com partições estendidas ou lógicas não são compatíveis.
 
-Para **Apagar tudo** no modo Live, **Automático** seleciona MBR mesmo quando o instalador é iniciado com UEFI. Os destinos Live com MBR mantêm os arquivos EFI e recebem um bootloader BIOS, sendo compatíveis com os dois modos de firmware. Discos com 2 TiB ou mais exigem a seleção explícita de **UEFI/GPT**; destinos Live com GPT são compatíveis apenas com UEFI. A opção nativa Apagar tudo segue uma política separada, que depende do firmware. As instalações em espaço livre ou ao lado mantêm a tabela de partições existente.
+Para **Apagar tudo** no modo Live, **Automático** seleciona MBR mesmo quando o instalador é executado com UEFI. Destinos Live com MBR mantêm os arquivos EFI e recebem um carregador de inicialização BIOS, sendo compatíveis com os dois modos de firmware. Discos com 2 TiB ou mais exigem a opção explícita **UEFI/GPT**; destinos Live com GPT são compatíveis apenas com UEFI. A opção nativa Apagar tudo segue uma política separada, que depende do firmware. As instalações em espaço livre e Ao lado mantêm a tabela de partições existente.
 
-O modo manual permite criar, excluir, formatar e reutilizar partições; reduzir um sistema de arquivos compatível a partir do final; atribuir pontos de montagem, uma partição de sistema EFI e espaço de swap; e desfazer ou redefinir alterações preparadas. Não há suporte a LVM, RAID, raízes nativas em LUKS, armazenamento mapeado ou aninhado, bcache, ZFS ou edição de subvolumes Btrfs. A criptografia LUKS2 de uma sessão Live persistente não criptografa um sistema de arquivos raiz nativo.
+O modo manual permite criar, excluir, formatar e reutilizar partições; reduzir um sistema de arquivos compatível a partir do fim; atribuir pontos de montagem, uma partição de sistema EFI e swap; além de desfazer ou redefinir alterações pendentes. Não oferece suporte a LVM, RAID, raízes LUKS nativas, armazenamento mapeado ou aninhado, bcache, ZFS nem à edição de subvolumes Btrfs. A criptografia LUKS2 de uma sessão Live persistente não criptografa um sistema de arquivos raiz nativo.
 
 ## Sistemas de arquivos
 
@@ -91,22 +92,24 @@ Como o instalador cria e ativa a sessão selecionada no destino, ele não depend
 
 ## Instalação pela linha de comando
 
-`minios-deploy` é voltada para automação, testes e recuperação. O particionamento manual e a configuração interativa de redes cabeadas estão disponíveis apenas na interface gráfica.
+`minios-deploy` é voltada para automação, testes e recuperação. O particionamento manual e a configuração interativa de rede com fio continuam disponíveis apenas na interface gráfica.
 
-Liste os discos reconhecidos como disponíveis para instalação:
+Liste os discos reconhecidos como compatíveis com a instalação:
 
 ```bash
 minios-deploy list-disks
 ```
 
-Substitua `/dev/sdb` em cada exemplo pelo disco de destino verificado. Primeiro, exiba um plano que não faça alterações:
+Para instalar um diretório Live, use `--placement directory --data-partuuid UUID` com `plan` e `install`. Informe o **PARTUUID** da partição de destino, não o UUID do sistema de arquivos. O instalador configura a seleção de inicialização e exige suporte a `bootuuid-v1` em cada initrd que copia. Se a imagem de origem não tiver esse suporte, use uma imagem mais recente. Adicione `--replace-directory` somente se quiser substituir um `/minios` existente em um sistema de arquivos compatível com substituição.
+
+Substitua `/dev/sdb` em cada exemplo pelo disco de destino verificado. Primeiro, exiba um plano não destrutivo:
 
 ```bash
 minios-deploy plan /dev/sdb --mode live --placement free_space \
   --filesystem ext4 --persistence-mode dynfilefs --persistence-size 8000
 ```
 
-Confira os comandos de implantação correspondentes sem gravar no disco:
+Veja os comandos de instalação correspondentes sem gravar no disco:
 
 ```bash
 sudo minios-deploy install /dev/sdb --mode live --placement free_space \
@@ -122,7 +125,7 @@ sudo minios-deploy install /dev/sdb --mode live --placement free_space \
   --security-profile balanced --yes
 ```
 
-Se você quiser converter deliberadamente para uma instalação nativa usando o espaço livre existente, use as mesmas opções de armazenamento no planejamento e na instalação:
+Se você quiser deliberadamente fazer uma conversão nativa usando o espaço livre existente, use as mesmas opções de armazenamento no planejamento e na instalação:
 
 ```bash
 minios-deploy plan /dev/sdb --mode native --placement free_space \
@@ -132,11 +135,11 @@ sudo minios-deploy install /dev/sdb --mode native --placement free_space \
   --download-packages --yes
 ```
 
-A conversão nativa pode não aparecer na ajuda da CLI em uma imagem sem suporte à instalação nativa. A CLI também aceita opções de configuração para contas, localidade, fuso horário, teclado, nome do host, serviços e uma `config.conf` base. Confira as opções exatas disponíveis na imagem em execução:
+A conversão nativa pode não aparecer na ajuda da CLI em uma imagem sem suporte à instalação nativa. A CLI também aceita opções de configuração de contas, localidade, fuso horário, teclado, nome do host, serviços e uma `config.conf` base. Confira as opções exatas disponíveis na imagem em execução:
 
 ```bash
 minios-deploy install --help
 man minios-deploy
 ```
 
-Evite `--password` e `--root-password` em ambientes compartilhados, pois argumentos de linha de comando em texto simples podem ficar expostos no histórico do shell e na lista de processos. Em vez disso, use o instalador gráfico ou um fluxo de configuração protegido.
+Evite `--password` e `--root-password` em ambientes compartilhados, pois argumentos de linha de comando em texto simples podem ficar visíveis no histórico do shell e na lista de processos. Em vez disso, use o instalador gráfico ou um fluxo de configuração protegido.

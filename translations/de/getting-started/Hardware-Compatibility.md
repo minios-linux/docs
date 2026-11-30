@@ -1,5 +1,5 @@
 ---
-updated: 2026-10-15
+updated: 2026-11-30
 ---
 
 # Hardware-Kompatibilität
@@ -75,12 +75,14 @@ Für die normale Netzwerknutzung nach dem Start verwendet MiniOS NetworkManager.
 
 ## Speicher
 
-Bei einem Live-MiniOS-Boot ist der Speichercontroller in zweifacher Hinsicht entscheidend: Die Firmware muss in der Lage sein, den Bootloader zu starten, und das MiniOS-initramfs muss anschließend das Gerät erkennen, das das`minios/` Datenverzeichnis enthält.
+Wähle die Laufwerkskapazität passend zur Installationsmethode. Für das Schreiben eines Rohabbilds muss das Gerät mindestens so viele Bytes fassen wie die ISO-Datei. Bei einer dateibasierten Installation benötigst du Platz für den entpackten Verzeichnisbaum sowie für die Sitzungen und Dateien, die du behalten möchtest. Für Ventoy musst du Platz für alle ISOs und sämtliche Persistenzabbilder auf der Datenpartition einplanen. Die Größe einer einzelnen ISO ist keine sinnvolle Mindestgröße für ein beschreibbares System zur täglichen Nutzung.
 
-MiniOS enthält im initramfs bewusst nur ausgewählte Speicher-Treiber.
-Die aktuellen Builder beinhalten immer Unterstützung für IDE/PATA/SATA, NVMe, SD/MMC, USB-Massenspeicher/UAS und Hyper-V-Speicher. Standard, Toolbox und Ultra fügen dem initramfs zusätzlich VirtIO-Block/SCSI sowie VMware PVSCSI hinzu; Flux nicht.
+Beim Live-Start von MiniOS spielt der Speichercontroller gleich zweimal eine Rolle: Die Firmware muss den Bootloader starten können, und anschließend muss das MiniOS-Initramfs das Gerät erkennen, auf dem sich der`minios/` Datenverzeichnisbaum befindet.
 
-Der vollständige Kernel-Modulbaum enthält weitere Speicher-Treiber, die während der frühen MiniOS-Quellenerkennung nicht verfügbar sind. Falls das Boot-Menü erscheint, aber MiniOS seine Module nicht findet, siehe[Initrd-Systemerkennung](/reference/boot-process/System-Discovery).
+MiniOS enthält absichtlich nur ausgewählte Speichertreiber im Initramfs.
+Die aktuellen Builder nehmen immer Unterstützung für IDE/PATA/SATA, NVMe, SD/MMC, USB-Massenspeicher/UAS und Hyper-V-Speicher auf. Standard, Toolbox und Ultra ergänzen das Initramfs außerdem um VirtIO-Block-/SCSI- und VMware-PVSCSI-Unterstützung; Flux nicht.
+
+Der vollständige Kernel-Modulbaum enthält weitere Speichertreiber, die bei der frühen Erkennung der MiniOS-Quelle nicht verfügbar sind. Wenn das Bootmenü erscheint, MiniOS seine Module aber nicht finden kann, lies unter [Erkennung von Systemen im Initrd](/reference/boot-process/System-Discovery) nach.
 
 ## Virtuelle Maschinen
 

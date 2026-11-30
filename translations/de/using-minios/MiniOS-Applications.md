@@ -1,5 +1,5 @@
 ---
-updated: 2026-10-15
+updated: 2026-11-30
 ---
 
 # MiniOS Anwendungen
@@ -8,9 +8,11 @@ MiniOS bietet grafische und Kommandozeilen-Tools für Konfiguration, Installatio
 
 ## Verfügbarkeit
 
-Die verfügbaren Tools hängen von den im MiniOS-Image enthaltenen Paketen ab. Prüfen Sie ein laufendes Live-System mit `dpkg-query`, oder untersuchen Sie die Imagemodule und [Paketlisten](/reference/Package-and-Edition-Contents).
+Die verfügbaren Tools hängen von den Paketen ab, die im MiniOS-Image enthalten sind. Prüfen Sie ein laufendes Live-System mit `dpkg-query`, oder prüfen Sie die Image-Module und [Paketmanifeste](/reference/Package-and-Edition-Contents).
 
-Eine native Installation behält das gewohnte MiniOS Desktop-Erlebnis – mit identischer visueller Gestaltung, ausgewählter Desktop-Umgebung und Standardanwendungen – übernimmt jedoch nicht die MiniOS-spezifische Verwaltungssoftware für die Live-Architektur. Sitzungen, `.sb` Module, modulare Kernelverwaltung und ähnliche Workflows entfallen, sodass das installierte System stattdessen die üblichen Debian-Tools für Pakete, Kernel, Konfiguration und Bootloader verwendet.
+Unter Flux bedeutet ein Menüeintrag nicht unbedingt, dass die zugehörige Anwendung bereits installiert ist. Bei Tools wie Installer und Configurator bietet der Starter an, das fehlende Paket bei der ersten Verwendung zu installieren.
+
+Bei einer nativen Installation bleibt das vertraute MiniOS-Desktop-Erlebnis erhalten – mit seiner visuellen Identität, der ausgewählten Desktop-Umgebung und den üblichen Anwendungen –, nicht jedoch die speziell für die Live-Architektur entwickelte Verwaltungssoftware von MiniOS. Sitzungen, `.sb` Module, die modulare Kernelverwaltung und ähnliche Abläufe kommen nicht mehr zum Einsatz. Stattdessen verwendet das installierte System die üblichen Debian-Werkzeuge für Pakete, Kernel, Konfiguration und Bootloader.
 
 ## Grafische Werkzeuge
 

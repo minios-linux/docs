@@ -1,5 +1,5 @@
 ---
-updated: 2026-10-15
+updated: 2026-11-30
 ---
 
 # Compatibilité matérielle
@@ -75,12 +75,14 @@ Pour la gestion habituelle du réseau après le démarrage, MiniOS utilise Netwo
 
 ## Stockage
 
-Pour démarrer en mode MiniOS, le contrôleur de stockage joue un double rôle : le firmware doit pouvoir lancer le chargeur d’amorçage, puis l’initramfs MiniOS doit pouvoir détecter le périphérique qui contient l’arborescence `minios/` de données.
+Choisissez la capacité du disque en fonction de la méthode d’installation. L’écriture d’une image brute nécessite un périphérique dont la taille est au moins égale à celle du fichier ISO, en octets. Pour une installation basée sur des fichiers, prévoyez de l’espace pour l’arborescence extraite ainsi que pour les sessions et les fichiers que vous souhaitez conserver. Pour Ventoy, prévoyez suffisamment d’espace pour tous les ISO et les éventuelles images de persistance sur la partition de données. La taille d’un seul ISO n’est pas un minimum pertinent pour un système inscriptible destiné à une utilisation quotidienne.
 
-MiniOS n’inclut volontairement que certains pilotes de stockage dans son initramfs.
-Les versions actuelles incluent toujours la prise en charge IDE/PATA/SATA, NVMe, SD/MMC, du stockage de masse USB/UAS et du stockage Hyper-V. Standard, Toolbox et Ultra ajoutent également à l’initramfs la prise en charge de VirtIO block/SCSI et de VMware PVSCSI ; Flux ne le fait pas.
+Pour démarrer un système live MiniOS, le contrôleur de stockage intervient à deux niveaux : le firmware doit pouvoir lancer le chargeur d’amorçage, puis l’initramfs MiniOS doit pouvoir détecter le périphérique qui contient l’arborescence`minios/` de données.
 
-L’arborescence complète des modules du noyau contient d’autres pilotes de stockage qui ne sont pas disponibles lors de la détection initiale de la source MiniOS. Si le menu d’amorçage s’affiche, mais que MiniOS ne trouve pas ses modules, consultez [Détection du système dans l’initrd](/reference/boot-process/System-Discovery).
+MiniOS n’inclut volontairement qu’une sélection de pilotes de stockage dans son initramfs.
+Les outils de génération actuels incluent toujours la prise en charge d’IDE/PATA/SATA, NVMe, SD/MMC, du stockage de masse USB/UAS et du stockage Hyper-V. Standard, Toolbox et Ultra ajoutent également à l’initramfs la prise en charge de VirtIO block/SCSI et de VMware PVSCSI ; Flux ne le fait pas.
+
+L’arborescence complète des modules du noyau contient d’autres pilotes de stockage qui ne sont pas disponibles lors de la détection précoce de la source MiniOS. Si le menu de démarrage s’affiche, mais que MiniOS ne trouve pas ses modules, consultez [Détection du système dans l’initrd](/reference/boot-process/System-Discovery).
 
 ## Machines virtuelles
 

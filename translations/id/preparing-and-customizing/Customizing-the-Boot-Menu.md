@@ -1,5 +1,5 @@
 ---
-updated: 2026-10-15
+updated: 2026-11-30
 ---
 
 # Menyesuaikan menu boot
@@ -77,10 +77,10 @@ Untuk daftar lengkap parameter boot yang tersedia, lihat **[Parameter Boot](/ref
 - **Gambar boot:** periksa pengaturan tema SYSLINUX yang aktif`MENU BACKGROUND` atau GRUB; jalurnya bergantung pada bootloader yang dipilih
 - **File bahasa:** `/minios/boot/grub/locale/`
 
-### Di Sistem yang Sedang Berjalan
+### Dalam Sistem yang Sedang Berjalan
 
 - **Parameter boot saat ini:** `/proc/cmdline`
-- **Direktori data MiniOS:** `/run/initramfs/memory/data/minios/`
+- **Direktori data MiniOS yang aktif:** jalankan `minios-data-path`. Boot khusus `from=` atau boot RAM dapat memilih tree yang berbeda dari `/run/initramfs/memory/data/minios/`. Agar perubahan menu tetap berlaku setelah reboot, edit konfigurasi pada media boot yang dapat ditulis, bukan salinan RAM-nya.
 
 ### Mengedit File Konfigurasi
 

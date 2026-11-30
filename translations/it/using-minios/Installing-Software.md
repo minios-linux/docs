@@ -1,5 +1,5 @@
 ---
-updated: 2026-10-15
+updated: 2026-11-30
 program_commits:
     minios-store: c3d0d31db7966cd7809f0f4ba1ca642133c8f07a
 ---
@@ -40,18 +40,13 @@ Le ricette possono installare pacchetti APT, scaricare pacchetti Debian o esegui
 
 ## Modalità modulo e sistema
 
-### Modalità modulo
+### Modalità Modulo
 
-La modalità modulo esegue `apt2sb` oppure `script2sb` in un ambiente isolato per la creazione di moduli. Scrive i file `.sb` risultanti nella prima posizione scrivibile tra quelle indicate di seguito:
+La modalità Modulo esegue `apt2sb` oppure `script2sb` in un ambiente di build isolato. Se il dispositivo di avvio è scrivibile, Store salva il risultato `.sb` in `modules/` all'interno dell'albero live indicato da `minios-data-path`. Questa directory può essere diversa da quella abituale `minios/` se avvii il sistema con `from=`.
 
-1. `/run/initramfs/memory/data/minios/modules`
-2. `/var/lib/minios-store/modules`
+Se Store non riesce a verificare che il dispositivo di avvio sia scrivibile, ad esempio dopo aver copiato il sistema in RAM o dopo aver avviato il sistema da un ISO di sola lettura, usa `/var/lib/minios-store/modules`. Seleziona **Apri cartella** per trovare il risultato. I file in questa posizione appartengono alla sessione in corso: in una sessione temporanea scompaiono allo spegnimento. Per conservare un modulo per il prossimo avvio, usa **Aggiungi al prossimo avvio** di Module Manager su un supporto scrivibile oppure copia il file nella directory `modules/` dell'albero live desiderato prima di spegnere il sistema. La creazione di un modulo non lo attiva nella sessione corrente.
 
-Il primo percorso è la directory dei moduli dell'albero dati MiniOS effettivo. Con un avvio normale con permessi di scrittura si trova sul dispositivo di archiviazione, ma dopo la copia del sistema `toram` può essere basato su RAM; Store verifica che sia scrivibile, non che i dati siano permanenti. Un modulo creato non viene attivato nella sessione corrente. Viene caricato all'avvio successivo solo se copiato su un dispositivo di archiviazione permanente `minios/modules/` e consentito dai filtri di avvio. Quando è disponibile un dispositivo di archiviazione permanente adatto, usa **Aggiungi al prossimo avvio** oppure `sudo sb next-boot add /path/to/module.sb`.
-
-Il secondo percorso è una posizione di riserva, usata quando la normale directory dei moduli non è scrivibile. Un modulo nella directory di riserva non viene incluso automaticamente nel successivo avvio live. Usa `Open folder`, quindi copia il modulo completato nella directory `minios/modules` sul supporto di avvio scrivibile MiniOS prima di riavviare.
-
-Un modulo combinato contiene tutte le ricette selezionate. Se i pacchetti sono separati, un errore può interessare una ricetta, mentre i moduli completati in precedenza nel batch restano nella directory di destinazione.
+Un modulo combinato contiene tutte le ricette selezionate. Se i pacchetti vengono creati separatamente, un errore può interessare una sola ricetta, mentre i moduli completati in precedenza nel batch restano nella directory di destinazione.
 
 ### Modalità sistema
 

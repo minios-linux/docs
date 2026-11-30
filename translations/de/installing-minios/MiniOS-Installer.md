@@ -1,7 +1,7 @@
 ---
-updated: 2026-10-15
+updated: 2026-11-30
 program_commits:
-    minios-installer: e895f8065faef84356f9c1cda4dbfa97700b0370
+    minios-installer: bec06adcd0fd717d1184edaf6995b68ed1ee6d4f
 ---
 
 # MiniOS-Installationsprogramm
@@ -36,20 +36,21 @@ minios-installer
 
 Der Assistent erfasst Einstellungen für Installationsmodus, Sicherheit, Standort, kabelgebundenes Netzwerk, Tastatur, Benutzerkonto, Module, Speicher und Boot-Optionen. Überprüfen Sie vor der endgültigen, nicht rückgängig zu machenden Bestätigung die genaue Partitionsgeometrie und die Zusammenfassung der geplanten Aktionen.
 
-## Platzierungs- und Boot-Layouts
+## Installations- und Bootlayouts
 
-Der grafische Installer bietet diese Platzierungsoptionen an, wenn das Ziel geeignet ist:
+Der grafische Installer bietet die folgenden Installationsoptionen, sofern das Ziel dafür geeignet ist:
 
-- „Alles löschen“ erstellt eine neue Partitionstabelle und entfernt alle Daten auf der Zieldisk.
-- „Freier Speicherplatz“ nutzt geeigneten, nicht zugeordneten Speicher, ohne ein bestehendes Dateisystem zu verkleinern.
-- „Nebeneinander“ verkleinert eine geeignete, nicht eingehängte letzte ext2-, ext3-, ext4- oder NTFS-Partition. Verschmutzte, eingehängte, verschachtelte, mehrdeutige oder anderweitig unsichere Layouts werden abgelehnt. Der Installer kann nach fehlenden Dateisystem-Tools fragen, bevor er sie herunterlädt.
-- Manuelle Partitionierung ist nur für native Konvertierungen in der grafischen Oberfläche auf geeigneten Direkt-Datenträgern verfügbar. Änderungen werden erst nach endgültiger Bestätigung übernommen.
+- Alles löschen erstellt eine neue Partitionstabelle und löscht alle Daten auf dem Ziellaufwerk.
+- Freier Speicherplatz verwendet geeigneten nicht zugewiesenen Speicherplatz, ohne ein vorhandenes Dateisystem zu verkleinern.
+- Im Live-Modus **Live in /minios auf einer vorhandenen Partition installieren** behält die Partition und ihre Bezeichnung bei. Diese Option unterstützt ext2, ext3, ext4, FAT32 und geeignete NTFS-Partitionen. Bei ext2 und FAT32 darf `/minios` noch nicht vorhanden sein. Bei ext3/ext4 setzt ein Austausch die Unterstützung für den atomaren Verzeichnisaustausch voraus; NTFS muss fehlerfrei und beschreibbar sein. Wenn Sie den Austausch bestätigen, wird der **gesamte Verzeichnisbaum** ersetzt, einschließlich gespeicherter Sitzungen und benutzerdefinierter Module. Sichern Sie diese vorher.
+- Daneben installieren verkleinert eine geeignete, nicht eingebundene letzte ext2-, ext3-, ext4- oder NTFS-Partition. Beschädigte, eingebundene, verschachtelte, mehrdeutige und anderweitig unsichere Partitionslayouts werden abgelehnt. Der Installer fragt möglicherweise, ob fehlende Dateisystem-Tools heruntergeladen werden dürfen.
+- Die manuelle Partitionierung ist in der grafischen Oberfläche nur bei nativen Konvertierungen auf geeigneten direkt angeschlossenen Laufwerken verfügbar. Änderungen werden bis zur endgültigen Bestätigung vorgemerkt.
 
-Automatische Boot-Layouts sind BIOS/MBR, UEFI/MBR und UEFI/GPT. UEFI funktioniert mit GPT- oder primären MBR-Layouts. BIOS wird auf primären MBR-Layouts unterstützt, nicht auf GPT. Erweiterte oder logische MBR-Preserve-Layouts werden nicht unterstützt.
+Automatische Bootlayouts sind BIOS/MBR, UEFI/MBR und UEFI/GPT. UEFI funktioniert mit GPT- oder primären MBR-Layouts. BIOS wird auf primären MBR-Partitionen unterstützt, nicht auf GPT. Erweiterte oder logische MBR-Partitionen werden bei der Beibehaltung des Layouts nicht unterstützt.
 
-Für **Alles löschen** im Live-Modus wählt **Automatisch** immer MBR, auch wenn der Installer unter UEFI läuft. MBR-Live-Ziele behalten EFI-Dateien und erhalten einen BIOS-Bootloader, sodass beide Firmware-Modi unterstützt werden. Festplatten ab 2 TiB benötigen explizit die Auswahl von **UEFI/GPT**; GPT-Live-Ziele sind ausschließlich für UEFI geeignet. Das native „Alles löschen“ folgt einer eigenen, firmwareabhängigen Richtlinie. Installationen im freien Speicherplatz und nebeneinander behalten die bestehende Partitionstabelle.
+Bei **Alles löschen** im Live-Modus wählt **Automatisch** auch dann MBR aus, wenn der Installer unter UEFI ausgeführt wird. Bei MBR-Live-Zielen bleiben EFI-Dateien erhalten und es wird ein BIOS-Bootloader installiert, sodass beide Firmware-Modi unterstützt werden. Für Laufwerke mit mindestens 2 TiB ist die explizite Auswahl **UEFI/GPT** erforderlich; GPT-Live-Ziele unterstützen nur UEFI. Bei nativen Installationen mit Alles löschen gilt eine separate, von der Firmware abhängige Richtlinie. Bei Installationen auf freiem Speicherplatz oder daneben bleibt die vorhandene Partitionstabelle erhalten.
 
-Im manuellen Modus können Partitionen erstellt, gelöscht, formatiert und wiederverwendet werden; ein unterstütztes Dateisystem kann am Ende verkleinert werden; Mountpunkte, eine EFI-Systempartition und Swap können zugewiesen werden; Änderungen können rückgängig gemacht oder zurückgesetzt werden. Nicht unterstützt werden LVM, RAID, native LUKS-Root-Partitionen, gemappte oder verschachtelte Speicher, bcache, ZFS oder die Bearbeitung von Btrfs-Subvolumes. LUKS2-Verschlüsselung für eine Live-Persistenz-Sitzung verschlüsselt nicht das native Root-Dateisystem.
+Im manuellen Modus können Partitionen erstellt, gelöscht, formatiert und wiederverwendet, unterstützte Dateisysteme am Ende verkleinert sowie Einhängepunkte, eine EFI-Systempartition und Swap zugewiesen werden. Außerdem lassen sich vorgemerkte Änderungen rückgängig machen oder zurücksetzen. Nicht unterstützt werden LVM, RAID, native LUKS-Root-Dateisysteme, zugeordneter oder verschachtelter Speicher, bcache, ZFS und die Bearbeitung von Btrfs-Subvolumes. Die LUKS2-Verschlüsselung einer Live-Persistenzsitzung verschlüsselt kein natives Root-Dateisystem.
 
 ## Dateisysteme
 
@@ -89,24 +90,26 @@ Da das Installationsprogramm die ausgewählte Sitzung auf dem Zielsystem erstell
 
 <a id="command-line-deployment"></a>
 
-## Kommandozeilen-Installation
+## Installation über die Kommandozeile
 
-`minios-deploy` ist für Automatisierung, Tests und Wiederherstellung gedacht. Manuelle Partitionierung und interaktive Einrichtung von kabelgebundenen Netzwerken sind weiterhin nur über die grafische Oberfläche möglich.
+`minios-deploy` ist für Automatisierung, Tests und Wiederherstellung vorgesehen. Manuelle Partitionierung und interaktive Einrichtung eines kabelgebundenen Netzwerks sind weiterhin nur über die grafische Oberfläche möglich.
 
-Auflistung der als installierbar erkannten Festplatten:
+Installierbare erkannte Laufwerke auflisten:
 
 ```bash
 minios-deploy list-disks
 ```
 
-Ersetzen Sie `/dev/sdb` in jedem Beispiel durch die verifizierte Zielfestplatte. Drucken Sie zunächst einen nicht-destruktiven Plan:
+Für eine Live-Verzeichnisinstallation verwenden Sie `--placement directory --data-partuuid UUID` mit `plan` und `install`. Geben Sie die **PARTUUID** der Zielpartition an, nicht die UUID ihres Dateisystems. Der Installer richtet die Bootauswahl selbst ein und benötigt die Unterstützung für `bootuuid-v1` in jeder initrd, die er kopiert. Fehlt diese Unterstützung im Quell-Image, verwenden Sie ein neueres Image. Fügen Sie `--replace-directory` nur hinzu, wenn Sie eine vorhandene `/minios` auf einem Dateisystem ersetzen möchten, das den Austausch unterstützt.
+
+Ersetzen Sie `/dev/sdb` in jedem Beispiel durch das überprüfte Ziellaufwerk. Geben Sie zunächst einen nicht destruktiven Plan aus:
 
 ```bash
 minios-deploy plan /dev/sdb --mode live --placement free_space \
   --filesystem ext4 --persistence-mode dynfilefs --persistence-size 8000
 ```
 
-Zeigen Sie die passenden Bereitstellungsbefehle an, ohne auf die Festplatte zu schreiben:
+Vorschau der passenden Installationsbefehle anzeigen, ohne auf das Laufwerk zu schreiben:
 
 ```bash
 sudo minios-deploy install /dev/sdb --mode live --placement free_space \
@@ -114,7 +117,7 @@ sudo minios-deploy install /dev/sdb --mode live --placement free_space \
   --security-profile balanced --dry-run
 ```
 
-Führen Sie die echte Installation erst nach Überprüfung des Plans, der Zielidentität und der Testausgabe (Dry-Run) durch. `--yes` autorisiert destruktive Änderungen:
+Führen Sie die eigentliche Installation erst aus, nachdem Sie den Plan, die Identität des Ziels und die Ausgabe des Probelaufs geprüft haben. `--yes` erlaubt destruktive Änderungen:
 
 ```bash
 sudo minios-deploy install /dev/sdb --mode live --placement free_space \
@@ -122,7 +125,7 @@ sudo minios-deploy install /dev/sdb --mode live --placement free_space \
   --security-profile balanced --yes
 ```
 
-Wenn Sie gezielt eine native Umwandlung in vorhandenem freien Speicher wünschen, nutzen Sie für Planung und Installation die gleichen Speicheroptionen:
+Wenn Sie bewusst eine native Konvertierung in vorhandenen freien Speicherplatz durchführen möchten, verwenden Sie für die Planung und Installation dieselben Speicheroptionen:
 
 ```bash
 minios-deploy plan /dev/sdb --mode native --placement free_space \
@@ -132,11 +135,11 @@ sudo minios-deploy install /dev/sdb --mode native --placement free_space \
   --download-packages --yes
 ```
 
-Native Umwandlung wird in der CLI-Hilfe möglicherweise nicht angezeigt, wenn das Abbild keine native-Install-Unterstützung bietet. Die CLI akzeptiert außerdem Konfigurationsoptionen für Konten, Gebietsschema, Zeitzone, Tastatur, Hostname, Dienste und ein Basis-`config.conf`. Prüfen Sie die genauen Optionen des laufenden Abbilds:
+Die native Konvertierung wird möglicherweise nicht in der CLI-Hilfe angezeigt, wenn ein Image keine Unterstützung für native Installationen bietet. Die CLI akzeptiert außerdem Konfigurationsoptionen für Konten, Gebietsschema, Zeitzone, Tastatur, Hostname, Dienste und eine Basis-`config.conf`. Prüfen Sie, welche Optionen das laufende Image genau bereitstellt:
 
 ```bash
 minios-deploy install --help
 man minios-deploy
 ```
 
-Vermeiden Sie `--password` und `--root-password` in gemeinsam genutzten Umgebungen, da Klartext-Befehlszeilenargumente in der Shell-Historie und im Prozess-Listing sichtbar sein können. Verwenden Sie stattdessen das grafische Installationsprogramm oder einen geschützten Konfigurations-Workflow.
+Vermeiden Sie `--password` und `--root-password` in gemeinsam genutzten Umgebungen, da Befehlszeilenargumente im Klartext im Shell-Verlauf und in der Prozessliste sichtbar sein können. Verwenden Sie stattdessen den grafischen Installer oder einen geschützten Konfigurationsprozess.

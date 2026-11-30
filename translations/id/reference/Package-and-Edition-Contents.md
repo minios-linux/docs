@@ -1,5 +1,5 @@
 ---
-updated: 2026-10-15
+updated: 2026-11-30
 ---
 
 # Isi paket dan edisi
@@ -231,42 +231,44 @@ Lingkungan grafis menggunakan basis Xorg dan rendering berikut. Flux menggunakan
 
 ## Desktop Xfce dan aplikasi MiniOS
 
-| Paket | Standard | Toolbox | Ultra | Tujuan atau kondisi |
+| Paket | Standar | Toolbox | Ultra | Tujuan atau kondisi |
 |---|:---:|:---:|:---:|---|
-| `thunar`, `thunar-volman` | Ya | Ya | Ya | Integrasi pengelola file dan media lepas-pasang |
-| `xfce4-panel`, `xfce4-session`, `xfce4-settings` | Ya | Ya | Ya | Pengaturan menggunakan paket yang disesuaikan untuk MiniOS dengan penskalaan antarmuka otomatis di Trixie/Excalibur |
-| `xfdesktop4`, `xfconf` | Ya | Ya | Ya | Layanan desktop dan konfigurasi; Trixie/Excalibur menggunakan integrasi menu desktop MiniOS |
+| `thunar`, `thunar-volman` | Ya | Ya | Ya | Integrasi pengelola berkas dan media lepasan |
+| `xfce4-panel`, `xfce4-session`, `xfconf` | Ya | Ya | Ya | Panel, sesi, dan layanan konfigurasi |
+| `xfce4-settings-minios` / `xfce4-settings` | Bersyarat | Bersyarat | Bersyarat | Trixie dan Excalibur meminta `xfce4-settings-minios` untuk penskalaan antarmuka otomatis; suite lain meminta `xfce4-settings` |
+| `xfdesktop4-minios` / `xfdesktop4` | Bersyarat | Bersyarat | Bersyarat | Trixie dan Excalibur meminta `xfdesktop4-minios` untuk integrasi menu desktop; suite lain meminta `xfdesktop4` |
 | `xfwm4-gl` / `xfwm4` | Bersyarat | Bersyarat | Bersyarat | Trixie/Excalibur memilih `xfwm4-gl` dengan OpenGL/XRender, efek, dan Peek; suite lain memilih `xfwm4` |
-| `xfce4-tasklist-minios-plugin`, `xfce4-showdesktop-minios-plugin` | Bersyarat | Bersyarat | Bersyarat | Bilah tugas yang disematkan MiniOS, pratinjau yang dikelompokkan, dan strip Tampilkan Desktop di Trixie/Excalibur |
-| `greybird-minios-gtk-theme` / `greybird-gtk-theme` | Bersyarat | Bersyarat | Bersyarat | Tema terang/gelap MiniOS, dengan tema distribusi sebagai cadangan jika tidak tersedia |
+| `xfce4-tasklist-minios-plugin`, `xfce4-showdesktop-minios-plugin` | Bersyarat | Bersyarat | Bersyarat | Bilah tugas yang selalu terlihat MiniOS, pratinjau yang dikelompokkan, dan bilah Tampilkan Desktop di Trixie/Excalibur |
+| `greybird-minios-gtk-theme` / `greybird-gtk-theme` | Bersyarat | Bersyarat | Bersyarat | Tema terang/gelap MiniOS, dengan tema distribusi sebagai fallback jika tidak tersedia |
 | `xfce4-appfinder`, `xfce4-xkb-plugin` | Ya | Ya | Ya | Pencari aplikasi dan indikator keyboard |
 | `mousepad`, `ristretto` | Ya | Ya | Ya | Editor teks dan penampil gambar |
 | `at-spi2-core`, `dbus-x11` | Ya | Ya | Ya | Dukungan aksesibilitas dan bus pesan desktop |
-| `gvfs-backends` | Ya | Ya | Ya | Integrasi sistem file jarak jauh dan media lepas-pasang untuk pengelola file |
-| `lightdm`, `lightdm-gtk-greeter` | Ya | Ya | Ya | Pengelola login grafis |
+| `gvfs-backends` | Ya | Ya | Ya | Integrasi sistem berkas jarak jauh dan media lepasan untuk pengelola berkas |
+| `lightdm` | Ya | Ya | Ya | Pengelola login grafis |
+| `lightdm-gtk-greeter-minios` / `lightdm-gtk-greeter` | Bersyarat | Bersyarat | Bersyarat | Trixie dan Excalibur mengutamakan greeter MiniOS jika tersedia; jika tidak, gunakan greeter distribusi |
 | `network-manager-gnome`, `blueman` | Ya | Ya | Ya | Kontrol desktop jaringan dan Bluetooth |
-| `avahi-daemon` | Ya | Ya | Ya | Penemuan layanan jaringan lokal |
-| Stack PipeWire / stack PulseAudio | Bersyarat | Bersyarat | Bersyarat | Audio desktop yang dipilih berdasarkan suite |
+| `avahi-daemon` | Ya | Ya | Ya | Penemuan layanan di jaringan lokal |
+| Stack PipeWire / stack PulseAudio | Bersyarat | Bersyarat | Bersyarat | Audio desktop dipilih oleh suite |
 | `pavucontrol` | Ya | Ya | Ya | Mixer audio grafis |
-| `engrampa`, `thunar-archive-plugin` | Ya | Ya | Ya | Pengelola arsip dan integrasi pengelola file |
+| `engrampa`, `thunar-archive-plugin` | Ya | Ya | Ya | Pengelola arsip dan integrasi pengelola berkas |
 | `xfce4-screensaver`, `xfce4-screenshooter` | Ya | Ya | Ya | Penguncian layar dan tangkapan layar |
 | `xfce4-power-manager-plugins` | Ya | Ya | Ya | Integrasi manajemen daya Xfce |
 | `xfce4-taskmanager`, `xfce4-terminal` | Ya | Ya | Ya | Pengelola tugas dan emulator terminal |
 | `xfce4-whiskermenu-plugin`, `xfce4-notifyd` | Ya | Ya | Ya | Menu aplikasi dan notifikasi |
 | `minios-configurator` | Ya | Ya | Ya | Editor konfigurasi boot dan sesi MiniOS |
-| `minios-installer` | Ya | Ya | Ya | Penginstal grafis dan `minios-deploy` CLI |
+| `minios-installer` | Ya | Ya | Ya | Installer grafis dan `minios-deploy` CLI |
 | `minios-session-manager` | Ya | Ya | Ya | Pengelola sesi persisten dan `minios-session` CLI |
 | `minios-kernel-manager` | Ya | Ya | Ya | Pengelola kernel modular dan `minios-kernel` CLI |
-| `minios-store`, `minios-store-gui` | Ya | Ya | Ya | Katalog aplikasi dan penginstal MiniOS |
-| `minios-image-builder` | Ya | Ya | Ya | Ruang kerja remastering ISO grafis |
-| `minios-module-manager` | Ya | Ya | Ya | Grafis `.sb` pengelola modul |
+| `minios-store`, `minios-store-gui` | Ya | Ya | Ya | Katalog aplikasi dan installer MiniOS |
+| `minios-image-builder` | Ya | Ya | Ya | Workspace remastering ISO grafis |
+| `minios-module-manager` | Ya | Ya | Ya | Pengelola modul `.sb` grafis |
 | `minios-help` | Ya | Ya | Ya | Penampil dokumentasi MiniOS yang terpasang |
 | `driveutility` | Ya | Ya | Ya | Menulis, membaca, memformat, dan menghapus image disk |
-| `firefox` / `firefox-esr` | Bersyarat | Bersyarat | Bersyarat | Browser dan pelokalan yang dipilih berdasarkan suite dan lokal |
+| `firefox` / `firefox-esr` | Bersyarat | Bersyarat | Bersyarat | Browser dan pelokalan dipilih berdasarkan suite dan locale |
 | `menulibre` | - | Ya | Ya | Editor menu grafis |
 | `open-vm-tools-desktop` | - | Ya | Ya | Integrasi desktop VMware |
 | `virtualbox-guest-x11` | - | Bersyarat | Bersyarat | Integrasi desktop VirtualBox pada suite tertentu |
-| Tema platform Qt GTK | - | Ya | Ya | Integrasi tampilan GTK untuk aplikasi Qt |
+| Tema platform Qt dan GTK | - | Ya | Ya | Integrasi tampilan GTK untuk aplikasi Qt |
 
 ## Aplikasi grafis Toolbox
 

@@ -1,10 +1,12 @@
 ---
-updated: 2026-10-15
+updated: 2026-11-30
 ---
 
 # Inicio rápido
 
-Esta guía te lleva desde la descarga de la imagen de MiniOS hasta tener un sistema funcionando. Solo cubre las decisiones necesarias para un primer inicio; las guías enlazadas explican cada tema en detalle.
+Esta guía te lleva desde una imagen de MiniOS descargada hasta tener un sistema en funcionamiento. Solo cubre las decisiones necesarias para el primer inicio; las guías enlazadas explican cada tema en detalle.
+
+Esta guía describe MiniOS 6. Si descargaste una versión anterior, es posible que el menú de arranque y las herramientas disponibles sean diferentes.
 
 ## 1. Descarga MiniOS
 
@@ -76,18 +78,20 @@ La persistencia automática aún requiere un almacenamiento editable adecuado. E
 
 Antes de confiar en la persistencia, reinicia una vez y confirma que MiniOS muestra la sesión esperada como activa y que un cambio de prueba se mantiene tras el reinicio.
 
-## 6. Preconfigura MiniOS
+## 6. Preconfigurar MiniOS
 
-La mayoría de las herramientas de configuración específicas de MiniOS preparan ajustes para un próximo arranque o una nueva sesión, en lugar de cambiar el escritorio en ejecución de inmediato.
+La mayoría de las herramientas de configuración específicas de MiniOS preparan ajustes para un próximo arranque o una nueva sesión, en lugar de modificar inmediatamente el escritorio en uso.
 
-Utiliza el **Configurador de MiniOS** para esta preconfiguración: idioma, zona horaria, teclado, nombre de host, servicios, valores predeterminados de cuentas, política de seguridad y otros ajustes de inicio de MiniOS. Ábrelo desde el menú de aplicaciones o ejecuta:
+Usa **Configurador de MiniOS** para esta preconfiguración: configuración regional, zona horaria, teclado, nombre de host, servicios, valores predeterminados de las cuentas, política de seguridad y otros ajustes de inicio de MiniOS. Ábrelo desde el menú de aplicaciones o ejecuta:
 
 ```bash
 minios-configurator
 ```
 
-Utiliza las herramientas estándar del escritorio y de Linux para los ajustes habituales en tiempo de ejecución, como conexiones de red, audio, configuración de pantalla y preferencias de aplicaciones.
-Algunas configuraciones del Configurador de MiniOS se aplican en el siguiente arranque, mientras que los ajustes de cuentas y seguridad pueden usarse solo al crear una nueva sesión. Consulta [Configurador de MiniOS](/preparing-and-customizing/Preconfiguring-MiniOS) para conocer el comportamiento exacto.
+En Flux, selecciona **Configurador de MiniOS** en el menú para el primer inicio, o ejecuta `fbliveapp minios-configurator`. Si falta el paquete, el iniciador te ofrecerá descargarlo e instalarlo. El comando directo anterior funcionará una vez instalado.
+
+Usa las herramientas estándar del escritorio y de Linux para los ajustes habituales durante el uso, como las conexiones de red, el audio, la configuración de pantalla y las preferencias de las aplicaciones.
+Algunos ajustes del Configurador de MiniOS se aplican en el siguiente arranque, mientras que los ajustes de cuentas y seguridad pueden usarse solo al crear una nueva sesión. Consulta [Configurador de MiniOS](/preparing-and-customizing/Preconfiguring-MiniOS) para conocer el comportamiento exacto.
 
 ## Próximos pasos
 

@@ -1,5 +1,5 @@
 ---
-updated: 2026-10-15
+updated: 2026-11-30
 ---
 # Backing up MiniOS
 
@@ -18,6 +18,8 @@ Keep the parts that cannot simply be recreated from a MiniOS image:
 Files stored outside the session layer, for example in a separate user-data location, must be backed up separately. Do not assume that a session archive contains data mounted from another filesystem.
 
 ## Export persistent sessions
+
+**Older DynFileFS sessions (formats 400 and 500):** make the first backup while the container is detached. Copy the complete session storage to another device, or image the whole device offline. Session Manager refuses a logical export that would require converting the source. Do not mount the only copy to prepare it for export: a normal mount can convert it in place to format 600, which older boot initrds cannot open. See [Sessions and persistence](/using-minios/Sessions-and-Persistence) before using the copy.
 
 MiniOS Session Manager can export a **non-running** `native`, `dynfilefs`, `dynblk`, `vmdk`, or `raw` session, including supported LUKS2-encrypted forms, to a verified `.tar.zst` archive. First identify the session:
 

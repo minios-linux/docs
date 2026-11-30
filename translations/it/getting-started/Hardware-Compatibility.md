@@ -1,5 +1,5 @@
 ---
-updated: 2026-10-15
+updated: 2026-11-30
 ---
 
 # Compatibilità hardware
@@ -75,12 +75,14 @@ Per il normale uso della rete dopo l'avvio, MiniOS usa NetworkManager. Se un ada
 
 ## Archiviazione
 
-Per l’avvio live di MiniOS, il controller di archiviazione è importante in due fasi: il firmware deve poter avviare il bootloader e l’initramfs MiniOS deve poi poter individuare il dispositivo che contiene l’albero `minios/` dei dati.
+Scegli la capacità dell’unità in base al metodo di installazione. Per scrivere un’immagine raw, serve un dispositivo con una capacità in byte almeno pari a quella del file ISO. Per un’installazione basata su file, considera lo spazio necessario per l’albero estratto e per le sessioni e i file che vuoi conservare. Per Ventoy, prevedi spazio per tutte le ISO e per eventuali immagini di persistenza sulla partizione dati. Le dimensioni di una singola ISO non sono un parametro utile per determinare lo spazio minimo necessario per un sistema scrivibile da usare ogni giorno.
+
+Per l’avvio live di MiniOS, il controller di archiviazione è importante in due fasi: il firmware deve poter avviare il bootloader e l’initramfs di MiniOS deve quindi poter rilevare il dispositivo che contiene l’albero`minios/` dei dati.
 
 MiniOS include intenzionalmente solo alcuni driver di archiviazione nel proprio initramfs.
-Le versioni attuali includono sempre il supporto per IDE/PATA/SATA, NVMe, SD/MMC, archiviazione di massa USB/UAS e archiviazione Hyper-V. Standard, Toolbox e Ultra aggiungono anche al proprio initramfs il supporto per VirtIO block/SCSI e VMware PVSCSI; Flux no.
+I builder attuali includono sempre il supporto per IDE/PATA/SATA, NVMe, SD/MMC, archiviazione di massa USB/UAS e archiviazione Hyper-V. Standard, Toolbox e Ultra aggiungono all’initramfs anche il supporto per VirtIO block/SCSI e VMware PVSCSI; Flux no.
 
-L’albero completo dei moduli del kernel contiene altri driver di archiviazione, non disponibili durante l’individuazione iniziale delle sorgenti MiniOS. Se viene visualizzato il menu di avvio ma MiniOS non trova i propri moduli, consulta [Individuazione dei sistemi nell’initrd](/reference/boot-process/System-Discovery).
+L’albero completo dei moduli del kernel contiene altri driver di archiviazione che non sono disponibili durante il rilevamento iniziale delle sorgenti di MiniOS. Se viene visualizzato il menu di avvio ma MiniOS non riesce a trovare i propri moduli, consulta [Rilevamento del sistema initrd](/reference/boot-process/System-Discovery).
 
 ## Macchine virtuali
 

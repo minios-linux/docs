@@ -1,5 +1,5 @@
 ---
-updated: 2026-10-15
+updated: 2026-11-30
 program_commits:
     minios-module-manager: 356c7582cf81884d606da388c93c674bf32049ba
     minios-tools: bc6de2e7649ef7629fe6491b906de2290e394fd0
@@ -81,9 +81,12 @@ Menjatuhkan item tidak akan menjalankan kode atau mengubah Sedang Berjalan atau 
 
 ## Membuat modul
 
-MiniOS modul adalah image sistem file yang bersifat hanya-baca SquashFS, biasanya menggunakan nama dengan ekstensi`.sb`. Saat boot, MiniOS menyusun modul yang dipilih menjadi sistem file root berlapis. File di lapisan dengan prioritas lebih tinggi dapat menambahkan atau menyembunyikan file dari lapisan di bawahnya. Pipeline live modular ini merupakan bagian dari arsitektur MiniOS yang menjadi ciri khas, seperti dijelaskan di [Tentang MiniOS](/getting-started/About-MiniOS) dan [Mode boot](/using-minios/Boot-Modes). Setelah dikonversi menjadi native, root berlapis `.sb` akan digantikan oleh sistem file Debian konvensional yang dapat ditulis. Software manajemen modul MiniOS dihapus karena alur kerja modul tidak lagi berlaku, sementara lingkungan desktop yang dipilih dan aplikasi biasa tetap terpasang sebagai paket standar.
+Saat memperbarui modul yang menyertakan paket dari rilis MiniOS lama, periksa metadata paketnya. MiniOS 6 mengharuskan perubahan dilakukan di `var/lib/dpkg/status.d/`; modul yang memuat `var/lib/dpkg/status` lama yang lengkap akan ditolak. Buat ulang modul tersebut dari paket atau resep asli menggunakan alat versi terkini. Modul yang hanya berisi berkas seperti artwork tidak memerlukan catatan dpkg. Aturan ini berlaku untuk modul, bukan cadangan sesi yang dapat ditulis.
 
-Panduan ini menjelaskan alur kerja baris perintah MiniOS Tools saat ini. Untuk aplikasi grafis, lihat [Manajer Modul MiniOS](/preparing-and-customizing/Managing-Modules). Untuk mengetahui proses lengkap pembuatan image dan arsitektur sistem, lihat [Membangun MiniOS](/development/Building-MiniOS). Daftar paket yang digunakan saat membangun MiniOS dijelaskan dalam dokumentasi [CondinAPT](/development/CondinAPT).
+
+Modul MiniOS adalah image sistem berkas SquashFS hanya-baca, yang biasanya menggunakan ekstensi `.sb`Saat boot, MiniOS menyusun modul yang dipilih menjadi sistem berkas root berlapis. Berkas pada lapisan berprioritas lebih tinggi dapat menambahkan atau menyembunyikan berkas dari lapisan yang lebih rendah. Pipeline live modular ini merupakan bagian dari arsitektur MiniOS yang menjadi ciri khas, sebagaimana dijelaskan di [Tentang MiniOS](/getting-started/About-MiniOS) dan [Mode boot](/using-minios/Boot-Modes). Setelah konversi native, root `.sb` berlapis digantikan dengan sistem berkas Debian konvensional yang dapat ditulis. Perangkat lunak manajemen modul MiniOS dihapus karena alur kerja modul tidak lagi berlaku, sedangkan lingkungan desktop yang dipilih dan aplikasi biasa tetap terpasang sebagai paket standar.
+
+Panduan ini menjelaskan alur kerja command line MiniOS Tools terkini. Untuk aplikasi grafis, lihat [Manajer Modul MiniOS](/preparing-and-customizing/Managing-Modules). Untuk proses lengkap pembuatan image dan arsitektur sistem, lihat [Membangun MiniOS](/development/Building-MiniOS). Daftar paket yang digunakan saat membangun MiniOS dijelaskan dalam [dokumentasi CondinAPT](/development/CondinAPT).
 
 ### Batas keamanan dan hak istimewa
 

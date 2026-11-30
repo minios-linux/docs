@@ -1,5 +1,5 @@
 ---
-updated: 2026-10-15
+updated: 2026-11-30
 program_commits:
     minios-configurator: 7705e764f152d2d2ae2268ce3ddde7e0adbad8bc
 ---
@@ -48,11 +48,11 @@ Setiap kontrol menjelaskan kapan pengaturan tersebut digunakan. Menyimpan tidak 
 
 ### Diterapkan setelah reboot
 
-Nama host, lokal, zona waktu, keyboard, target boot, pemilihan layanan, mode modul, penanganan media direktori pengguna, pengaturan debug, ekspor log, dan tiga pengaturan penyimpanan Advanced dibaca saat boot berikutnya. Reboot setelah menyimpan untuk menerapkannya.
+Hostname, lokal, zona waktu, keyboard, target boot, pemilihan layanan, mode modul, penanganan media direktori pengguna, pengaturan debug, ekspor log, dan tiga pengaturan penyimpanan Lanjutan akan dibaca saat boot berikutnya. Reboot setelah menyimpan untuk menerapkannya.
 
-Di **Advanced**, **Mode modul** menerima `simple` atau `merged`. Jika `LIVE_MODULE_MODE` tidak ada dalam konfigurasi yang dipilih, Konfigurator MiniOS saat ini menampilkan `merged` sebagai default efektif. Dalam mode gabungan, live-config menyegarkan pengguna, cache, dan status paket agar konfigurasi dari tumpukan modul terintegrasi ke sistem live yang sedang berjalan.
+Di **Lanjutan**, **Mode modul** menerima `simple` atau `merged`. Jika `LIVE_MODULE_MODE` tidak ada dalam konfigurasi yang dipilih, Konfigurator MiniOS saat ini menampilkan `merged` sebagai default efektif. Dalam mode gabungan, konfigurasi langsung menyegarkan pengguna dan cache. Kedua mode menyiapkan database paket yang dapat ditulis sebelum komponen konfigurasi dijalankan.
 
-Di **Advanced**, **Penyimpanan log sistem**, **Cache unduhan APT**, dan **Cache browser** masing-masing menawarkan `persistent` (default) atau `volatile`. Pengaturan ini diterapkan setelah aktivasi persistensi berhasil, termasuk pada sesi salinan RAM yang dapat ditulisi dengan informasi asal yang terlindungi. Dengan persistensi tahan lama, diagnostik boot MiniOS, status paket APT, dan profil browser tetap tersimpan di media penyimpanan; hanya log dan cache terpilih yang dipindahkan ke RAM yang dibatasi. Dalam sesi salinan RAM, status yang dipertahankan tetap harus berhasil disimpan ke media penyimpanan. Cache RAM APT dan browser memerlukan ruang tersedia minimal 1 GiB dan tidak boleh ada swap non-zRAM. Penyiapan browser berjalan setelah pembuatan pengguna. Konfigurator memberikan peringatan jika initrd tidak memiliki penanda yang diperlukan`perch-storage-v1` Lihat [Performa](/maintenance-and-recovery/Performance#reduce-cache-and-log-writes-with-perch) untuk batas tetap RAM.
+Di **Lanjutan**, **Penyimpanan log sistem**, **Cache unduhan APT**, dan **Cache browser** masing-masing menawarkan `persistent` (default) atau `volatile`. Pengaturan ini berlaku setelah aktivasi persistensi berhasil, termasuk sesi RAM-copied yang dapat ditulis dengan informasi asal yang terlindungi. Dengan persistensi permanen, diagnostik boot MiniOS, status paket APT, dan profil browser tetap tersimpan; hanya log dan cache yang dipilih yang dipindahkan ke RAM dengan kapasitas terbatas. Dalam sesi RAM-copied, status yang dipertahankan tetap harus berhasil disimpan ke penyimpanan. Cache RAM APT dan browser memerlukan ruang tersedia minimal 1 GiB dan tidak boleh ada swap selain zRAM. Penyiapan browser dijalankan setelah pengguna dibuat. Konfigurator akan memperingatkan jika initrd tidak memiliki penanda `perch-storage-v1` yang diperlukan. Lihat [Performa](/maintenance-and-recovery/Performance#reduce-cache-and-log-writes-with-perch) untuk mengetahui batas tetap RAM.
 
 ### Hanya digunakan untuk sesi baru
 

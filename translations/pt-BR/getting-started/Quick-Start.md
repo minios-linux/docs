@@ -1,10 +1,12 @@
 ---
-updated: 2026-10-15
+updated: 2026-11-30
 ---
 
 # Início rápido
 
-Este guia mostra como transformar uma imagem MiniOS baixada em um sistema funcional. Ele aborda apenas as decisões necessárias para a primeira inicialização; os guias vinculados explicam cada tópico em detalhes.
+Este guia mostra como passar de uma imagem MiniOS baixada para um sistema funcional. Ele aborda apenas as decisões necessárias para a primeira inicialização; os guias vinculados explicam cada tópico em detalhes.
+
+Este guia descreve o MiniOS 6. Se você baixou uma versão anterior, o menu de inicialização e as ferramentas disponíveis podem ser diferentes.
 
 ## 1. Baixe o MiniOS
 
@@ -76,18 +78,20 @@ A persistência automática ainda requer armazenamento gravável adequado. A gra
 
 Antes de depender da persistência, reinicie uma vez e confirme se MiniOS informa que a sessão esperada está ativa e se uma alteração de teste permanece após a reinicialização.
 
-## 6. Pré-configure MiniOS
+## 6. Pré-configurar o MiniOS
 
-A maioria das ferramentas de configuração específicas do MiniOS prepara definições para uma inicialização posterior ou uma nova sessão, em vez de alterar imediatamente a área de trabalho em execução.
+A maioria das ferramentas de configuração específicas do MiniOS prepara configurações para uma inicialização futura ou uma nova sessão, em vez de alterar imediatamente o ambiente de desktop em execução.
 
-Use **Configurador do MiniOS** para essa pré-configuração: localidade, fuso horário, teclado, nome do host, serviços, padrões de conta, política de segurança e outras configurações de inicialização do MiniOS. Abra-o no menu de aplicativos ou execute:
+Use **Configurador do MiniOS** para fazer essa pré-configuração: localidade, fuso horário, teclado, nome do host, serviços, padrões de conta, política de segurança e outras configurações de inicialização do MiniOS. Abra-o pelo menu de aplicativos ou execute:
 
 ```bash
 minios-configurator
 ```
 
-Use as ferramentas padrão do ambiente de trabalho e do Linux para configurações comuns durante a execução, como conexões de rede, áudio, configuração de vídeo e preferências de aplicativos.
-Algumas configurações do Configurador do MiniOS são aplicadas na próxima inicialização, enquanto as configurações de conta e segurança podem ser usadas somente quando uma nova sessão é criada. Consulte [Configurador do MiniOS](/preparing-and-customizing/Preconfiguring-MiniOS) para ver o comportamento exato.
+No Flux, escolha **Configurador do MiniOS** no menu para iniciá-lo pela primeira vez ou execute `fbliveapp minios-configurator`. Se o pacote não estiver instalado, o iniciador oferecerá a opção de baixá-lo e instalá-lo. O comando direto acima funciona depois que ele estiver instalado.
+
+Use as ferramentas padrão do ambiente de desktop e do Linux para configurações comuns durante a execução, como conexões de rede, áudio, configuração de tela e preferências de aplicativos.
+Algumas configurações do Configurador do MiniOS são aplicadas na próxima inicialização, enquanto as configurações de conta e segurança podem ser usadas apenas quando uma nova sessão é criada. Consulte [Configurador do MiniOS](/preparing-and-customizing/Preconfiguring-MiniOS) para saber exatamente como funciona.
 
 ## Próximas etapas
 

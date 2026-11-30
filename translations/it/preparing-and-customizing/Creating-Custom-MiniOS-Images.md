@@ -1,5 +1,5 @@
 ---
-updated: 2026-10-15
+updated: 2026-11-30
 program_commits:
     minios-image-builder: 8592ec061393e48e6bdfbd43d5b4365a94c73a67
     minios-tools: bc6de2e7649ef7629fe6491b906de2290e394fd0
@@ -273,14 +273,16 @@ minios-image-compose --boot-background ./art/boot.png \
   --name ./custom-art.iso
 ```
 
-Raggruppa un albero di directory preparato in un modulo overlay immagine con proprietario root:
+Crea un modulo overlay di immagini, con proprietà root, a partire da un albero di directory preparato:
 
 ```bash
 minios-image-compose --overlay-directory "$PWD/image-overlay" \
   --name ./custom-overlay.iso
 ```
 
-L'overlay viene interpretato rispetto alla radice dell'immagine. Non esegue script, installa pacchetti né apre un chroot. I link non sicuri, i file speciali, gli attraversamenti tra filesystem e le collisioni nelle destinazioni vengono rifiutati.
+L'overlay viene interpretato rispetto alla radice dell'immagine. Non esegue script, installa pacchetti né apre un ambiente chroot. I collegamenti non sicuri, i file speciali, gli attraversamenti del filesystem e le collisioni nelle destinazioni vengono rifiutati.
+
+Una directory contenente solo elementi grafici o file di configurazione non richiede metadati dei pacchetti. Se contiene modifiche allo stato dei pacchetti, `minios-image-compose` convalida `var/lib/dpkg/status.d/` e rifiuta un intero `var/lib/dpkg/status` copiato da un sistema in esecuzione. Crea moduli che includono pacchetti con gli strumenti per i [moduli](/preparing-and-customizing/Managing-Modules) invece di copiare nell'overlay il database dei pacchetti del sistema host.
 
 ### Verifica e pubblicazione
 

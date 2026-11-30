@@ -1,5 +1,5 @@
 ---
-updated: 2026-10-15
+updated: 2026-11-30
 ---
 
 # Fazendo backup de MiniOS
@@ -20,7 +20,9 @@ Arquivos armazenados fora da camada da sessão, por exemplo, em um local separad
 
 ## Exportar sessões persistentes
 
-O Gerenciador de sessões MiniOS pode exportar uma sessão **inativa** `native`, `dynfilefs`, `dynblk`, `vmdk` ou `raw` sessão, inclusive formatos compatíveis criptografados com LUKS2, para um arquivo `.tar.zst` verificado. Primeiro, identifique a sessão:
+**Sessões mais antigas DynFileFS (formatos 400 e 500):** faça o primeiro backup enquanto o contêiner estiver desanexado. Copie todo o armazenamento da sessão para outro dispositivo ou crie uma imagem de todo o dispositivo offline. O Gerenciador de sessões recusa uma exportação lógica que exija a conversão da origem. Não monte a única cópia para prepará-la para exportação: uma montagem normal pode convertê-la no próprio local para o formato 600, que initrds de inicialização mais antigos não conseguem abrir. Consulte [Sessões e persistência](/using-minios/Sessions-and-Persistence) antes de usar a cópia.
+
+Gerenciador de sessões MiniOS pode exportar uma **parada** `native`, `dynfilefs`, `dynblk`, `vmdk`, ou `raw` sessão, incluindo formatos compatíveis criptografados com LUKS2, para um arquivo `.tar.zst` verificado. Primeiro identifique a sessão:
 
 ```bash
 sudo minios-session list
@@ -35,7 +37,7 @@ sudo minios-session export <id> /path/to/session.tar.zst
 
 A exportação é uma cópia lógica do conteúdo da sessão, não uma cópia byte a byte do contêiner de armazenamento. Armazene-a em outro dispositivo.
 
-Para uma sessão cujo backend Raw, DynFileFS, DynBlk ou VMDK esteja protegido por LUKS2, o arquivo contém os arquivos lógicos descriptografados. Proteja o arquivo separadamente se os dados precisarem permanecer criptografados.
+Para uma sessão cujo backend Raw, DynFileFS, DynBlk ou VMDK esteja encapsulado em LUKS2, o arquivo contém os arquivos lógicos descriptografados. Proteja o arquivo separadamente se os dados precisarem permanecer criptografados.
 
 ### Sessões SquashFS
 

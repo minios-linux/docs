@@ -102,7 +102,7 @@ Una imagen actual se organiza de la siguiente manera. Los directorios opcionales
     `-- log/                       optional exported boot logs
 ```
 
-Las rutas arrancadas bajo `/run/initramfs/memory/` son puntos de montaje de implementación, no una segunda copia persistente de este árbol.
+Las rutas de arranque bajo `/run/initramfs/memory/` son montajes de implementación, no una segunda copia persistente de este árbol. Después del procesamiento del sistema `toram` , `/run/initramfs/minios-data-path` registra la ruta absoluta del árbol de datos activo MiniOS, que puede estar respaldado por RAM. Este marcador no demuestra por sí solo que los datos sean duraderos ni que se haya desvinculado correctamente el origen.
 
 ## Documentación relacionada
 

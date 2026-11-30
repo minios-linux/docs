@@ -1,5 +1,5 @@
 ---
-updated: 2026-10-15
+updated: 2026-11-30
 ---
 
 # Personalización del menú de arranque
@@ -80,7 +80,7 @@ Para ver la lista completa de parámetros de arranque disponibles, consulta **[P
 ### En el sistema en ejecución
 
 - **Parámetros de arranque actuales:** `/proc/cmdline`
-- **Directorio de datos de MiniOS:** `/run/initramfs/memory/data/minios/`
+- **Directorio de datos activo MiniOS:** ejecutar `minios-data-path`. Un `from=` personalizado o un arranque RAM pueden seleccionar un árbol distinto de `/run/initramfs/memory/data/minios/`. Para que un cambio en el menú se mantenga tras reiniciar, edita la configuración en el medio de arranque con permisos de escritura, no en su copia RAM.
 
 ### Editar archivos de configuración
 

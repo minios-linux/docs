@@ -1,9 +1,11 @@
 ---
-updated: 2026-10-15
+updated: 2026-11-30
 ---
 # Quick start
 
 This guide takes you from a downloaded MiniOS image to a working system. It covers only the decisions needed for a first start; the linked guides explain each topic in detail.
+
+This guide describes MiniOS 6. If you downloaded an earlier release, its boot menu and available tools may differ.
 
 ## 1. Download MiniOS
 
@@ -84,6 +86,8 @@ Use **MiniOS Configurator** for this preconfiguration: locale, timezone, keyboar
 ```bash
 minios-configurator
 ```
+
+On Flux, choose **MiniOS Configurator** from the menu for the first launch, or run `fbliveapp minios-configurator`. If the package is missing, the launcher offers to download and install it. The direct command above works once it is installed.
 
 Use the standard desktop and Linux tools for ordinary runtime settings such as network connections, audio, display configuration, and application preferences.
 Some MiniOS Configurator settings apply on the next boot, while account and security settings may be used only when a new session is created. See [MiniOS Configurator](/preparing-and-customizing/Preconfiguring-MiniOS) for the exact behavior.

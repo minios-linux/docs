@@ -79,9 +79,9 @@ Durante uno spegnimento normale, il sistema in esecuzione ha innanzitutto la pos
 
 L’initramfs di spegnimento scollega quindi i dispositivi loop inutilizzati, smonta la vecchia root e il livello scrivibile, contrassegna come clean una sessione salvata correttamente, smonta il supporto e chiude una mappatura LUKS gestita da MiniOS. È quindi possibile espellere i supporti ottici prima dello spegnimento o del riavvio. I salvataggi manuali e periodici SquashFS usano lo stesso backend di snapshot, ma solo la policy di spegnimento configurata impedisce la finalizzazione come clean se manca il salvataggio allo spegnimento.
 
-## Struttura del supporto
+## Struttura delle directory del supporto
 
-Un’immagine aggiornata è organizzata come segue. Le directory facoltative sono presenti solo se la funzionalità correlata ha creato dei contenuti.
+Un'immagine corrente è organizzata nel modo seguente. Le directory facoltative vengono create solo quando la funzionalità correlata genera contenuti.
 
 ```text
 /
@@ -102,7 +102,7 @@ Un’immagine aggiornata è organizzata come segue. Le directory facoltative son
     `-- log/                       optional exported boot logs
 ```
 
-I percorsi di avvio in `/run/initramfs/memory/` sono mount usati dall’implementazione, non una seconda copia persistente di questa struttura.
+I percorsi di avvio in `/run/initramfs/memory/` sono mount di implementazione, non una seconda copia persistente di questa struttura. Dopo la gestione del sistema `toram` registra `/run/initramfs/minios-data-path` il percorso assoluto della struttura dati attiva MiniOS, che può essere basata su RAM. Questo contrassegno non dimostra, da solo, la persistenza dei dati né il corretto distacco dalla sorgente.
 
 ## Documentazione correlata
 

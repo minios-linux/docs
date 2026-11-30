@@ -1,5 +1,5 @@
 ---
-updated: 2026-10-15
+updated: 2026-11-30
 ---
 
 # MiniOS applications
@@ -8,9 +8,11 @@ MiniOS fournit des outils graphiques et en ligne de commande pour la configurati
 
 ## Disponibilité
 
-Les outils disponibles dépendent des paquets inclus dans l’image MiniOS. Vérifiez les outils d’un système live en cours d’exécution avec `dpkg-query`, ou consultez les modules de l’image et les [manifestes des paquets](/reference/Package-and-Edition-Contents).
+Les outils disponibles dépendent des paquets inclus dans l’image MiniOS. Vérifiez un système live en cours d’exécution avec `dpkg-query`, ou consultez les modules de l’image et les [manifestes de paquets](/reference/Package-and-Edition-Contents).
 
-Une installation native conserve l’environnement de bureau familier de MiniOS — son identité visuelle, l’environnement de bureau choisi et les applications courantes —, mais pas les logiciels de gestion propres à MiniOS, conçus pour l’architecture live. Les sessions,`.sb` les modules, la gestion modulaire des noyaux et les workflows similaires ne s’appliquent plus. Le système installé utilise donc à la place les outils Debian standard pour les paquets, les noyaux, la configuration et le chargeur d’amorçage.
+Sur Flux, la présence d’une entrée dans le menu ne signifie pas nécessairement que l’application correspondante est déjà installée. Pour des outils comme Installer et Configurator, le lanceur propose d’installer le paquet manquant lors de la première utilisation.
+
+Une installation native conserve l’expérience de bureau familière de MiniOS — son identité visuelle, l’environnement de bureau choisi et les applications courantes —, mais pas les logiciels de gestion propres à MiniOS, conçus pour l’architecture live. Les sessions, `.sb` les modules, la gestion modulaire du noyau et les processus similaires ne s’appliquent plus. Le système installé utilise donc les outils Debian habituels pour les paquets, le noyau, la configuration et le chargeur d’amorçage.
 
 ## Outils graphiques
 

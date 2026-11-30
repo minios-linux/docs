@@ -1,5 +1,5 @@
 ---
-updated: 2026-10-15
+updated: 2026-11-30
 ---
 
 # Sauvegarde de MiniOS
@@ -20,7 +20,9 @@ Les fichiers stockés hors de la couche de session, par exemple dans un emplacem
 
 ## Exporter des sessions persistantes
 
-Le Gestionnaire de sessions MiniOS permet d’exporter une session **inactive** `native`, `dynfilefs`, `dynblk`, `vmdk` ou `raw` session, y compris les formats pris en charge chiffrés avec LUKS2, dans une archive `.tar.zst` vérifiée. Commencez par identifier la session :
+**Anciennes sessions DynFileFS (formats 400 et 500) :** effectuez la première sauvegarde lorsque le conteneur est détaché. Copiez l’intégralité du stockage de session sur un autre appareil, ou créez une image complète de l’appareil hors ligne. Session Manager refuse tout export logique qui nécessiterait une conversion de la source. Ne montez pas l’unique copie pour la préparer à l’export : un montage normal peut la convertir sur place au format 600, que les initramfs de démarrage plus anciens ne peuvent pas ouvrir. Consultez [Sessions et persistance](/using-minios/Sessions-and-Persistence) avant d’utiliser la copie.
+
+Le Gestionnaire de sessions MiniOS peut exporter une **à l’arrêt** `native`, `dynfilefs`, `dynblk`, `vmdk`, ou `raw` session, y compris les formes chiffrées avec LUKS2 prises en charge, vers une archive `.tar.zst` vérifiée. Identifiez d’abord la session :
 
 ```bash
 sudo minios-session list
@@ -33,7 +35,7 @@ Démarrez ensuite une autre session ou **Démarrer sans enregistrer** et exporte
 sudo minios-session export <id> /path/to/session.tar.zst
 ```
 
-L’export est une copie logique du contenu de la session, et non une copie octet par octet de son conteneur de stockage. Enregistrez-la sur un autre appareil.
+L’export est une copie logique du contenu de la session, et non une copie octet par octet de son conteneur de stockage. Enregistrez-le sur un autre appareil.
 
 Pour une session dont le backend Raw, DynFileFS, DynBlk ou VMDK est encapsulé dans LUKS2, l’archive contient les fichiers logiques déchiffrés. Protégez l’archive séparément si les données doivent rester chiffrées.
 

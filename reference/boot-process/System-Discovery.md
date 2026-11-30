@@ -1,5 +1,5 @@
 ---
-updated: 2026-10-15
+updated: 2026-11-30
 ---
 # System discovery
 
@@ -50,7 +50,7 @@ Without an HTTP source or nonempty `ip=`, MiniOS makes 45 discovery passes, appr
 
 When neither an explicit `from=` nor networking is used, `bootuuid=UUID` is an optional filesystem UUID hint. MiniOS resolves it with `blkid -U`. An active `/dev/mapper/ventoy` remains first, followed by the preferred UUID device and then ordinary candidates. This preserves the ISO as the main source when its backing partition contains replacement bundles. If the UUID is not yet found, discovery waits for up to three early attempts before proceeding with the ordinary scan; an active Ventoy mapping suppresses this delay. The hint does not require the preferred device to contain a qualifying source and does not prevent fallback to other candidates.
 
-If `from=` is empty, the path tested on each filesystem is `minios`. A source qualifies when either that directory or its immediate `modules/` subdirectory contains at least one file whose extension is `.sb` by default. The `bext=` parameter changes the extension used by this test. Discovery does not validate that the found module set is complete or bootable.
+If `from=` is empty, MiniOS tests the `minios` directory on each candidate filesystem. At least one bundle name must match `*.sb` directly in that directory (`bext=` changes the extension). A drive containing only `minios/modules/50-extra.sb` is skipped: add-ons are considered [during module loading](/reference/boot-process/Module-Loading), after the system source has been selected. Finding a top-level bundle does not prove the set is complete or bootable.
 
 Each candidate is initially mounted read-only. After it qualifies, MiniOS tries to make that selected data mount writable, but inability to do so does not reject an otherwise valid source.
 

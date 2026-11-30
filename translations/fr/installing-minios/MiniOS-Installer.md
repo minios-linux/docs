@@ -1,7 +1,7 @@
 ---
-updated: 2026-10-15
+updated: 2026-11-30
 program_commits:
-    minios-installer: e895f8065faef84356f9c1cda4dbfa97700b0370
+    minios-installer: bec06adcd0fd717d1184edaf6995b68ed1ee6d4f
 ---
 
 # Programme d’installation MiniOS
@@ -36,20 +36,21 @@ minios-installer
 
 L’assistant recueille les paramètres du mode d’installation, de sécurité, de localisation, du réseau filaire, du clavier, du compte, des modules, du stockage et de l’amorçage. Vérifiez précisément la disposition des partitions et le récapitulatif des opérations avant de valider la confirmation finale, qui entraîne des modifications irréversibles.
 
-## Options d’installation et configurations de démarrage
+## Options de partitionnement et configurations d’amorçage
 
-L’installateur graphique propose les options d’installation suivantes lorsque la cible est compatible :
+L’installateur graphique propose les options de partitionnement suivantes lorsque la cible est compatible :
 
-- L’option « Tout effacer » crée une nouvelle table de partitions et détruit toutes les données du disque cible.
-- L’option « Espace libre » utilise l’espace non alloué disponible sans réduire un système de fichiers existant.
-- L’option « À côté » réduit une partition ext2, ext3, ext4 ou NTFS compatible, non montée et située en fin de disque. Les configurations avec des erreurs, montées, imbriquées, ambiguës ou présentant d’autres risques ne sont pas prises en charge. L’installateur peut demander votre autorisation avant de télécharger les outils de système de fichiers manquants.
-- Le partitionnement manuel est disponible uniquement pour les conversions natives dans l’interface graphique, sur les disques directs compatibles. Les modifications sont mises en attente jusqu’à la confirmation finale.
+- Effacer tout crée une nouvelle table de partitions et détruit toutes les données du disque cible.
+- L’espace libre utilise l’espace non alloué approprié sans réduire un système de fichiers existant.
+- En mode Live, **Installer Live dans /minios sur une partition existante** conserve la partition et son étiquette. Cette option accepte ext2, ext3, ext4, FAT32 ou NTFS si celui-ci est compatible. Sur ext2 et FAT32, `/minios` ne doit pas déjà exister. Sur ext3/ext4, le remplacement nécessite la prise en charge de l’échange atomique de répertoires ; le système de fichiers NTFS doit être propre et inscriptible. La confirmation du remplacement remplace **l’arborescence entière**, y compris les sessions enregistrées et les modules personnalisés. Sauvegardez-les au préalable.
+- L’option Côte à côte réduit une partition ext2, ext3, ext4 ou NTFS éligible, non montée et située en dernière position. Les configurations modifiées, montées, imbriquées, ambiguës ou présentant tout autre risque sont refusées. L’installateur peut demander confirmation avant de télécharger les outils de système de fichiers manquants.
+- Le partitionnement manuel est disponible uniquement pour les conversions natives dans l’interface graphique, sur des disques directs compatibles. Les modifications sont mises en attente jusqu’à la confirmation finale.
 
-Les configurations de démarrage automatiques sont BIOS/MBR, UEFI/MBR et UEFI/GPT. UEFI fonctionne avec GPT ou avec des configurations MBR utilisant des partitions principales. BIOS est pris en charge avec les partitions principales MBR, mais pas avec GPT. Les configurations MBR à conserver avec des partitions étendues ou logiques ne sont pas prises en charge.
+Les configurations d’amorçage automatiques sont BIOS/MBR, UEFI/MBR et UEFI/GPT. UEFI fonctionne avec GPT ou avec une configuration MBR principale. BIOS est pris en charge sur MBR principal, mais pas sur GPT. Les configurations MBR préservant des partitions étendues ou logiques ne sont pas prises en charge.
 
-Pour **Tout effacer** en mode Live, **Automatique** sélectionne MBR même si l’installateur est lancé en mode UEFI. Les cibles Live en MBR conservent les fichiers EFI et reçoivent un chargeur de démarrage BIOS, ce qui leur permet de prendre en charge les deux modes de démarrage. Les disques de 2 Tio ou plus nécessitent de choisir explicitement **UEFI/GPT** ; les cibles Live en GPT sont réservées à UEFI. L’option native « Tout effacer » suit une stratégie distincte, qui dépend du micrologiciel. Les installations dans l’espace libre ou à côté conservent la table de partitions existante.
+Pour **Effacer tout** en mode Live, **Automatique** sélectionne MBR même lorsque l’installateur est lancé sous UEFI. Les cibles Live MBR conservent les fichiers EFI et reçoivent un chargeur d’amorçage BIOS ; elles prennent donc en charge les deux modes de firmware. Les disques de 2 Tio ou plus nécessitent de sélectionner explicitement **UEFI/GPT** ; les cibles Live GPT sont réservées à UEFI. L’effacement total en mode natif suit une politique distincte, qui dépend du firmware. Les installations dans l’espace libre ou côte à côte conservent la table de partitions existante.
 
-Le mode manuel permet de créer, supprimer, formater et réutiliser des partitions ; de réduire un système de fichiers pris en charge à partir de sa fin ; d’attribuer des points de montage, une partition système EFI et une partition d’échange ; et d’annuler ou de réinitialiser les modifications en attente. Il ne prend pas en charge LVM, RAID, les partitions racine natives LUKS, le stockage mappé ou imbriqué, bcache, ZFS ni la modification des sous-volumes Btrfs. Le chiffrement LUKS2 d’une session Live avec persistance ne chiffre pas un système de fichiers racine natif.
+Le mode manuel permet de créer, supprimer, formater et réutiliser des partitions ; de réduire un système de fichiers pris en charge à partir de sa fin ; d’attribuer des points de montage, une partition système EFI et un espace d’échange ; et d’annuler ou de réinitialiser les modifications en attente. Il ne prend pas en charge LVM, RAID, les racines natives LUKS, le stockage mappé ou imbriqué, bcache, ZFS ni la modification des sous-volumes Btrfs. Le chiffrement LUKS2 d’une session de persistance Live ne chiffre pas un système de fichiers racine natif.
 
 ## Systèmes de fichiers
 
@@ -91,22 +92,24 @@ Comme le programme d’installation crée et active la session choisie sur la ci
 
 ## Déploiement en ligne de commande
 
-`minios-deploy` est destiné à l’automatisation, aux tests et à la récupération du système. Le partitionnement manuel et la configuration interactive d’un réseau filaire sont réservés à l’interface graphique.
+`minios-deploy` est destiné à l’automatisation, aux tests et à la récupération. Le partitionnement manuel et la configuration interactive d’un réseau filaire sont réservés à l’interface graphique.
 
-Afficher la liste des disques reconnus comme pouvant recevoir une installation :
+Afficher la liste des disques reconnus comme installables :
 
 ```bash
 minios-deploy list-disks
 ```
 
-Remplacez `/dev/sdb` dans chaque exemple par le disque cible vérifié. Commencez par afficher un plan sans effet sur le système :
+Pour installer un répertoire Live, utilisez `--placement directory --data-partuuid UUID` avec `plan` et `install`. Indiquez le **PARTUUID** de la partition cible, et non son UUID de système de fichiers. L’installateur configure lui-même la sélection au démarrage et exige que chaque initrd qu’il copie prenne en charge `bootuuid-v1`. Si l’image source ne prend pas en charge cette fonction, utilisez une image plus récente. Ajoutez `--replace-directory` uniquement si vous souhaitez remplacer un `/minios` existant sur un système de fichiers prenant en charge le remplacement.
+
+Remplacez `/dev/sdb` dans chaque exemple par le disque cible vérifié. Commencez par afficher un plan sans effectuer de modifications :
 
 ```bash
 minios-deploy plan /dev/sdb --mode live --placement free_space \
   --filesystem ext4 --persistence-mode dynfilefs --persistence-size 8000
 ```
 
-Prévisualisez les commandes de déploiement correspondantes sans écrire sur le disque :
+Affichez un aperçu des commandes de déploiement correspondantes sans écrire sur le disque :
 
 ```bash
 sudo minios-deploy install /dev/sdb --mode live --placement free_space \
@@ -132,11 +135,11 @@ sudo minios-deploy install /dev/sdb --mode native --placement free_space \
   --download-packages --yes
 ```
 
-La conversion native peut ne pas apparaître dans l’aide de l’interface en ligne de commande si l’image ne prend pas en charge l’installation native. L’interface en ligne de commande accepte également des options de configuration pour les comptes, la langue, le fuseau horaire, le clavier, le nom d’hôte, les services et une base `config.conf`. Vérifiez les options exactes proposées par l’image en cours d’exécution :
+La conversion native peut ne pas apparaître dans l’aide de l’interface en ligne de commande si l’image ne prend pas en charge l’installation native. L’interface en ligne de commande accepte également des options de configuration pour les comptes, la langue et la région, le fuseau horaire, le clavier, le nom d’hôte, les services et une image de base `config.conf`. Vérifiez les options exactes disponibles dans l’image en cours d’exécution :
 
 ```bash
 minios-deploy install --help
 man minios-deploy
 ```
 
-Évitez `--password` et `--root-password` dans les environnements partagés, car les arguments de commande en clair peuvent être exposés dans l’historique du shell et la liste des processus. Utilisez plutôt l’installateur graphique ou une procédure de configuration protégée.
+Évitez `--password` et `--root-password` dans les environnements partagés, car les arguments de ligne de commande en clair peuvent être exposés dans l’historique du shell et la liste des processus. Utilisez plutôt l’installateur graphique ou une procédure de configuration sécurisée.

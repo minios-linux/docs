@@ -1,5 +1,5 @@
 ---
-updated: 2026-10-15
+updated: 2026-11-30
 program_commits:
     minios-image-builder: 8592ec061393e48e6bdfbd43d5b4365a94c73a67
     minios-tools: bc6de2e7649ef7629fe6491b906de2290e394fd0
@@ -266,21 +266,23 @@ minios-image-compose \
 
 ### Ajouter une illustration ou une surcouche de système de fichiers
 
-Remplacez l’image d’arrière-plan du démarrage par un PNG validé :
+Remplacez l’arrière-plan de démarrage par un fichier PNG validé :
 
 ```bash
 minios-image-compose --boot-background ./art/boot.png \
   --name ./custom-art.iso
 ```
 
-Empaquetez une arborescence de répertoire préparée dans un module de surcouche image appartenant à root :
+Regroupez une arborescence de répertoires préparée dans un module de surcouche d’image appartenant à root :
 
 ```bash
 minios-image-compose --overlay-directory "$PWD/image-overlay" \
   --name ./custom-overlay.iso
 ```
 
-La surcouche est interprétée par rapport à la racine de l’image. Elle n’exécute pas de scripts, n’installe pas de paquets et n’ouvre pas de chroot. Les liens non sécurisés, les fichiers spéciaux, les franchissements de systèmes de fichiers et les collisions de destination sont refusés.
+La surcouche est interprétée par rapport à la racine de l’image. Elle n’exécute aucun script, n’installe aucun paquet et n’ouvre aucun chroot. Les liens non sécurisés, les fichiers spéciaux, les franchissements de systèmes de fichiers et les conflits de destination sont rejetés.
+
+Un répertoire contenant uniquement des illustrations ou de la configuration n’a pas besoin de métadonnées de paquet. S’il contient des modifications de l’état des paquets, `minios-image-compose` valide `var/lib/dpkg/status.d/` et rejette une `var/lib/dpkg/status` copiée depuis un système en cours d’exécution. Créez les modules contenant des paquets avec les [outils de module](/preparing-and-customizing/Managing-Modules) plutôt que de copier la base de données des paquets de l’hôte dans la surcouche.
 
 ### Vérification et publication
 

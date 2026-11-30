@@ -1,5 +1,5 @@
 ---
-updated: 2026-10-15
+updated: 2026-11-30
 ---
 
 # Mencadangkan MiniOS
@@ -18,24 +18,26 @@ Simpan bagian yang tidak bisa begitu saja dibuat ulang dari image MiniOS:
 
 File yang disimpan di luar lapisan sesi, misalnya di lokasi data pengguna terpisah, harus dicadangkan secara terpisah. Jangan berasumsi bahwa arsip sesi mencakup data yang dipasang dari sistem file lain.
 
-## Mengekspor sesi persisten
+## Ekspor sesi persisten
 
-Manajer Sesi MiniOS dapat mengekspor sesi **yang tidak sedang berjalan** `native`, `dynfilefs`, `dynblk`, `vmdk`, atau `raw` sesi, termasuk format terenkripsi LUKS2 yang didukung, ke arsip `.tar.zst`yang telah diverifikasi. Identifikasi sesi terlebih dahulu:
+**Sesi DynFileFS lama (format 400 dan 500):** lakukan pencadangan pertama saat kontainer tidak terpasang. Salin seluruh penyimpanan sesi ke perangkat lain, atau buat image seluruh perangkat dalam keadaan offline. Session Manager menolak ekspor logis yang mengharuskan konversi sumber. Jangan pasang satu-satunya salinan untuk menyiapkannya agar dapat diekspor: pemasangan biasa dapat mengonversinya langsung ke format 600, yang tidak dapat dibuka oleh initrd boot lama. Lihat [Sesi dan persistensi](/using-minios/Sessions-and-Persistence) sebelum menggunakan salinan tersebut.
+
+Manajer Sesi MiniOS dapat mengekspor **yang tidak berjalan** `native`, `dynfilefs`, `dynblk`, `vmdk`, atau `raw` sesi, termasuk bentuk terenkripsi LUKS2 yang didukung, ke arsip terverifikasi. Identifikasi sesi terlebih dahulu:`.tar.zst` arsip terverifikasi. Identifikasi sesi terlebih dahulu:
 
 ```bash
 sudo minios-session list
 sudo minios-session running
 ```
 
-Selanjutnya, boot sesi lain atau **Mulai tanpa menyimpan** dan ekspor sesi yang tidak aktif:
+Kemudian boot sesi lain atau **Mulai tanpa menyimpan** dan ekspor sesi yang tidak aktif:
 
 ```bash
 sudo minios-session export <id> /path/to/session.tar.zst
 ```
 
-Ekspor ini merupakan salinan logis dari isi sesi, bukan salinan kontainer penyimpanannya yang identik byte demi byte. Simpan di perangkat lain.
+Ekspor ini merupakan salinan logis dari konten sesi, bukan salinan kontainer penyimpanannya byte demi byte. Simpan di perangkat lain.
 
-Untuk sesi dengan backend Raw, DynFileFS, DynBlk, atau VMDK yang dilapisi LUKS2, arsip berisi file logis yang telah didekripsi. Lindungi arsip secara terpisah jika data harus tetap terenkripsi.
+Untuk sesi yang backend Raw, DynFileFS, DynBlk, atau VMDK-nya dibungkus LUKS2, arsip berisi file logis yang telah didekripsi. Lindungi arsip secara terpisah jika data harus tetap terenkripsi.
 
 ### Sesi SquashFS
 

@@ -1,10 +1,12 @@
 ---
-updated: 2026-10-15
+updated: 2026-11-30
 ---
 
 # Démarrage rapide
 
-Ce guide vous accompagne depuis le téléchargement d’une image MiniOS jusqu’à l’obtention d’un système opérationnel. Il présente uniquement les choix nécessaires pour un premier démarrage ; les guides associés détaillent chaque sujet.
+Ce guide vous accompagne depuis le téléchargement d’une image MiniOS jusqu’à l’obtention d’un système opérationnel. Il présente uniquement les choix nécessaires au premier démarrage ; les guides associés détaillent chaque sujet.
+
+Ce guide décrit MiniOS 6. Si vous avez téléchargé une version antérieure, son menu de démarrage et les outils disponibles peuvent être différents.
 
 ## 1. Télécharger MiniOS
 
@@ -78,16 +80,18 @@ Avant de compter sur la persistance, redémarrez une fois et vérifiez que MiniO
 
 ## 6. Préconfigurer MiniOS
 
-La plupart des outils de configuration propres à MiniOS préparent des paramètres pour un démarrage ultérieur ou une nouvelle session, au lieu de modifier immédiatement le bureau en cours d’exécution.
+La plupart des outils de configuration spécifiques à MiniOS préparent les paramètres pour un démarrage ultérieur ou une nouvelle session, plutôt que de modifier immédiatement l’environnement de bureau en cours d’exécution.
 
-Utilisez **Configurateur MiniOS** pour cette préconfiguration : paramètres régionaux, fuseau horaire, clavier, nom d’hôte, services, valeurs par défaut des comptes, stratégie de sécurité et autres paramètres de démarrage MiniOS. Ouvrez-le depuis le menu des applications ou exécutez :
+Utilisez **Configurateur MiniOS** pour cette préconfiguration : paramètres régionaux, fuseau horaire, clavier, nom d’hôte, services, paramètres par défaut des comptes, politique de sécurité et autres paramètres de démarrage MiniOS. Ouvrez-le depuis le menu des applications ou exécutez :
 
 ```bash
 minios-configurator
 ```
 
-Pour les paramètres courants en cours d’utilisation, comme les connexions réseau, le son, l’affichage et les préférences des applications, utilisez les outils standard du bureau et de Linux.
-Certains paramètres du Configurateur MiniOS s’appliquent au prochain démarrage, tandis que les paramètres de compte et de sécurité peuvent être utilisés uniquement lors de la création d’une nouvelle session. Consultez [Configurateur MiniOS](/preparing-and-customizing/Preconfiguring-MiniOS) pour connaître le comportement exact.
+Sur Flux, choisissez **Configurateur MiniOS** dans le menu pour le premier lancement, ou exécutez `fbliveapp minios-configurator`. Si le paquet est absent, le lanceur propose de le télécharger et de l’installer. La commande directe ci-dessus fonctionne une fois le paquet installé.
+
+Pour les paramètres courants, comme les connexions réseau, le son, la configuration de l’affichage et les préférences des applications, utilisez les outils standard de l’environnement de bureau et de Linux.
+Certains paramètres du Configurateur MiniOS s’appliquent au prochain démarrage, tandis que les paramètres de compte et de sécurité peuvent être utilisés uniquement lors de la création d’une nouvelle session. Voir [Configurateur MiniOS](/preparing-and-customizing/Preconfiguring-MiniOS) pour connaître le comportement exact.
 
 ## Étapes suivantes
 

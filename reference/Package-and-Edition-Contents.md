@@ -1,5 +1,5 @@
 ---
-updated: 2026-10-15
+updated: 2026-11-30
 ---
 # Package and edition contents
 
@@ -233,8 +233,9 @@ The graphical environments share the Xorg and rendering base below. Flux then us
 | Package | Standard | Toolbox | Ultra | Purpose or condition |
 |---|:---:|:---:|:---:|---|
 | `thunar`, `thunar-volman` | Yes | Yes | Yes | File manager and removable-media integration |
-| `xfce4-panel`, `xfce4-session`, `xfce4-settings` | Yes | Yes | Yes | Settings use the MiniOS-adapted package with automatic interface scaling on Trixie/Excalibur |
-| `xfdesktop4`, `xfconf` | Yes | Yes | Yes | Desktop and configuration service; Trixie/Excalibur use the MiniOS desktop-menu integration |
+| `xfce4-panel`, `xfce4-session`, `xfconf` | Yes | Yes | Yes | Panel, session and configuration service |
+| `xfce4-settings-minios` / `xfce4-settings` | Conditional | Conditional | Conditional | Trixie and Excalibur request `xfce4-settings-minios` for automatic interface scaling; other suites request `xfce4-settings` |
+| `xfdesktop4-minios` / `xfdesktop4` | Conditional | Conditional | Conditional | Trixie and Excalibur request `xfdesktop4-minios` for desktop-menu integration; other suites request `xfdesktop4` |
 | `xfwm4-gl` / `xfwm4` | Conditional | Conditional | Conditional | Trixie/Excalibur select `xfwm4-gl` with OpenGL/XRender, effects and Peek; other suites select `xfwm4` |
 | `xfce4-tasklist-minios-plugin`, `xfce4-showdesktop-minios-plugin` | Conditional | Conditional | Conditional | MiniOS pinned taskbar, grouped previews and Show Desktop strip on Trixie/Excalibur |
 | `greybird-minios-gtk-theme` / `greybird-gtk-theme` | Conditional | Conditional | Conditional | MiniOS light/dark theme, with the distribution theme as the availability fallback |
@@ -242,7 +243,8 @@ The graphical environments share the Xorg and rendering base below. Flux then us
 | `mousepad`, `ristretto` | Yes | Yes | Yes | Text editor and image viewer |
 | `at-spi2-core`, `dbus-x11` | Yes | Yes | Yes | Accessibility and desktop message-bus support |
 | `gvfs-backends` | Yes | Yes | Yes | Remote and removable filesystem integration for the file manager |
-| `lightdm`, `lightdm-gtk-greeter` | Yes | Yes | Yes | Graphical login manager |
+| `lightdm` | Yes | Yes | Yes | Graphical login manager |
+| `lightdm-gtk-greeter-minios` / `lightdm-gtk-greeter` | Conditional | Conditional | Conditional | Trixie and Excalibur prefer the MiniOS greeter if available; otherwise the distribution greeter is used |
 | `network-manager-gnome`, `blueman` | Yes | Yes | Yes | Network and Bluetooth desktop controls |
 | `avahi-daemon` | Yes | Yes | Yes | Local-network service discovery |
 | PipeWire stack / PulseAudio stack | Conditional | Conditional | Conditional | Desktop audio selected by suite |

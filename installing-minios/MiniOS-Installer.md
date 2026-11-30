@@ -1,7 +1,7 @@
 ---
-updated: 2026-10-15
+updated: 2026-11-30
 program_commits:
-  minios-installer: e895f8065faef84356f9c1cda4dbfa97700b0370
+  minios-installer: bec06adcd0fd717d1184edaf6995b68ed1ee6d4f
 ---
 # MiniOS Installer
 
@@ -42,6 +42,7 @@ The graphical installer offers these placement choices when the target is eligib
 
 - Erase all creates a new partition table and destroys all data on the target disk.
 - Free space uses suitable unallocated space without shrinking an existing filesystem.
+- In Live mode, **Install Live in /minios on an existing partition** keeps the partition and its label. This option accepts ext2, ext3, ext4, FAT32 or eligible NTFS. On ext2 and FAT32, `/minios` must not already exist. On ext3/ext4, replacement requires support for atomic directory exchange; NTFS must be clean and writable. Confirming replacement replaces the **whole tree**, including saved sessions and custom modules. Back them up first.
 - Alongside shrinks an eligible, unmounted final ext2, ext3, ext4, or NTFS partition. Dirty, mounted, nested, ambiguous, and otherwise unsafe layouts are refused. The installer may ask before downloading missing filesystem tools.
 - Manual partitioning is available only for native conversions in the GUI on eligible direct disks. Changes are staged until final confirmation.
 
@@ -98,6 +99,8 @@ List the disks recognized as installable:
 ```bash
 minios-deploy list-disks
 ```
+
+For a Live directory installation, use `--placement directory --data-partuuid UUID` with `plan` and `install`. Supply the target partition's **PARTUUID**, not its filesystem UUID. The installer sets up boot selection itself and requires `bootuuid-v1` support in every initrd it copies. If the source image lacks that support, use a newer image. Add `--replace-directory` only when you intend to replace an existing `/minios` on a filesystem that supports replacement.
 
 Replace `/dev/sdb` in every example with the verified target disk. First print a non-destructive plan:
 

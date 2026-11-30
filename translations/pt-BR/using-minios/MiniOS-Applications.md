@@ -1,5 +1,5 @@
 ---
-updated: 2026-10-15
+updated: 2026-11-30
 ---
 
 # Aplicativos MiniOS
@@ -10,7 +10,9 @@ MiniOS oferece ferramentas gráficas e de linha de comando para configuração, 
 
 As ferramentas disponíveis dependem dos pacotes incluídos na imagem MiniOS. Verifique um sistema live em execução com `dpkg-query`, ou consulte os módulos da imagem e os [manifestos de pacotes](/reference/Package-and-Edition-Contents).
 
-Uma instalação nativa mantém a experiência familiar do desktop MiniOS — sua identidade visual, o ambiente de desktop selecionado e os aplicativos comuns —, mas não inclui o software de gerenciamento específico do MiniOS projetado para a arquitetura live. Sessões,`.sb` módulos, gerenciamento modular de kernels e fluxos de trabalho semelhantes deixam de se aplicar; por isso, o sistema instalado usa as ferramentas padrão do Debian para pacotes, kernels, configuração e bootloader.
+No Flux, a presença de uma opção no menu não significa necessariamente que o aplicativo correspondente já esteja instalado. Para ferramentas como Installer e Configurator, o inicializador oferece a instalação do pacote ausente no primeiro uso.
+
+Uma instalação nativa mantém a experiência familiar da área de trabalho MiniOS — sua identidade visual, o ambiente de área de trabalho selecionado e os aplicativos comuns —, mas não inclui o software de gerenciamento específico do MiniOS projetado para a arquitetura live. Sessões, `.sb` módulos, gerenciamento modular do kernel e fluxos de trabalho semelhantes deixam de se aplicar; por isso, o sistema instalado usa as ferramentas padrão do Debian para pacotes, kernel, configuração e carregador de inicialização.
 
 ## Ferramentas gráficas
 

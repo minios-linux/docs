@@ -79,9 +79,9 @@ Shutdown normal terlebih dahulu memberi kesempatan kepada sistem yang berjalan u
 
 Selanjutnya, initramfs shutdown melepaskan perangkat loop yang tidak digunakan, melepas mount root lama dan lapisan tulis, mencatat sesi yang berhasil sebagai clean, melepas mount media, lalu menutup mapping LUKS yang dimiliki MiniOS. Media optik kemudian dapat dikeluarkan sebelum daya dimatikan atau sistem dinyalakan ulang. Penyimpanan manual dan berkala SquashFS menggunakan backend snapshot yang sama, tetapi hanya kebijakan shutdown yang dikonfigurasi yang mencegah finalisasi clean jika penyimpanan saat shutdown tidak ada.
 
-## Struktur media
+## Pohon media
 
-Image saat ini memiliki struktur sebagai berikut. Direktori opsional hanya muncul jika fitur terkait telah membuat konten.
+Image saat ini diatur sebagai berikut. Direktori opsional hanya muncul jika fitur terkait telah membuat konten.
 
 ```text
 /
@@ -102,7 +102,7 @@ Image saat ini memiliki struktur sebagai berikut. Direktori opsional hanya muncu
     `-- log/                       optional exported boot logs
 ```
 
-Path yang telah di-boot di `/run/initramfs/memory/` adalah mount implementasi, bukan salinan kedua yang persisten dari struktur ini.
+Path yang digunakan saat boot di bawah `/run/initramfs/memory/` adalah mount implementasi, bukan salinan persisten kedua dari pohon ini. Setelah penanganan sistem `toram` selesai, `/run/initramfs/minios-data-path` mencatat path absolut pohon data MiniOS aktif, yang dapat didukung oleh RAM. Penanda ini saja tidak menjamin ketahanan data atau keberhasilan pelepasan sumber.
 
 ## Dokumentasi terkait
 

@@ -1,5 +1,5 @@
 ---
-updated: 2026-10-15
+updated: 2026-11-30
 ---
 
 # Personnaliser le menu de démarrage
@@ -80,7 +80,7 @@ Pour consulter la liste complète des paramètres de démarrage disponibles, voi
 ### Dans le système en cours d’exécution
 
 - **Paramètres de démarrage actuels :** `/proc/cmdline`
-- **Répertoire de données MiniOS :** `/run/initramfs/memory/data/minios/`
+- **Répertoire de données MiniOS actif :** exécuter `minios-data-path`. Un `from=` personnalisé ou un démarrage RAM peut sélectionner une autre arborescence que `/run/initramfs/memory/data/minios/`. Pour qu’une modification du menu soit conservée après un redémarrage, modifiez la configuration sur le support de démarrage inscriptible, et non sur sa copie RAM.
 
 ### Modification des fichiers de configuration
 

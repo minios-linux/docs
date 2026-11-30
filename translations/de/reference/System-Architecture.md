@@ -81,7 +81,7 @@ Das Shutdown-initramfs trennt anschließend ungenutzte Loop-Devices, hängt das 
 
 ## Medienbaum
 
-Ein aktuelles Image ist wie folgt organisiert. Optionale Verzeichnisse erscheinen nur, wenn die jeweilige Funktion Inhalte erzeugt hat.
+Ein aktuelles Image ist wie folgt aufgebaut. Optionale Verzeichnisse sind nur vorhanden, wenn die zugehörige Funktion Inhalte erstellt hat.
 
 ```text
 /
@@ -102,7 +102,7 @@ Ein aktuelles Image ist wie folgt organisiert. Optionale Verzeichnisse erscheine
     `-- log/                       optional exported boot logs
 ```
 
-Die gebooteten Pfade unter `/run/initramfs/memory/` sind Implementierungs-Mounts und keine zweite persistente Kopie dieses Baums.
+Die gebooteten Pfade unter `/run/initramfs/memory/` sind Implementierungsmounts und keine zweite persistente Kopie dieses Baums. Nach der Verarbeitung durch das System `toram` hält `/run/initramfs/minios-data-path` den absoluten Pfad zum aktiven Datenbaum MiniOS fest, der durch RAM gesichert sein kann. Dieser Marker allein belegt weder die Dauerhaftigkeit noch die erfolgreiche Trennung von der Quelle.
 
 ## Verwandte Dokumentation
 

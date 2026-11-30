@@ -1,12 +1,12 @@
 ---
-updated: 2026-10-15
+updated: 2026-11-30
 ---
 
 # Individuazione del sistema
 
-Questa pagina spiega come cambiano `from`, `ip`, `cache`, `bext`, `toram` e `toram=full` i parametri di avvio. Le informazioni sono pensate per voci di avvio personalizzate, l'avvio da rete e la risoluzione dei problemi. La maggior parte degli utenti può selezionare una voce normale nel menu di avvio senza impostare questi parametri manualmente.
+Questa pagina spiega cosa cambia con `from`, `bootuuid`, `ip`, `cache`, `bext`, `toram` e `toram=full` cambiano i parametri di avvio. La pagina è pensata per voci di avvio personalizzate, l'avvio dalla rete e la risoluzione dei problemi. La maggior parte degli utenti può selezionare una voce normale nel menu di avvio senza impostare manualmente questi parametri.
 
-Dopo che il bootloader ha caricato il kernel e initramfs, initramfs deve individuare l'albero dei dati MiniOS che fornisce i moduli di sistema `.sb`. Questo avviene prima che siano attivi il normale stack di rete dello spazio utente, l'ambiente desktop e la sessione persistente.
+Dopo che il bootloader ha caricato il kernel e l'initramfs, quest'ultimo deve individuare l'albero dei dati MiniOS che fornisce i moduli di sistema`.sb`. Questo avviene prima che siano attivi il normale stack di rete dello spazio utente, l'ambiente desktop e la sessione persistente.
 
 ## In parole semplici
 
@@ -18,15 +18,16 @@ Trovare un'unità non dimostra che il set di moduli sia completo, così come tro
 
 | Parametro | A cosa serve MiniOS | Uso tipico |
 |---|---|---|
-| `from=PATH` | Cerca MiniOS in una directory o in un ISO specifici, invece di usare la prima origine locale corrispondente. | Avvia un ISO archiviato su un disco o usa una directory non standard. |
-| `from=askdisk` | Apre un selettore interattivo per la partizione che contiene MiniOS. | Più unità collegate contengono possibili origini. |
-| `from=http://...` | Monta un ISO da un server HTTP semplice. | Avvio da rete controllato, in cui il sistema in esecuzione può continuare a dipendere dal server. |
-| `ip=...` | Usa la configurazione di rete statica anticipata. Senza un `from=` HTTP, scarica i dati PXE e ignora le unità locali. | Distribuzione PXE o indirizzamento statico per un ISO HTTP. |
-| `cache=MB` | Alloca una cache httpfs per un ISO HTTP. Non garantisce che venga scaricato l'ISO completo. | Riduce le letture ripetute da un'origine HTTP. |
-| `bext=EXTENSION` | Cerca i nomi dei file dei moduli con un'altra estensione invece di `.sb`. | Solo per immagini specializzate; non converte i moduli. |
-| `toram` o `toram=full` | Copia i dati di sistema MiniOS individuati, incluse le voci nascoste di primo livello ma escluso `changes/`, in RAM e prova a scollegare l'origine. La copia della sessione usa invece `perchtoram` separatamente. La forma senza argomenti significa `full`. | operazione RAM su una macchina con memoria sufficiente. |
+| `from=PATH` | Cerca MiniOS in una directory specifica o in un file ISO, invece di accettare la prima sorgente locale corrispondente. | Avvia un file ISO memorizzato su disco o usa una directory non standard. |
+| `from=askdisk` | Apri un selettore interattivo per la partizione che contiene MiniOS. | Sono presenti diverse unità collegate con possibili sorgenti. |
+| `from=http://...` | Monta un file ISO da un server HTTP standard. | Avvio di rete controllato, in cui il sistema in esecuzione può continuare a dipendere dal server. |
+| `bootuuid=UUID` | Preferisci il dispositivo con questo UUID del filesystem durante il rilevamento automatico locale. Ignorato con `from=` o con la rete. | Preferisci il dispositivo di avvio quando più unità contengono MiniOS. |
+| `ip=...` | Usa la configurazione di rete statica anticipata. Senza un `from=`, seleziona il download dei dati PXE e ignora le unità locali. | Distribuzione PXE o indirizzamento statico per un file ISO HTTP. |
+| `cache=MB` | Alloca una cache httpfs per un file ISO HTTP. Non garantisce che venga scaricato l'intero file ISO. | Riduci le letture ripetute da una sorgente HTTP. |
+| `bext=EXTENSION` | Cerca i nomi dei file dei moduli con un'estensione diversa da `.sb`. | Solo per immagini specializzate; non converte i moduli. |
+| `toram` o `toram=full` | Copia i dati di sistema individuati di MiniOS, incluse le voci nascoste di primo livello ma escludendo `changes/`, in RAM e prova a scollegare la sorgente. La copia della sessione usa `perchtoram` separatamente. La forma senza argomenti significa `full`. | operazione RAM su una macchina con memoria sufficiente. |
 
-Se l'avvio da USB locale si interrompe prima che venga visualizzato il desktop, rimuovi prima i valori personalizzati di `from=` e `ip=`. Un valore `ip=` non vuoto impedisce l'individuazione delle unità locali, mentre un valore `from=` errato può far sì che MiniOS cerchi un percorso inesistente.
+Se l'avvio da USB locale si interrompe prima che venga visualizzato il desktop, rimuovi prima i valori personalizzati di `from=` e `ip=`. Un valore non vuoto impostato per errore in `ip=` impedisce il rilevamento delle unità locali, mentre un valore errato di `from=` può far cercare a MiniOS un percorso inesistente.
 
 ## Priorità delle origini
 
@@ -46,11 +47,13 @@ Questo ordine ha due conseguenze importanti:
 
 ## Rilevamento locale
 
-In assenza di una sorgente HTTP o di un `ip=`, MiniOS esegue 45 passaggi di rilevamento, circa uno al secondo. Ogni passaggio aggiorna i nodi dei dispositivi e recupera i candidati di dispositivo a blocchi da `blkid`. Se `/dev/mapper/ventoy` esiste, viene provata per prima la relativa mappatura ISO; i candidati rimanenti vengono ordinati per nome del dispositivo e i duplicati rimossi. Viene mantenuta la prima sorgente MiniOS idonea. In questo modo si evita di scambiare i moduli sostitutivi sulla partizione dati Ventoy per la sorgente ISO principale.
+In assenza di una sorgente HTTP o di un valore non vuoto per `ip=`, MiniOS esegue 45 passaggi di rilevamento, circa uno al secondo. A ogni passaggio aggiorna i nodi dei dispositivi e recupera i dispositivi a blocchi candidati da `blkid`. In genere, se `/dev/mapper/ventoy` è presente, la relativa mappatura ISO viene provata per prima; i candidati rimanenti vengono ordinati per nome del dispositivo ed eliminando i duplicati. Viene mantenuta la prima sorgente MiniOS idonea. Questo ordinamento evita che i moduli sostitutivi nella partizione dati Ventoy vengano scambiati per la sorgente ISO principale.
 
-Se `from=` è vuoto, il percorso verificato su ciascun filesystem è `minios`. Una sorgente è idonea se la directory o la relativa sottodirectory immediata `modules/` contiene almeno un file con estensione `.sb` per impostazione predefinita. Il parametro `bext=` modifica l'estensione usata da questa verifica. Il rilevamento non verifica che l'insieme di moduli trovato sia completo o avviabile.
+Quando non si usa né un `from=` esplicito né la rete, `bootuuid=UUID` è un suggerimento facoltativo dell'UUID del filesystem. MiniOS lo risolve con `blkid -U`. Una mappatura `/dev/mapper/ventoy` attiva resta al primo posto, seguita dal dispositivo UUID preferito e poi dai candidati ordinari. In questo modo l'ISO rimane la sorgente principale quando la partizione che la contiene include bundle sostitutivi. Se l'UUID non è ancora stato trovato, il rilevamento attende fino a tre tentativi iniziali prima di procedere con la scansione ordinaria; una mappatura Ventoy attiva evita questa attesa. Il suggerimento non richiede che il dispositivo preferito contenga una sorgente idonea e non impedisce il ripiego su altri candidati.
 
-Ogni candidato viene inizialmente montato in sola lettura. Una volta verificata l'idoneità, MiniOS prova a rendere scrivibile il mount dati selezionato, ma l'impossibilità di farlo non esclude una sorgente altrimenti valida.
+Se `from=` è vuoto, MiniOS verifica la directory `minios` su ogni filesystem candidato. Almeno un nome di bundle deve corrispondere a `*.sb` direttamente in quella directory (`bext=` ne modifica l'estensione). Un'unità che contiene solo `minios/modules/50-extra.sb` viene ignorata: i componenti aggiuntivi vengono considerati [durante il caricamento dei moduli](/reference/boot-process/Module-Loading), dopo aver selezionato la sorgente di sistema. Trovare un bundle al livello superiore non dimostra che l'insieme sia completo o avviabile.
+
+Ogni candidato viene inizialmente montato in sola lettura. Una volta risultato idoneo, MiniOS tenta di rendere scrivibile il mount dati selezionato, ma l'impossibilità di farlo non comporta il rifiuto di una sorgente altrimenti valida.
 
 ### Forme `from=` locali
 
@@ -135,16 +138,18 @@ MiniOS configura la prima interfaccia rilevata che non sia loopback, senza verif
 
 ## Copia e scollegamento con `toram=full`
 
-`toram=full` è rilevante per il rilevamento perché può eliminare la dipendenza continua dalla sorgente selezionata. Dopo aver rilevato la sorgente e l'eventuale struttura esterna MiniOS, copia i dati di sistema in RAM, quindi prova a smontare la sorgente e a spostare la copia di RAM al suo posto. La sorgente viene scollegata solo se lo smontaggio e lo spostamento riescono; occorre inoltre rilasciare i filesystem host ISO e le mappature Ventoy.
+`toram=full` sono importanti per il rilevamento, perché possono eliminare la dipendenza continua dalla sorgente selezionata. Dopo aver rilevato la sorgente e l'eventuale albero esterno MiniOS, copia i dati di sistema in RAM e poi tenta di smontare la sorgente e spostare la copia RAM al suo posto. Solo se lo smontaggio e lo spostamento riescono la sorgente viene scollegata; occorre inoltre rilasciare i filesystem host ISO e le mappature Ventoy.
+
+Dopo la gestione della RAM-copia del sistema, `/run/initramfs/minios-data-path` registra il percorso assoluto dell'albero dati MiniOS attivo. Potrebbe essere il percorso di staging RAM se lo spostamento della copia non riesce; ciò non dimostra che la sorgente originale sia stata scollegata.
 
 Limiti importanti:
 
-- Non viene verificato in anticipo che lo spazio RAM disponibile sia sufficiente per la copia.
-- La copia completa del sistema include le voci nascoste di primo livello ed esclude `changes/` indipendentemente dal fatto che sia stata richiesta o meno la persistenza. L'eventuale struttura esterna MiniOS rilevata viene copiata sopra la struttura sorgente, inclusi i moduli sostitutivi.
-- I contenitori di sessione supportati vengono copiati separatamente con `perchtoram=trim|full`; `perchtoram=off` mantiene la dipendenza dallo storage. Le sessioni native presentano un limite distinto, descritto in [Modalità di avvio](/using-minios/Boot-Modes).
-- Gli errori durante la copia del sistema attivano il percorso di errore fatale di initramfs. Se lo smontaggio o lo spostamento non riescono, la sorgente originale può restare montata mentre l'avvio utilizza il percorso di staging RAM. Non dare per scontato che `toram=full` renda sicura la rimozione o la perdita della rete: verifica che la sorgente sia scollegata.
+- Non viene verificato in anticipo se lo spazio RAM disponibile è sufficiente per contenere la copia.
+- La copia completa del sistema include le voci nascoste di primo livello ed esclude `changes/` indipendentemente dal fatto che sia stata richiesta la persistenza. Un albero MiniOS esterno rilevato viene copiato sopra l'albero sorgente, inclusi i moduli sostitutivi.
+- I container di sessione supportati vengono copiati separatamente con `perchtoram=trim|full`; `perchtoram=off` mantiene la dipendenza dallo storage. Le sessioni native hanno un limite distinto, descritto in [Modalità di avvio](/using-minios/Boot-Modes).
+- Gli errori di copia del sistema seguono il percorso fatale di initramfs. Un errore di smontaggio o spostamento può lasciare la sorgente originale montata mentre l'avvio usa il percorso di staging RAM. Non dare per scontato che `toram=full` renda sicura la rimozione o la perdita della rete; verifica che la sorgente sia scollegata.
 
-Consulta [Persistenza in initrd](/reference/boot-process/Persistence-Internals) prima di combinare `toram` con `perch` o `perchdir`.
+Consulta [Persistenza di initrd](/reference/boot-process/Persistence-Internals) prima di combinare `toram` con `perch` o `perchdir`.
 
 ## Errori e diagnostica
 

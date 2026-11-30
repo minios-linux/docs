@@ -1,5 +1,5 @@
 ---
-updated: 2026-10-15
+updated: 2026-11-30
 ---
 
 # MiniOS sichern
@@ -20,7 +20,9 @@ Dateien, die außerhalb der Sitzungsebene gespeichert sind, zum Beispiel an eine
 
 ## Persistente Sitzungen exportieren
 
-Mit dem MiniOS-Sitzungsmanager können Sie eine **nicht laufende** `native`, `dynfilefs`, `dynblk`, `vmdk` oder `raw` Sitzung, einschließlich unterstützter LUKS2-verschlüsselter Varianten, in ein verifiziertes `.tar.zst` Archiv exportieren. Identifizieren Sie zuerst die Sitzung:
+**Ältere DynFileFS-Sitzungen (Formate 400 und 500):** Erstellen Sie die erste Sicherung, während der Container ausgehängt ist. Kopieren Sie den gesamten Sitzungsspeicher auf ein anderes Gerät oder erstellen Sie offline ein Image des gesamten Geräts. Der Sitzungsmanager verweigert einen logischen Export, für den eine Konvertierung der Quelle erforderlich wäre. Hängen Sie nicht die einzige Kopie ein, um sie für den Export vorzubereiten: Durch normales Einhängen kann sie direkt in Format 600 konvertiert werden, das ältere Boot-initramfs nicht öffnen können. Weitere Informationen finden Sie unter [Sitzungen und Persistenz](/using-minios/Sessions-and-Persistence) , bevor Sie die Kopie verwenden.
+
+Der MiniOS-Sitzungsmanager kann eine **nicht laufende** `native`, `dynfilefs`, `dynblk`, `vmdk`, oder `raw` Sitzung, einschließlich unterstützter LUKS2-verschlüsselter Varianten, in ein verifiziertes `.tar.zst`-Archiv exportieren. Ermitteln Sie zuerst die Sitzung:
 
 ```bash
 sudo minios-session list
@@ -33,9 +35,9 @@ Starten Sie dann eine andere Sitzung oder **Ohne Speichern starten** und exporti
 sudo minios-session export <id> /path/to/session.tar.zst
 ```
 
-Der Export ist eine logische Kopie des Sitzungsinhalts, keine bitgenaue Kopie des Speichermediums. Speichern Sie diese auf einem anderen Gerät.
+Der Export ist eine logische Kopie der Sitzungsinhalte und keine bytegenaue Kopie des Speichercontainers. Speichern Sie sie auf einem anderen Gerät.
 
-Bei einer Sitzung, deren Raw-, DynFileFS-, DynBlk- oder VMDK-Backend in LUKS2 eingebettet ist, enthält das Archiv die entschlüsselten logischen Dateien. Schützen Sie das Archiv separat, falls die Daten weiterhin verschlüsselt bleiben müssen.
+Bei einer Sitzung, deren Raw-, DynFileFS-, DynBlk- oder VMDK-Backend mit LUKS2 verschlüsselt ist, enthält das Archiv die entschlüsselten logischen Dateien. Schützen Sie das Archiv separat, wenn die Daten verschlüsselt bleiben müssen.
 
 ### SquashFS-Sitzungen
 

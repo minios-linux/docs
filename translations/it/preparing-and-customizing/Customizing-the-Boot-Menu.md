@@ -1,5 +1,5 @@
 ---
-updated: 2026-10-15
+updated: 2026-11-30
 ---
 
 # Personalizzare il menu di avvio
@@ -77,10 +77,10 @@ Per l'elenco completo dei parametri di avvio disponibili, consulta **[Parametri 
 - **Grafica di avvio:** esamina l'impostazione SYSLINUX attiva `MENU BACKGROUND` o il tema di GRUB; i percorsi dipendono dal bootloader selezionato
 - **File delle lingue:** `/minios/boot/grub/locale/`
 
-### Nel sistema in esecuzione
+### Sistema in esecuzione
 
 - **Parametri di avvio correnti:** `/proc/cmdline`
-- **Directory dei dati di MiniOS:** `/run/initramfs/memory/data/minios/`
+- **Directory dati attiva MiniOS:** esegui `minios-data-path`. Un `from=` personalizzato o un avvio RAM possono selezionare un albero diverso da `/run/initramfs/memory/data/minios/`. Per mantenere una modifica al menu anche dopo il riavvio, modifica la configurazione sul supporto di avvio scrivibile, non sulla sua copia RAM.
 
 ### Modifica dei file di configurazione
 

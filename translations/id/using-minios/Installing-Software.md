@@ -1,5 +1,5 @@
 ---
-updated: 2026-10-15
+updated: 2026-11-30
 program_commits:
     minios-store: c3d0d31db7966cd7809f0f4ba1ca642133c8f07a
 ---
@@ -40,18 +40,13 @@ Hanya satu batch instalasi daemon yang dapat berjalan pada satu waktu. Menutup d
 
 ## Mode modul dan sistem
 
-### Mode Modul
+### Modeul Modul
 
-Mode Modul menjalankan `apt2sb` atau `script2sb` dalam lingkungan pembuatan modul yang terisolasi. File `.sb` yang dihasilkan ditulis ke lokasi pertama yang dapat ditulisi di bawah ini:
+Modeul Modul menjalankan `apt2sb` atau `script2sb` di lingkungan build terisolasi. Pada perangkat boot yang dapat ditulisi, Store menyimpan hasil `.sb` di `modules/` di bawah live tree yang dilaporkan oleh `minios-data-path`. Direktori ini mungkin berbeda dari `minios/` biasa saat Anda melakukan boot dengan `from=`.
 
-1. `/run/initramfs/memory/data/minios/modules`
-2. `/var/lib/minios-store/modules`
+Jika Store tidak dapat memverifikasi perangkat boot yang dapat ditulisi, misalnya setelah menyalin sistem ke RAM atau saat melakukan boot dari ISO hanya-baca, Store akan menggunakan `/var/lib/minios-store/modules`. Gunakan **Buka folder** untuk menemukan hasilnya. File di sana merupakan bagian dari sesi yang sedang berjalan: dalam sesi sementara, file akan hilang saat sistem dimatikan. Untuk menyimpan modul agar tersedia pada boot berikutnya, gunakan **Tambahkan ke Boot Berikutnya** di media yang dapat ditulisi, atau salin file ke direktori `modules/` pada live tree yang dituju sebelum mematikan sistem. Membuat modul tidak akan mengaktifkannya dalam sesi saat ini.
 
-Path pertama adalah direktori modul pada pohon data MiniOS yang aktif. Dalam proses boot normal yang dapat ditulisi, lokasinya ada di penyimpanan, tetapi setelah sistem `toram` disalin, lokasinya bisa menggunakan RAM sebagai backing; Store memeriksa apakah lokasi dapat ditulisi, bukan apakah datanya tahan lama. Modul yang dibuat tidak diaktifkan pada sesi saat ini. Modul akan dimuat saat boot berikutnya hanya jika disalin ke penyimpanan permanen `minios/modules/` dan diizinkan oleh filter boot. Gunakan opsi **Tambahkan ke Boot Berikutnya** atau `sudo sb next-boot add /path/to/module.sb` jika tersedia penyimpanan permanen yang sesuai.
-
-Path kedua adalah lokasi cadangan yang digunakan saat direktori modul biasa tidak dapat ditulisi. Modul di direktori cadangan tidak otomatis disertakan pada boot aktif berikutnya. Gunakan `Open folder`, lalu salin modul yang sudah selesai ke direktori `minios/modules` pada media boot MiniOS yang dapat ditulisi sebelum melakukan boot ulang.
-
-Modul gabungan berisi semua resep yang dipilih. Dengan pengemasan terpisah, kegagalan dapat memengaruhi satu resep, sementara modul yang selesai lebih dulu dalam batch tetap berada di direktori tujuan.
+Modul gabungan berisi semua resep yang dipilih. Jika dikemas secara terpisah, kegagalan dapat memengaruhi satu resep, sementara modul yang telah selesai dibuat sebelumnya dalam batch tetap berada di direktori tujuan.
 
 ### Mode Sistem
 

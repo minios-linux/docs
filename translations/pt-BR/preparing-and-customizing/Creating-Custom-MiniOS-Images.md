@@ -1,5 +1,5 @@
 ---
-updated: 2026-10-15
+updated: 2026-11-30
 program_commits:
     minios-image-builder: 8592ec061393e48e6bdfbd43d5b4365a94c73a67
     minios-tools: bc6de2e7649ef7629fe6491b906de2290e394fd0
@@ -280,7 +280,9 @@ minios-image-compose --overlay-directory "$PWD/image-overlay" \
   --name ./custom-overlay.iso
 ```
 
-A sobreposição é interpretada em relação à raiz da imagem. Ela não executa scripts, instala pacotes nem abre um chroot. Links inseguros, arquivos especiais, cruzamentos de sistemas de arquivos e colisões de destino são rejeitados.
+A sobreposição é interpretada em relação à raiz da imagem. Ela não executa scripts, instala pacotes nem abre um chroot. Links inseguros, arquivos especiais, travessias entre sistemas de arquivos e conflitos de destino são rejeitados.
+
+Um diretório que contenha apenas arte ou configuração não precisa de metadados de pacotes. Se contiver alterações no estado dos pacotes, `minios-image-compose` valida `var/lib/dpkg/status.d/` e rejeita um `var/lib/dpkg/status` completo copiado de um sistema em execução. Crie módulos que incluam pacotes com as ferramentas de [módulos](/preparing-and-customizing/Managing-Modules) em vez de copiar o banco de dados de pacotes do host para a sobreposição.
 
 ### Verificação e publicação
 

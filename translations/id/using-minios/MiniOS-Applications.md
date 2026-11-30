@@ -1,5 +1,5 @@
 ---
-updated: 2026-10-15
+updated: 2026-11-30
 ---
 
 # MiniOS
@@ -10,7 +10,9 @@ MiniOS menyediakan alat grafis dan command-line untuk konfigurasi, instalasi, se
 
 Alat yang tersedia bergantung pada paket yang disertakan dalam image MiniOS. Periksa sistem live yang sedang berjalan dengan `dpkg-query`, atau periksa modul image dan [manifest paket](/reference/Package-and-Edition-Contents).
 
-Instalasi native mempertahankan pengalaman desktop MiniOS yang familier—identitas visual, lingkungan desktop yang dipilih, dan aplikasi sehari-hari—tetapi tidak menyertakan perangkat lunak manajemen khusus MiniOS yang dirancang untuk arsitektur live. Sesi, `.sb` modul, manajemen kernel modular, dan alur kerja serupa tidak lagi berlaku. Karena itu, sistem yang terinstal menggunakan alat paket, kernel, konfigurasi, dan bootloader Debian biasa.
+Di Flux, adanya entri di menu tidak selalu berarti aplikasinya sudah terinstal. Untuk alat seperti Installer dan Configurator, launcher akan menawarkan untuk menginstal paket yang belum tersedia saat pertama kali digunakan.
+
+Instalasi native mempertahankan pengalaman desktop MiniOS yang sudah familier—identitas visual, lingkungan desktop yang dipilih, dan aplikasi umum—tetapi tidak menyertakan perangkat lunak pengelolaan khusus MiniOS yang dirancang untuk arsitektur live. Sesi, `.sb` modul, pengelolaan kernel modular, dan alur kerja serupa tidak lagi berlaku, sehingga sistem yang terinstal menggunakan perangkat standar Debian untuk mengelola paket, kernel, konfigurasi, dan bootloader.
 
 ## Alat grafis
 

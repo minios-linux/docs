@@ -1,5 +1,5 @@
 ---
-updated: 2026-10-15
+updated: 2026-11-30
 program_commits:
     minios-store: c3d0d31db7966cd7809f0f4ba1ca642133c8f07a
 ---
@@ -42,14 +42,9 @@ Só é possível executar um lote de instalação pelo daemon por vez. Fechar a 
 
 ### Modo de módulo
 
-O modo de módulo executa `apt2sb` ou `script2sb` em um ambiente isolado para criação de módulos. Ele grava os arquivos `.sb` resultantes no primeiro local gravável abaixo:
+O modo de módulo executa `apt2sb` ou `script2sb` em um ambiente de compilação isolado. Em um dispositivo de inicialização com permissão de gravação, o Store coloca o resultado `.sb` em `modules/` na árvore ativa indicada por `minios-data-path`. Esse diretório pode ser diferente do `minios/` habitual quando você inicia o sistema com `from=`.
 
-1. `/run/initramfs/memory/data/minios/modules`
-2. `/var/lib/minios-store/modules`
-
-O primeiro caminho é o diretório de módulos da árvore de dados MiniOS efetiva. Em uma inicialização normal com permissão de gravação, ele fica no armazenamento; porém, após a cópia do sistema `toram`, ele pode estar em um dispositivo RAM; o Store verifica se é possível gravar, não se os dados são persistentes. Um módulo criado não é ativado na sessão atual. Ele será carregado em uma inicialização posterior somente se for copiado para um armazenamento persistente `minios/modules/` e permitido pelos filtros de inicialização. Use a opção **Adicionar à próxima inicialização** ou `sudo sb next-boot add /path/to/module.sb` quando houver armazenamento persistente adequado.
-
-O segundo caminho é uma alternativa usada quando não é possível gravar no diretório normal de módulos. Um módulo nesse diretório alternativo não será incluído automaticamente na próxima inicialização do sistema ativo. Use `Open folder` e, em seguida, copie o módulo concluído para o diretório `minios/modules` na mídia de inicialização gravável MiniOS antes de reiniciar.
+Se o Store não conseguir verificar se o dispositivo de inicialização permite gravação, por exemplo, após copiar o sistema para RAM ou ao iniciar por uma ISO somente leitura, ele usará `/var/lib/minios-store/modules`. Use **Abrir pasta** para encontrar o resultado. Os arquivos dessa pasta pertencem à sessão em execução: em uma sessão temporária, eles desaparecem ao desligar. Para manter um módulo para a próxima inicialização, use **Adicionar à próxima inicialização** do Module Manager em uma mídia com permissão de gravação ou copie o arquivo para o diretório `modules/` da árvore ativa desejada antes de desligar. Criar um módulo não o ativa na sessão atual.
 
 Um módulo combinado contém todas as receitas selecionadas. Com o empacotamento separado, uma falha pode afetar uma receita, enquanto os módulos concluídos anteriormente no lote permanecem no diretório de destino.
 

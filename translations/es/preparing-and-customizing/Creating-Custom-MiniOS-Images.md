@@ -1,5 +1,5 @@
 ---
-updated: 2026-10-15
+updated: 2026-11-30
 program_commits:
     minios-image-builder: 8592ec061393e48e6bdfbd43d5b4365a94c73a67
     minios-tools: bc6de2e7649ef7629fe6491b906de2290e394fd0
@@ -264,23 +264,25 @@ minios-image-compose \
 `--default-boot` acepta `resume`, `new`, `choose`, `fresh`, o `toram`. El `new` plantilla semántica se asigna a `perchdir=setup` en los menús actuales de MiniOS, mientras que las entradas de fuente heredadas `perchdir=new` siguen siendo reconocibles. El constructor gráfico de menús de arranque también conserva `perchtoram=off|trim|full` independientemente de la configuración de `toram` del sistema.
 `--menu` acepta `multilang` o un locale soportado como `en_US`, `ru_RU`, o `de_DE`. Los argumentos de kernel se validan y se agregan sin evaluación de shell. Los diseños de menú de arranque no soportados o ambiguos se rechazan en vez de modificarse por conjetura.
 
-### Agregar arte o un overlay de sistema de archivos
+### Añadir ilustraciones o una superposición del sistema de archivos
 
-Reemplaza el fondo de arranque con un PNG validado:
+Sustituye el fondo de arranque por un PNG validado:
 
 ```bash
 minios-image-compose --boot-background ./art/boot.png \
   --name ./custom-art.iso
 ```
 
-Empaqueta un árbol de directorios preparado como un módulo overlay propiedad de root:
+Empaqueta un árbol de directorios preparado como módulo de superposición de imagen propiedad de root:
 
 ```bash
 minios-image-compose --overlay-directory "$PWD/image-overlay" \
   --name ./custom-overlay.iso
 ```
 
-El overlay se interpreta relativo a la raíz de la imagen. No ejecuta scripts, instala paquetes ni abre un chroot. Se rechazan enlaces inseguros, archivos especiales, cruces de sistemas de archivos y colisiones de destino.
+La superposición se interpreta en relación con la raíz de la imagen. No ejecuta scripts, instala paquetes ni abre un chroot. Se rechazan los enlaces no seguros, los archivos especiales, los cruces entre sistemas de archivos y las colisiones de destino.
+
+Un directorio que solo contenga ilustraciones o configuración no necesita metadatos de paquetes. Si contiene cambios en el estado de los paquetes, `minios-image-compose` valida `var/lib/dpkg/status.d/` y rechaza una `var/lib/dpkg/status` completa copiada de un sistema en ejecución. Crea módulos con paquetes usando las [herramientas de módulos](/preparing-and-customizing/Managing-Modules) en lugar de copiar la base de datos de paquetes del host a la superposición.
 
 ### Verificación y publicación
 

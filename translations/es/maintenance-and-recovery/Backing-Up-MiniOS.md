@@ -1,5 +1,5 @@
 ---
-updated: 2026-10-15
+updated: 2026-11-30
 ---
 
 # Respaldo de MiniOS
@@ -20,22 +20,24 @@ Los archivos almacenados fuera de la capa de sesión, por ejemplo en una ubicaci
 
 ## Exportar sesiones persistentes
 
-El Gestor de sesiones de MiniOS puede exportar una sesión**inactiva** `native`, `dynfilefs`, `dynblk`, `vmdk`, o `raw` incluyendo las formas compatibles cifradas con LUKS2, a un `.tar.zst`archivo verificado. Primero identifique la sesión:
+**Sesiones antiguas DynFileFS (formatos 400 y 500):** haz la primera copia de seguridad mientras el contenedor esté desmontado. Copia todo el almacenamiento de la sesión en otro dispositivo o crea una imagen del dispositivo completo sin conexión. Session Manager no permite una exportación lógica que requiera convertir el origen. No montes la única copia para prepararla para la exportación: un montaje normal puede convertirla en el acto al formato 600, que los initrds de arranque antiguos no pueden abrir. Consulta [Sesiones y persistencia](/using-minios/Sessions-and-Persistence) antes de usar la copia.
+
+El Gestor de sesiones de MiniOS puede exportar una **que no esté en ejecución** `native`, `dynfilefs`, `dynblk`, `vmdk`, o `raw` sesión, incluidas las variantes compatibles cifradas con LUKS2, a un archivo `.tar.zst` verificado. Primero, identifica la sesión:
 
 ```bash
 sudo minios-session list
 sudo minios-session running
 ```
 
-Luego inicie otra sesión o **Iniciar sin guardar** y exporte la sesión inactiva:
+A continuación, arranca otra sesión o **Iniciar sin guardar** y exporta la sesión inactiva:
 
 ```bash
 sudo minios-session export <id> /path/to/session.tar.zst
 ```
 
-La exportación es una copia lógica del contenido de la sesión, no una copia exacta byte a byte de su contenedor de almacenamiento. Guárdela en otro dispositivo.
+La exportación es una copia lógica del contenido de la sesión, no una copia byte a byte de su contenedor de almacenamiento. Guárdala en otro dispositivo.
 
-Para una sesión cuyo backend Raw, DynFileFS, DynBlk o VMDK esté protegido con LUKS2, el archivo contendrá los archivos lógicos ya descifrados. Proteja el archivo por separado si los datos deben permanecer cifrados.
+Si el backend Raw, DynFileFS, DynBlk o VMDK de una sesión está encapsulado en LUKS2, el archivo contiene los ficheros lógicos descifrados. Protege el archivo por separado si los datos deben seguir cifrados.
 
 ### Sesiones SquashFS
 

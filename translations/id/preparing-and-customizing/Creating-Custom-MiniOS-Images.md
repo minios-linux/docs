@@ -1,5 +1,5 @@
 ---
-updated: 2026-10-15
+updated: 2026-11-30
 program_commits:
     minios-image-builder: 8592ec061393e48e6bdfbd43d5b4365a94c73a67
     minios-tools: bc6de2e7649ef7629fe6491b906de2290e394fd0
@@ -264,23 +264,25 @@ minios-image-compose \
 `--default-boot` menerima `resume`, `new`, `choose`, `fresh`, atau `toram`. Template semantik `new` dipetakan ke `perchdir=setup` pada menu MiniOS saat ini, sedangkan sumber lama `perchdir=new` tetap dikenali. Konstruktor menu boot grafis juga mempertahankan `perchtoram=off|trim|full` secara terpisah dari pengaturan sistem `toram`.
 `--menu` menerima `multilang` atau lokal yang didukung seperti `en_US`, `ru_RU`, atau `de_DE`. Argumen kernel divalidasi dan ditambahkan tanpa evaluasi shell. Tata letak menu boot yang tidak didukung atau ambigu akan ditolak, bukan diubah berdasarkan tebakan.
 
-### Tambahkan artwork atau filesystem overlay
+### Tambahkan artwork atau overlay filesystem
 
-Ganti latar belakang boot dengan PNG yang telah divalidasi:
+Ganti latar belakang boot dengan PNG yang sudah divalidasi:
 
 ```bash
 minios-image-compose --boot-background ./art/boot.png \
   --name ./custom-art.iso
 ```
 
-Kemas satu pohon direktori yang telah disiapkan sebagai modul overlay image milik root:
+Kemas satu direktori yang telah disiapkan sebagai modul overlay image dengan kepemilikan root:
 
 ```bash
 minios-image-compose --overlay-directory "$PWD/image-overlay" \
   --name ./custom-overlay.iso
 ```
 
-Overlay ditafsirkan relatif terhadap root image. Overlay tidak menjalankan skrip, menginstal paket, atau membuka chroot. Tautan yang tidak aman, file khusus, perpindahan lintas filesystem, dan benturan tujuan akan ditolak.
+Overlay diterapkan relatif terhadap root image. Overlay tidak menjalankan skrip, menginstal paket, atau membuka chroot. Tautan yang tidak aman, file khusus, lintas filesystem, dan konflik tujuan akan ditolak.
+
+Direktori yang hanya berisi artwork atau konfigurasi tidak memerlukan metadata paket. Jika berisi perubahan status paket, `minios-image-compose` memvalidasi `var/lib/dpkg/status.d/` dan menolak `var/lib/dpkg/status` lengkap yang disalin dari sistem yang sedang berjalan. Buat modul yang memuat paket menggunakan [alat modul](/preparing-and-customizing/Managing-Modules) daripada menyalin database paket host ke dalam overlay.
 
 ### Verifikasi dan publikasi
 

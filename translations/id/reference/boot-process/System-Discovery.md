@@ -1,12 +1,12 @@
 ---
-updated: 2026-10-15
+updated: 2026-11-30
 ---
 
-# Pengenalan sistem
+# Penemuan sistem
 
-Halaman ini menjelaskan fungsi `from`, `ip`, `cache`, `bext`, `toram` dan `toram=full` parameter boot. Bagian ini ditujukan untuk entri boot khusus, boot jaringan, dan pemecahan masalah. Sebagian besar pengguna dapat memilih entri normal di menu boot tanpa mengatur parameter ini secara manual.
+Halaman ini menjelaskan perubahan yang ditimbulkan oleh `from`, `bootuuid`, `ip`, `cache`, `bext`, `toram`, dan `toram=full` parameter boot. Panduan ini ditujukan untuk entri boot kustom, boot jaringan, dan pemecahan masalah. Sebagian besar pengguna dapat memilih entri biasa di menu boot tanpa mengatur parameter ini secara manual.
 
-Setelah bootloader memuat kernel dan initramfs, initramfs harus menemukan pohon data MiniOS yang menyediakan modul sistem `.sb`. Proses ini berlangsung sebelum network stack userspace normal, desktop, dan sesi persisten aktif.
+Setelah bootloader memuat kernel dan initramfs, initramfs harus menemukan pohon data MiniOS yang menyediakan `.sb` modul sistem. Ini terjadi sebelum stack jaringan userspace normal, desktop, dan sesi persisten aktif.
 
 ## Sederhananya
 
@@ -16,17 +16,18 @@ Menemukan drive tidak membuktikan bahwa kumpulan modulnya lengkap, dan menemukan
 
 ## Penjelasan parameter
 
-| Parameter | Fungsi MiniOS | Penggunaan umum |
+| Parameter | Fungsinya MiniOS | Penggunaan umum |
 |---|---|---|
-| `from=PATH` | Mencari MiniOS di direktori atau ISO tertentu, alih-alih menerima sumber lokal pertama yang cocok. | Boot dari ISO yang tersimpan di disk atau gunakan direktori nonstandar. |
-| `from=askdisk` | Membuka pemilih interaktif untuk partisi yang berisi MiniOS. | Beberapa drive yang terhubung berisi sumber yang mungkin digunakan. |
-| `from=http://...` | Memasang ISO dari server HTTP biasa. | Boot jaringan terkontrol, saat sistem yang berjalan mungkin tetap bergantung pada server. |
-| `ip=...` | Menggunakan jaringan statis sejak awal. Tanpa `from=` HTTP, sistem akan memilih pengunduhan data PXE dan melewati drive lokal. | Penerapan PXE atau pengalamatan statis untuk ISO HTTP. |
-| `cache=MB` | Mengalokasikan cache httpfs untuk ISO HTTP. Ini tidak menjamin seluruh ISO telah diunduh. | Mengurangi pembacaan berulang dari sumber HTTP. |
-| `bext=EXTENSION` | Mencari nama file modul dengan ekstensi lain, bukan `.sb`. | Hanya untuk image khusus; parameter ini tidak mengonversi modul. |
-| `toram` atau `toram=full` | Menyalin data sistem MiniOS yang ditemukan, termasuk entri tersembunyi di tingkat teratas tetapi tidak termasuk `changes/`, ke RAM lalu mencoba melepas sumber. Penyalinan sesi menggunakan `perchtoram` secara terpisah. Bentuk tanpa argumen berarti `full`. | Operasi RAM pada mesin dengan memori yang cukup. |
+| `from=PATH` | Cari MiniOS di direktori atau ISO tertentu, alih-alih menggunakan sumber lokal pertama yang cocok. | Boot dari ISO yang tersimpan di disk atau gunakan direktori nonstandar. |
+| `from=askdisk` | Buka pemilih interaktif untuk partisi yang berisi MiniOS. | Beberapa drive yang terhubung memiliki kemungkinan sumber. |
+| `from=http://...` | Mount ISO dari server HTTP biasa. | Boot jaringan terkontrol yang memungkinkan sistem berjalan tetap bergantung pada server. |
+| `bootuuid=UUID` | Utamakan perangkat dengan UUID sistem file ini saat penemuan lokal otomatis. Diabaikan jika `from=`ditentukan secara eksplisit atau jika menggunakan jaringan. | Utamakan perangkat boot ketika beberapa drive berisi MiniOS. |
+| `ip=...` | Gunakan konfigurasi jaringan statis sejak awal. Tanpa `from=`HTTP, data PXE akan diunduh dan drive lokal dilewati. | Deployment PXE atau pengalamatan statis untuk ISO HTTP. |
+| `cache=MB` | Sediakan cache httpfs untuk ISO HTTP. Ini tidak menjamin seluruh ISO akan diunduh. | Kurangi pembacaan berulang dari sumber HTTP. |
+| `bext=EXTENSION` | Cari nama file modul dengan ekstensi lain, bukan `.sb`. | Hanya untuk image khusus; parameter ini tidak mengonversi modul. |
+| `toram` atau `toram=full` | Salin data sistem MiniOS yang ditemukan, termasuk entri tersembunyi di tingkat teratas tetapi tidak termasuk `changes/`, ke RAM dan coba lepaskan sumbernya. Penyalinan sesi menggunakan `perchtoram` secara terpisah. Bentuk tanpa argumen berarti `full`. | Operasi RAM pada mesin dengan memori yang cukup. |
 
-Jika proses boot dari USB lokal berhenti sebelum desktop muncul, hapus dulu nilai khusus untuk `from=` dan `ip=` terlebih dahulu. Nilai `ip=` yang tidak sengaja diisi akan mencegah pencarian drive lokal, sedangkan nilai `from=` yang salah dapat membuat MiniOS mencari jalur yang tidak tersedia.
+Jika boot USB lokal berhenti sebelum desktop muncul, hapus dulu nilai khusus `from=` dan `ip=`. Nilai `ip=` yang tidak sengaja diisi akan mencegah penemuan drive lokal, sedangkan `from=` yang keliru dapat membuat MiniOS mencari jalur yang tidak tersedia.
 
 ## Prioritas sumber
 
@@ -46,11 +47,13 @@ Urutan ini memiliki dua konsekuensi penting:
 
 ## Penemuan lokal
 
-Tanpa sumber HTTP atau `ip=`, MiniOS melakukan 45 kali pemindaian, kira-kira satu kali per detik. Setiap pemindaian memperbarui node perangkat dan mengambil kandidat perangkat blok dari `blkid`. Jika `/dev/mapper/ventoy` tersedia, pemetaan ISO tersebut akan dicoba terlebih dahulu; kandidat lainnya diurutkan berdasarkan nama perangkat dan duplikat dihapus. Sumber MiniOS pertama yang memenuhi syarat akan dipilih. Ini mencegah modul pengganti pada partisi data Ventoy disalahartikan sebagai sumber ISO utama.
+Jika tidak ada sumber HTTP atau nilai `ip=`, MiniOS menjalankan 45 kali pemindaian, kira-kira satu kali per detik. Setiap pemindaian memperbarui node perangkat dan mengambil kandidat perangkat blok dari `blkid`. Biasanya, jika `/dev/mapper/ventoy` tersedia, pemetaan ISO tersebut dicoba terlebih dahulu; kandidat lainnya diurutkan berdasarkan nama perangkat dan duplikat dihapus. Sumber MiniOS pertama yang memenuhi syarat akan dipertahankan. Urutan ini mencegah modul pengganti pada partisi data Ventoy disalahartikan sebagai sumber ISO utama.
 
-Jika `from=` kosong, jalur yang diuji pada setiap sistem berkas adalah `minios`. Sumber memenuhi syarat jika direktori tersebut atau subdirektori `modules/` langsungnya berisi setidaknya satu file dengan ekstensi `.sb` secara default. Parameter `bext=` mengubah ekstensi yang digunakan dalam pengujian ini. Penemuan tidak memvalidasi apakah kumpulan modul yang ditemukan lengkap atau dapat di-boot.
+Jika tidak menggunakan sumber eksplisit `from=` maupun jaringan, `bootuuid=UUID` adalah petunjuk UUID sistem berkas opsional. MiniOS mencarinya dengan `blkid -U`. Pemetaan `/dev/mapper/ventoy`yang aktif tetap menjadi prioritas pertama, diikuti perangkat UUID pilihan, lalu kandidat biasa. Dengan demikian, ISO tetap menjadi sumber utama saat partisi yang mendasarinya berisi bundel pengganti. Jika UUID belum ditemukan, penemuan menunggu hingga tiga percobaan awal sebelum melanjutkan pemindaian biasa; pemetaan Ventoy yang aktif meniadakan penundaan ini. Petunjuk ini tidak mengharuskan perangkat pilihan berisi sumber yang memenuhi syarat dan tidak mencegah penggunaan kandidat lain sebagai alternatif.
 
-Setiap kandidat awalnya di-mount dalam mode hanya baca. Setelah kandidat memenuhi syarat, MiniOS mencoba membuat mount data yang dipilih dapat ditulis, tetapi kegagalan melakukannya tidak menggugurkan sumber yang valid.
+Jika `from=` kosong, MiniOS memeriksa direktori `minios` pada setiap sistem berkas kandidat. Setidaknya satu nama bundel harus cocok dengan `*.sb` secara langsung di direktori tersebut (`bext=` mengubah ekstensinya). Drive yang hanya berisi `minios/modules/50-extra.sb` akan dilewati: add-on dipertimbangkan [saat modul dimuat](/reference/boot-process/Module-Loading), setelah sumber sistem dipilih. Menemukan bundel di direktori tingkat teratas tidak membuktikan bahwa kumpulan tersebut lengkap atau dapat digunakan untuk boot.
+
+Setiap kandidat awalnya dipasang sebagai hanya-baca. Setelah kandidat memenuhi syarat, MiniOS mencoba mengubah mount data yang dipilih menjadi dapat ditulis, tetapi kegagalan melakukannya tidak menggugurkan sumber valid tersebut.
 
 ### Lokal `from=` formulir
 
@@ -135,16 +138,18 @@ MiniOS mengonfigurasi antarmuka non-loopback pertama yang terdeteksi, tanpa mema
 
 ## Menyalin dan melepaskan dengan `toram=full`
 
-`toram=full`penting untuk proses discovery karena langkah ini dapat menghilangkan ketergantungan berkelanjutan pada sumber yang dipilih. Setelah menemukan sumber dan pohon MiniOS eksternal, data sistem disalin ke RAM, lalu sistem mencoba melepas mount sumber dan memindahkan salinan RAM ke lokasinya. Sumber hanya terlepas jika pelepasan mount dan pemindahan berhasil; filesystem host ISO dan pemetaan Ventoy juga perlu dilepas.
+`toram=full` penting untuk proses discovery karena dapat menghilangkan ketergantungan yang berlanjut pada sumber yang dipilih. Setelah menemukan sumber dan pohon MiniOS eksternal, sistem menyalin data sistem ke RAM, lalu mencoba melepas kait sumber dan memindahkan salinan RAM ke lokasinya. Hanya pelepasan kait dan pemindahan yang berhasil yang melepaskan sumber tersebut; filesystem host ISO dan pemetaan Ventoy juga perlu dilepas.
 
-Batasan penting:
+Setelah penanganan salinan RAM sistem, `/run/initramfs/minios-data-path` mencatat jalur absolut pohon data MiniOS yang aktif. Jalur ini mungkin merupakan jalur staging RAM jika pemindahan salinan ke lokasinya gagal; ini bukan bukti bahwa sumber asli telah dilepas.
+
+Keterbatasan utama:
 
 - Tidak ada pemeriksaan awal untuk memastikan RAM yang tersedia cukup untuk menampung salinan.
-- Penyalinan seluruh sistem mencakup entri tersembunyi di tingkat teratas dan tidak menyertakan `changes/`baik persistensi diminta maupun tidak. Pohon MiniOS eksternal yang ditemukan akan disalin menimpa pohon sumber, termasuk modul pengganti.
-- Kontainer sesi yang didukung disalin secara terpisah dengan `perchtoram=trim|full`; `perchtoram=off`tetap bergantung pada penyimpanan. Sesi native memiliki batasan tersendiri yang dijelaskan di bagian [Mode boot](/using-minios/Boot-Modes).
-- Kesalahan penyalinan sistem akan masuk ke jalur initramfs fatal. Kegagalan melepas mount atau memindahkan sumber dapat menyebabkan sumber asli tetap ter-mount sementara boot menggunakan jalur staging RAM. Jangan berasumsi bahwa `toram=full`membuat pelepasan media atau hilangnya jaringan menjadi aman; pastikan sumber benar-benar terlepas.
+- Penyalinan sistem secara menyeluruh mencakup entri tersembunyi tingkat teratas dan tidak menyertakan `changes/`, terlepas dari apakah persistensi diminta. Pohon MiniOS eksternal yang ditemukan akan disalin menimpa pohon sumber, termasuk modul pengganti.
+- Kontainer sesi yang didukung disalin secara terpisah dengan `perchtoram=trim|full`; `perchtoram=off` mempertahankan ketergantungan penyimpanan. Sesi native memiliki keterbatasan tersendiri yang dijelaskan di bagian [Mode boot](/using-minios/Boot-Modes).
+- Kesalahan penyalinan sistem akan masuk ke jalur initramfs fatal. Kegagalan melepas kait atau memindahkan dapat menyebabkan sumber asli tetap terpasang saat boot menggunakan jalur staging RAM. Jangan berasumsi bahwa `toram=full` membuat pelepasan atau terputusnya jaringan aman; pastikan sumber benar-benar telah dilepas.
 
-Lihat [Persistensi initrd](/reference/boot-process/Persistence-Internals) sebelum menggabungkan `toram` dengan `perch` atau `perchdir`.
+Lihat [Persistensi Initrd](/reference/boot-process/Persistence-Internals) sebelum menggabungkan `toram` dengan `perch` atau `perchdir`.
 
 ## Kegagalan dan diagnostik
 

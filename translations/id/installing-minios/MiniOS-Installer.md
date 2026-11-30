@@ -1,7 +1,7 @@
 ---
-updated: 2026-10-15
+updated: 2026-11-30
 program_commits:
-    minios-installer: e895f8065faef84356f9c1cda4dbfa97700b0370
+    minios-installer: bec06adcd0fd717d1184edaf6995b68ed1ee6d4f
 ---
 
 # Penginstal MiniOS
@@ -36,20 +36,21 @@ minios-installer
 
 Wizard akan meminta pengaturan mode instalasi, keamanan, lokasi, jaringan kabel, keyboard, akun, modul, penyimpanan, dan boot. Periksa geometri partisi dan ringkasan operasi secara saksama sebelum menyetujui konfirmasi akhir yang bersifat destruktif.
 
-## Opsi penempatan dan tata letak boot
+## Opsi lokasi dan skema boot
 
-Penginstal grafis menyediakan pilihan penempatan berikut jika target memenuhi syarat:
+Installer grafis menyediakan pilihan lokasi berikut jika target memenuhi syarat:
 
-- Hapus semua membuat tabel partisi baru dan menghapus semua data di disk target.
-- Ruang kosong menggunakan ruang yang belum dialokasikan dan sesuai, tanpa mengecilkan filesystem yang sudah ada.
-- Berdampingan mengecilkan partisi ext2, ext3, ext4, atau NTFS yang memenuhi syarat dan belum di-mount pada posisi terakhir. Tata letak yang bermasalah, di-mount, bertingkat, ambigu, atau tidak aman karena alasan lain akan ditolak. Penginstal mungkin meminta persetujuan sebelum mengunduh alat filesystem yang belum tersedia.
+- Hapus semua akan membuat tabel partisi baru dan menghapus semua data di disk target.
+- Ruang kosong menggunakan ruang yang belum dialokasikan dan sesuai, tanpa mengecilkan filesystem yang ada.
+- Dalam mode Live, **Instal Live di /minios pada partisi yang ada** mempertahankan partisi dan labelnya. Opsi ini mendukung ext2, ext3, ext4, FAT32, atau NTFS yang memenuhi syarat. Pada ext2 dan FAT32, `/minios` belum boleh ada. Pada ext3/ext4, penggantian memerlukan dukungan untuk pertukaran direktori atomik; NTFS harus bersih dan dapat ditulis. Konfirmasi penggantian akan mengganti **seluruh isi direktori**, termasuk sesi tersimpan dan modul kustom. Cadangkan terlebih dahulu.
+- Bersamaan mengecilkan partisi ext2, ext3, ext4, atau NTFS yang memenuhi syarat, tidak terpasang, dan berada di posisi terakhir. Tata letak yang kotor, terpasang, bertingkat, ambigu, atau tidak aman karena alasan lain akan ditolak. Installer mungkin meminta konfirmasi sebelum mengunduh alat filesystem yang belum tersedia.
 - Partisi manual hanya tersedia untuk konversi native melalui GUI pada disk langsung yang memenuhi syarat. Perubahan akan disiapkan hingga konfirmasi akhir.
 
-Tata letak boot otomatis adalah BIOS/MBR, UEFI/MBR, dan UEFI/GPT. UEFI mendukung tata letak GPT atau MBR primer. BIOS didukung pada MBR primer, bukan GPT. Tata letak MBR yang mempertahankan partisi extended atau logical tidak didukung.
+Tata letak boot otomatis adalah BIOS/MBR, UEFI/MBR, dan UEFI/GPT. UEFI berfungsi dengan tata letak GPT atau MBR primer. BIOS didukung pada MBR primer, bukan GPT. Tata letak MBR extended atau logical yang dipertahankan tidak didukung.
 
-Untuk **Hapus semua** dalam mode Live, **Otomatis** memilih MBR meskipun penginstal berjalan dalam UEFI. Target Live MBR mempertahankan file EFI dan memasang bootloader BIOS, sehingga mendukung kedua mode firmware. Disk berukuran 2 TiB atau lebih memerlukan pilihan **UEFI/GPT** secara eksplisit; target Live GPT hanya mendukung UEFI. Hapus semua untuk native mengikuti kebijakan terpisah yang bergantung pada firmware. Instalasi di ruang kosong dan berdampingan mempertahankan tabel partisi yang sudah ada.
+Untuk **Hapus semua** dalam mode Live, **Otomatis** memilih MBR meskipun installer berjalan dalam mode UEFI. Target Live MBR tetap menyimpan file EFI dan mendapatkan bootloader BIOS, sehingga mendukung kedua mode firmware. Disk berukuran 2 TiB atau lebih memerlukan pilihan **UEFI/GPT**; target Live GPT hanya mendukung UEFI. Hapus semua native mengikuti kebijakan terpisah yang bergantung pada firmware. Instalasi di ruang kosong dan instalasi bersamaan mempertahankan tabel partisi yang ada.
 
-Mode manual dapat membuat, menghapus, memformat, dan menggunakan kembali partisi; mengecilkan filesystem yang didukung dari bagian akhirnya; menetapkan titik mount, partisi sistem EFI, dan swap; serta membatalkan atau mengatur ulang perubahan yang disiapkan. Mode ini tidak mendukung LVM, RAID, root LUKS native, penyimpanan yang dipetakan atau bertingkat, bcache, ZFS, maupun pengeditan subvolume Btrfs. Enkripsi LUKS2 untuk sesi persistensi Live tidak mengenkripsi filesystem root native.
+Mode manual dapat membuat, menghapus, memformat, dan menggunakan kembali partisi; mengecilkan filesystem yang didukung dari ujungnya; menetapkan titik kait, partisi sistem EFI, dan swap; serta membatalkan atau mengatur ulang perubahan yang disiapkan. Mode ini tidak mendukung LVM, RAID, root LUKS native, penyimpanan yang dipetakan atau bertingkat, bcache, ZFS, atau pengeditan subvolume Btrfs. Enkripsi LUKS2 untuk sesi persistensi Live tidak mengenkripsi filesystem root native.
 
 ## Filesystem
 
@@ -89,17 +90,19 @@ Karena penginstal membuat dan mengaktifkan sesi yang dipilih di target, penginst
 
 <a id="command-line-deployment"></a>
 
-## Deployment melalui command line
+## Deployment melalui baris perintah
 
-`minios-deploy` ditujukan untuk otomatisasi, pengujian, dan pemulihan. Pemartisian manual dan pengaturan jaringan kabel secara interaktif hanya tersedia melalui GUI.
+`minios-deploy` ditujukan untuk otomatisasi, pengujian, dan pemulihan. Partisi manual dan pengaturan jaringan kabel interaktif hanya tersedia melalui GUI.
 
-Tampilkan daftar disk yang dikenali sebagai disk yang dapat digunakan untuk instalasi:
+Tampilkan daftar disk yang dikenali sebagai disk yang dapat diinstal:
 
 ```bash
 minios-deploy list-disks
 ```
 
-Ganti `/dev/sdb` di setiap contoh dengan disk target yang sudah diverifikasi. Cetak rencana tanpa mengubah apa pun terlebih dahulu:
+Untuk instalasi direktori Live, gunakan `--placement directory --data-partuuid UUID` dengan `plan` dan `install`. Berikan **PARTUUID** partisi target, bukan UUID filesystem-nya. Installer akan menyiapkan pemilihan boot sendiri dan memerlukan dukungan `bootuuid-v1` di setiap initrd yang disalin. Jika image sumber tidak memiliki dukungan tersebut, gunakan image yang lebih baru. Tambahkan `--replace-directory` hanya jika Anda ingin mengganti `/minios` yang sudah ada pada filesystem yang mendukung penggantian.
+
+Ganti `/dev/sdb` di setiap contoh dengan disk target yang telah diverifikasi. Cetak rencana yang tidak mengubah data terlebih dahulu:
 
 ```bash
 minios-deploy plan /dev/sdb --mode live --placement free_space \
@@ -114,7 +117,7 @@ sudo minios-deploy install /dev/sdb --mode live --placement free_space \
   --security-profile balanced --dry-run
 ```
 
-Jalankan instalasi sebenarnya hanya setelah memeriksa rencana, identitas target, dan output dry-run. `--yes` mengizinkan perubahan yang bersifat destruktif:
+Jalankan instalasi sebenarnya hanya setelah memeriksa rencana, identitas target, dan keluaran uji coba. `--yes` mengizinkan perubahan yang bersifat merusak:
 
 ```bash
 sudo minios-deploy install /dev/sdb --mode live --placement free_space \
@@ -122,7 +125,7 @@ sudo minios-deploy install /dev/sdb --mode live --placement free_space \
   --security-profile balanced --yes
 ```
 
-Jika Anda memang ingin melakukan konversi native ke ruang kosong yang tersedia, gunakan opsi penyimpanan yang sama untuk perencanaan dan instalasi:
+Jika Anda memang ingin melakukan konversi native ke ruang kosong yang sudah ada, gunakan opsi penyimpanan yang sama untuk perencanaan dan instalasi:
 
 ```bash
 minios-deploy plan /dev/sdb --mode native --placement free_space \
@@ -132,11 +135,11 @@ sudo minios-deploy install /dev/sdb --mode native --placement free_space \
   --download-packages --yes
 ```
 
-Opsi konversi native mungkin tidak muncul di bantuan CLI pada image yang tidak mendukung instalasi native. CLI juga menerima opsi konfigurasi untuk akun, lokal, zona waktu, keyboard, nama host, layanan, dan `config.conf`. Periksa opsi persis yang disediakan oleh image yang sedang berjalan:
+Konversi native mungkin tidak muncul di bantuan CLI pada image yang tidak memiliki dukungan instalasi native. CLI juga menerima opsi konfigurasi untuk akun, lokal, zona waktu, keyboard, nama host, layanan, dan `config.conf` dasar. Periksa opsi persis yang disediakan oleh image yang sedang berjalan:
 
 ```bash
 minios-deploy install --help
 man minios-deploy
 ```
 
-Hindari `--password` dan `--root-password` di lingkungan bersama karena argumen command line dalam teks biasa dapat terlihat di riwayat shell dan daftar proses. Sebagai gantinya, gunakan installer grafis atau alur kerja konfigurasi yang terlindungi.
+Hindari `--password` dan `--root-password` di lingkungan bersama karena argumen baris perintah dalam teks biasa dapat terlihat di riwayat shell dan daftar proses. Gunakan installer grafis atau alur kerja konfigurasi yang terlindungi.

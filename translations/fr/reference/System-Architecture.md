@@ -79,9 +79,9 @@ Lors d’un arrêt normal, le système en cours d’exécution peut d’abord vi
 
 L’initramfs d’arrêt détache ensuite les périphériques loop inutilisés, démonte l’ancienne racine et la couche inscriptible, marque comme propre une session enregistrée avec succès, démonte le support et ferme un mappage LUKS détenu par MiniOS. Le support optique peut ensuite être éjecté avant l’extinction ou le redémarrage. Les enregistrements manuels et périodiques SquashFS utilisent le même backend d’instantané, mais seule la stratégie d’arrêt configurée empêche la finalisation propre si l’enregistrement à l’arrêt est manquant.
 
-## Arborescence du support
+## Arborescence du média
 
-L’organisation d’une image actuelle est la suivante. Les répertoires facultatifs n’apparaissent que si la fonctionnalité associée a créé du contenu.
+Une image actuelle est organisée comme suit. Les répertoires facultatifs n’apparaissent que si la fonctionnalité correspondante a créé du contenu.
 
 ```text
 /
@@ -102,7 +102,7 @@ L’organisation d’une image actuelle est la suivante. Les répertoires facult
     `-- log/                       optional exported boot logs
 ```
 
-Les chemins de démarrage sous `/run/initramfs/memory/` sont des points de montage d’implémentation, et non une seconde copie persistante de cette arborescence.
+Les chemins montés au démarrage sous `/run/initramfs/memory/` sont des points de montage d’implémentation, et non une seconde copie persistante de cette arborescence. Après le traitement du système `toram` , `/run/initramfs/minios-data-path`enregistre le chemin absolu de l’arborescence de données active MiniOS, qui peut être adossée à RAM. Ce marqueur ne garantit pas à lui seul la durabilité ni le détachement réussi de la source.
 
 ## Documentation associée
 

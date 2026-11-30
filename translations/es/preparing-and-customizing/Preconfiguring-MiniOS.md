@@ -1,5 +1,5 @@
 ---
-updated: 2026-10-15
+updated: 2026-11-30
 program_commits:
     minios-configurator: 7705e764f152d2d2ae2268ce3ddde7e0adbad8bc
 ---
@@ -46,13 +46,13 @@ El archivo seleccionado sigue siendo el destino al guardar. Los parámetros del 
 
 Cada control indica cuándo se utiliza. Guardar nunca aplica un ajuste a la sesión actual.
 
-### Aplicado después de reiniciar
+### Se aplica después de reiniciar
 
-El nombre de host, la configuración regional, la zona horaria, el teclado, el objetivo de arranque, la selección de servicios, el modo de módulo, el manejo de medios en el directorio de usuario, la configuración de depuración, la exportación de registros y las tres opciones avanzadas de almacenamiento se leen en un arranque posterior. Reinicie después de guardar para aplicarlas.
+El nombre de host, la configuración regional, la zona horaria, el teclado, el destino de arranque, la selección de servicios, el modo de módulos, la gestión de los medios del directorio de usuario, la configuración de depuración, la exportación de registros y los tres ajustes de almacenamiento de Advanced se leen en el siguiente arranque. Reinicia después de guardar para aplicar los cambios.
 
-En **Avanzado**, **Modo de módulo** acepta `simple` o `merged`. Cuando `LIVE_MODULE_MODE` no está presente en la configuración seleccionada, el Configurador de MiniOS muestra `merged` como valor predeterminado efectivo. En modo combinado, live-config actualiza usuarios, cachés y el estado de los paquetes para que la configuración de la pila de módulos se integre en el sistema en vivo en ejecución.
+En **Advanced**, **Modo de módulos** acepta `simple` o `merged`. Cuando `LIVE_MODULE_MODE` no está en la configuración seleccionada, el MiniOS actual presenta `merged` como valor predeterminado efectivo. En el modo combinado, la actualización de la configuración en vivo actualiza los usuarios y las cachés. Ambos modos preparan la base de datos de paquetes con permisos de escritura antes de ejecutar los componentes de configuración.
 
-En **Avanzado**, **Almacenamiento de registros del sistema**, **Caché de descargas de APT**, y **Caché del navegador** ofrecen cada uno `persistent` (predeterminado) o `volatile`. Se aplican después de activar la persistencia correctamente, incluyendo una sesión copiada en RAM con información de origen protegida. Con persistencia duradera, los diagnósticos de arranque de MiniOS, el estado de los paquetes APT y los perfiles del navegador permanecen en el almacenamiento; solo los registros y cachés seleccionados se mueven a RAM con límite. En una sesión copiada en RAM, el estado retenido aún requiere un guardado exitoso en el almacenamiento. Las cachés de APT y del navegador RAM requieren al menos 1 GiB disponible y que no haya swap fuera de zRAM. La configuración del navegador se ejecuta después de crear el usuario. El Configurador advierte si el initrd no contiene el marcador requerido `perch-storage-v1` . Consulte [Rendimiento](/maintenance-and-recovery/Performance#reduce-cache-and-log-writes-with-perch) para conocer los límites fijos de RAM.
+En **Advanced**, **Almacenamiento del registro del sistema**, **Caché de descargas de APT**, y **Caché del navegador** ofrecen cada una `persistent` (predeterminado) o `volatile`. Se aplican tras activar correctamente el almacenamiento persistente, incluida una sesión con permisos de escritura copiada desde RAM con información de origen protegida. Con el almacenamiento persistente, los diagnósticos de arranque de MiniOS, el estado de los paquetes APT y los perfiles del navegador permanecen en el almacenamiento; solo los registros y las cachés seleccionados se trasladan a RAM con límites definidos. En una sesión copiada desde RAM, el estado retenido también requiere guardarse correctamente en el almacenamiento. Las cachés de APT y del navegador RAM requieren al menos 1 GiB disponible y que no haya espacio de intercambio que no sea zRAM. La configuración del navegador se ejecuta después de crear el usuario. Configurator muestra una advertencia si initrd no contiene el marcador requerido`perch-storage-v1` . Consulta [Rendimiento](/maintenance-and-recovery/Performance#reduce-cache-and-log-writes-with-perch) para ver los límites fijos de RAM.
 
 ### Solo se usan para una nueva sesión
 

@@ -1,7 +1,7 @@
 ---
-updated: 2026-10-15
+updated: 2026-11-30
 program_commits:
-    minios-live-config: 2a798c533b2980a40e8457205cabfa24ccad2d10
+    minios-live-config: 05502c2dcd61bd0b302e9a3d98ad5386edb19a21
 ---
 
 # live-config
@@ -29,43 +29,43 @@ program_commits:
 
 ## Параметры загрузки (опции)
 
-Некоторые отдельные компоненты могут менять своё поведение в зависимости от параметров загрузки.
+Для конфигурации относительно носителя `medium` означает дерево файлов, выбранное при загрузке. Например, для `from=/systems/test`, поместите хуки в `/systems/test/config-hooks/`а файлы предварительной настройки — в `/systems/test/config-preseed/`. Копии `authorized_keys.<username>` на носителе также относятся к выбранному дереву.
 
-- **live-config.debconf-preseed=filesystem|medium|URL1|URL2|...|URLn | debconf-preseed=medium|filesystem|URL1|URL2|...|URLn**: Загружает и применяет один или несколько файлов preseed для debconf. URL-адреса обрабатываются через `wget` и могут использовать HTTP, FTP или `file://`. Ключевое слово `filesystem` раскрывает файлы в `/usr/lib/live/config-preseed/`; `medium` раскрывает файлы в `minios/config-preseed/` на обнаруженном live-носителе. Явные локальные файлы можно указывать путями вроде `file:///run/initramfs/memory/data/minios/config-preseed/FILE` или `file:///PATH` в корне live-системы. Записи, разделённые вертикальной чертой, обрабатываются в указанном порядке; файлы, раскрытые по ключевому слову, сортируются по glob-порядку оболочки.
-- **live-config.hostname=HOSTNAME | hostname=HOSTNAME**: Позволяет задать имя хоста системы. По умолчанию `minios`.
-- **live-config.network-method=dhcp|static|off | network-method=dhcp|static|off**: Определяет политику для проводной сети. Неустановленный параметр и `dhcp` оставляют значение по умолчанию без изменений. `static` записывает конфигурацию для выбранного backend; `off` отключает автоматическую настройку IPv4 для выбранного интерфейса.
-- **live-config.network-interface=INTERFACE | network-interface=INTERFACE**: Выбирает проводной интерфейс. Если не указан для `static` или `off`, автоматически выбирается единственный проводной интерфейс, не являющийся loopback; если кандидатов ноль или несколько, требуется явное указание.
-- **live-config.network-address=IPV4 | network-address=IPV4**: Задаёт статический IPv4-адрес.
-- **live-config.network-prefix=PREFIX | network-prefix=PREFIX**: Задаёт длину IPv4-префикса от 0 до 32. Значение по умолчанию для статической настройки — `24`.
-- **live-config.network-gateway=IPV4 | network-gateway=IPV4**: Задаёт необязательный IPv4-шлюз.
-- **live-config.network-dns=ADDRESS1,ADDRESS2 | network-dns=ADDRESS1,ADDRESS2**: Указывает дополнительные адреса DNS-серверов через запятую.
-- **live-config.network-backend=auto|nm|ifupdown | network-backend=auto|nm|ifupdown**: Определяет backend для сети. `auto` предпочитает NetworkManager и переключается на ifupdown при необходимости. Принудительный `ifupdown` помечает интерфейс как неуправляемый NetworkManager, если установлены оба стека.
-- **live-config.username=USERNAME | username=USERNAME**: Позволяет задать имя пользователя, который будет создан для автологина. По умолчанию `live`.
-- **live-config.user-default-groups=GROUP1,GROUP2,...GROUPn | user-default-groups=GROUP1,GROUP2,...GROUPn**: Устанавливает дополнительные группы для пользователя, созданного для автологина. Названия групп могут быть разделены запятыми или пробелами. Значение по умолчанию MiniOS — `dialout cdrom floppy audio video plugdev users fuse plugdev netdev powerdev scanner bluetooth weston-launch kvm libvirt libvirt-qemu vboxusers lpadmin dip sambashare docker wireshark`.
-- **live-config.user-fullname="USER FULLNAME" | user-fullname="USER FULLNAME"**: Позволяет задать полное имя пользователя, созданного для автологина. Значение по умолчанию MiniOS — `MiniOS Live User`.
-- **live-config.root-password=PASSWORD | root-password=PASSWORD**: Позволяет установить пароль root в открытом виде.
-- **live-config.root-password-crypted=PASSWORD | root-password-crypted=PASSWORD**: Позволяет установить пароль root в зашифрованном виде.
-- **live-config.user-password=PASSWORD | user-password=PASSWORD**: Позволяет установить пароль пользователя в открытом виде.
-- **live-config.user-password-crypted=PASSWORD | user-password-crypted=PASSWORD**: Позволяет установить пароль пользователя в зашифрованном виде.
-- **live-config.locales=LOCALE1,LOCALE2,...LOCALEn | locales=LOCALE1,LOCALE2,...LOCALEn**: Позволяет задать локаль системы, например `de_CH.UTF-8`. По умолчанию `en_US.UTF-8`. Если выбранная локаль отсутствует в системе, она будет автоматически сгенерирована.
-- **live-config.timezone=TIMEZONE | timezone=TIMEZONE**: Позволяет задать часовой пояс системы, например `Europe/Zurich`. По умолчанию `UTC`.
+- **live-config.debconf-preseed=filesystem|medium|URL1|URL2|...|URLn | debconf-preseed=medium|filesystem|URL1|URL2|...|URLn**: Загружает и применяет один или несколько файлов предварительной настройки debconf. Для URL используется `wget`; поддерживаются HTTP, FTP и `file://`. Ключевое слово `filesystem` раскрывает шаблоны файлов в `/usr/lib/live/config-preseed/`; `medium` раскрывает шаблоны файлов в `config-preseed/` в выбранном активном дереве. Для локальных файлов можно указать, например, пути `file:///run/initramfs/memory/data/minios/config-preseed/FILE` или `file:///PATH` в корневом каталоге активной системы. Элементы, разделённые вертикальной чертой, обрабатываются в указанном порядке; файлы, найденные по ключевому слову, — в порядке раскрытия шаблонов оболочкой.
+- **live-config.hostname=HOSTNAME | hostname=HOSTNAME**: Позволяет задать имя хоста системы. По умолчанию используется `minios`.
+- **live-config.network-method=dhcp|static|off | network-method=dhcp|static|off**: Выбирает политику для проводной сети. Если параметр не задан или задано `dhcp` — сохраняются настройки образа по умолчанию. `static` записывает конфигурацию для выбранной подсистемы; `off` отключает автоматическую настройку IPv4 для выбранного интерфейса.
+- **live-config.network-interface=INTERFACE | network-interface=INTERFACE**: Выбирает проводной интерфейс. Если при `static` или `off` параметр не задан, интерфейс выбирается автоматически, если он единственный проводной интерфейс, отличный от loopback. Если подходящих интерфейсов нет или их несколько, необходимо указать значение явно.
+- **live-config.network-address=IPV4 | network-address=IPV4**: Задаёт статический адрес IPv4.
+- **live-config.network-prefix=PREFIX | network-prefix=PREFIX**: Задаёт длину префикса IPv4 от 0 до 32. По умолчанию для статической конфигурации используется `24`.
+- **live-config.network-gateway=IPV4 | network-gateway=IPV4**: Задаёт необязательный шлюз IPv4.
+- **live-config.network-dns=ADDRESS1,ADDRESS2 | network-dns=ADDRESS1,ADDRESS2**: Задаёт необязательные адреса DNS-серверов, разделённые запятыми.
+- **live-config.network-backend=auto|nm|ifupdown | network-backend=auto|nm|ifupdown**: Выбирает сетевую подсистему. `auto` отдаёт предпочтение NetworkManager и при необходимости переключается на ifupdown. При принудительном выборе `ifupdown` интерфейс помечается как неуправляемый NetworkManager, если установлены обе подсистемы.
+- **live-config.username=USERNAME | username=USERNAME**: Позволяет задать имя пользователя, создаваемого для автоматического входа в систему. Значение по умолчанию — `live`.
+- **live-config.user-default-groups=GROUP1,GROUP2,...GROUPn | user-default-groups=GROUP1,GROUP2,...GROUPn**: Задает дополнительные группы для пользователя, создаваемого для автоматического входа в систему. Названия групп можно разделять запятыми или пробелами. Значение по умолчанию для MiniOS — `dialout cdrom floppy audio video plugdev users fuse plugdev netdev powerdev scanner bluetooth weston-launch kvm libvirt libvirt-qemu vboxusers lpadmin dip sambashare docker wireshark`.
+- **live-config.user-fullname="USER FULLNAME" | user-fullname="USER FULLNAME"**: Позволяет задать полное имя пользователя, создаваемого для автоматического входа в систему. Значение по умолчанию для MiniOS — `MiniOS Live User`.
+- **live-config.root-password=PASSWORD | root-password=PASSWORD**: Позволяет задать пароль root в открытом виде.
+- **live-config.root-password-crypted=PASSWORD | root-password-crypted=PASSWORD**: Позволяет задать пароль root в зашифрованном виде.
+- **live-config.user-password=PASSWORD | user-password=PASSWORD**: Позволяет задать пароль пользователя в открытом виде.
+- **live-config.user-password-crypted=PASSWORD | user-password-crypted=PASSWORD**: Позволяет задать пароль пользователя в зашифрованном виде.
+- **live-config.locales=LOCALE1,LOCALE2,...LOCALEn | locales=LOCALE1,LOCALE2,...LOCALEn**: Позволяет задать языковой стандарт системы, например `de_CH.UTF-8`. Значение по умолчанию — `en_US.UTF-8`. Если выбранный языковой стандарт еще не установлен в системе, он будет создан автоматически.
+- **live-config.timezone=TIMEZONE | timezone=TIMEZONE**: Позволяет задать часовой пояс системы, например `Europe/Zurich`. Значение по умолчанию — `UTC`.
 - **live-config.keyboard-model=KEYBOARD_MODEL | keyboard-model=KEYBOARD_MODEL**: Позволяет изменить модель клавиатуры. Значение по умолчанию не задано.
-- **live-config.keyboard-layouts=KEYBOARD_LAYOUT1,KEYBOARD_LAYOUT2,...KEYBOARD_LAYOUTn | keyboard-layouts=KEYBOARD_LAYOUT1,KEYBOARD_LAYOUT2,...KEYBOARD_LAYOUTn**: Позволяет изменить раскладки клавиатуры. Если указано несколько, инструменты рабочего окружения позволят переключаться между ними в X11. Значение по умолчанию не задано.
-- **live-config.keyboard-variants=KEYBOARD_VARIANT1,KEYBOARD_VARIANT2,...KEYBOARD_VARIANTn | keyboard-variants=KEYBOARD_VARIANT1,KEYBOARD_VARIANT2,...KEYBOARD_VARIANTn**: Позволяет изменить варианты раскладки клавиатуры. Если указано несколько, их количество должно совпадать с количеством раскладок — пары будут сопоставлены по порядку. Допустимы пустые значения. В среде X11 можно переключаться между каждой парой раскладка/вариант. Значение по умолчанию не задано.
+- **live-config.keyboard-layouts=KEYBOARD_LAYOUT1,KEYBOARD_LAYOUT2,...KEYBOARD_LAYOUTn | keyboard-layouts=KEYBOARD_LAYOUT1,KEYBOARD_LAYOUT2,...KEYBOARD_LAYOUTn**: Позволяет изменить раскладки клавиатуры. Если указано несколько раскладок, средства среды рабочего стола позволят переключаться между ними в X11. Значение по умолчанию не задано.
+- **live-config.keyboard-variants=KEYBOARD_VARIANT1,KEYBOARD_VARIANT2,...KEYBOARD_VARIANTn | keyboard-variants=KEYBOARD_VARIANT1,KEYBOARD_VARIANT2,...KEYBOARD_VARIANTn**: Позволяет изменить варианты раскладки клавиатуры. Если указано несколько вариантов, их количество должно совпадать с количеством значений параметра keyboard-layouts: они будут сопоставлены по порядку. Допускаются пустые значения. Средства среды рабочего стола позволят переключаться между каждой парой раскладки и варианта в X11. Значение по умолчанию не задано.
 - **live-config.keyboard-options=KEYBOARD_OPTIONS | keyboard-options=KEYBOARD_OPTIONS**: Позволяет изменить параметры клавиатуры. Значение по умолчанию не задано.
-- **live-config.sysv-rc=SERVICE1,SERVICE2,...SERVICEn | sysv-rc=SERVICE1,SERVICE2,...SERVICEn**: Позволяет отключить службы sysv через update-rc.d.
-- **live-config.utc=yes|no | utc=yes|no**: Позволяет указать, считает ли система, что аппаратные часы установлены в UTC. По умолчанию `yes`.
-- **live-config.xorg-xsession-manager=X_SESSION_MANAGER | x-session-manager=X_SESSION_MANAGER**: Позволяет задать x-session-manager через update-alternatives.
-- **live-config.xorg-driver=XORG_DRIVER | xorg-driver=XORG_DRIVER**: Позволяет указать драйвер xorg вместо автоопределения. Если PCI ID указан в `/usr/share/live/config/xserver-xorg/*DRIVER*.ids` внутри live-системы, для этих устройств будет принудительно использоваться *DRIVER*. Если задан и параметр загрузки, и override, приоритет у параметра загрузки.
-- **live-config.xorg-resolution=XORG_RESOLUTION | xorg-resolution=XORG_RESOLUTION**: Позволяет задать разрешение xorg вместо автоопределения, например 1024x768.
-- **live-config.wlan-driver=WLAN_DRIVER | wlan-driver=WLAN_DRIVER**: Позволяет указать драйвер WLAN вместо автоопределения. Если PCI ID указан в `/usr/share/live/config/broadcom-sta/*DRIVER*.ids` внутри live-системы, для этих устройств будет принудительно использоваться *DRIVER*. Если задан и параметр загрузки, и override, приоритет у параметра загрузки.
-- **live-config.module-mode=simple|merged | module-mode=simple|merged**: Позволяет указать режим модуля для live-конфигурации. При значении `merged`, система обновляет учётные записи пользователей, пересобирает кэши и обновляет настройки пакетов, чтобы изменения конфигурации динамически интегрировались в работающую систему.
-- **live-config.link-user-dirs | link-user-dirs**: Создаёт ссылки на управляемые пользовательские каталоги в настроенный путь на MiniOS носителе данных. Взаимоисключает bind-режим и недоступен при любом режиме `toram` или если активная persistent-сессия зашифрована с помощью LUKS.
-- **live-config.bind-user-dirs | bind-user-dirs**: Монтирует с помощью bind управляемые пользовательские каталоги из настроенного пути на MiniOS носителе данных. Взаимоисключает link-режим и имеет такие же ограничения по `toram` и шифрованию активной сессии.
-- **live-config.user-dirs-path=PATH | user-dirs-path=PATH**: Задаёт путь относительно носителя, используемый для `link-user-dirs` или `bind-user-dirs`. По умолчанию `/minios/userdata`.
-- **live-config.hooks=filesystem|medium|URL1|URL2|...|URLn | hooks=medium|filesystem|URL1|URL2|...|URLn**: Загружает и выполняет произвольные файлы из временного файла в работающей live-системе. URL-адреса обрабатываются через `wget` и могут использовать HTTP, FTP или `file://`; необходимые интерпретаторы и зависимости должны быть уже установлены. Ключевое слово `filesystem` раскрывает файлы в `/usr/lib/live/config-hooks/`; `medium` раскрывает файлы в `minios/config-hooks/` на обнаруженном live-носителе (с резервным поиском по ISO-пути в компоненте hook). Явные локальные файлы можно указывать как `file:///run/initramfs/memory/data/minios/config-hooks/FILE` или `file:///PATH` в корне live-системы. Записи, разделённые вертикальной чертой, выполняются в указанном порядке; файлы, раскрытые по ключевому слову, сортируются по glob-порядку оболочки. Примеры установлены в `/usr/share/doc/live-config/examples/hooks/`.
+- **live-config.sysv-rc=SERVICE1,SERVICE2,...SERVICEn | sysv-rc=SERVICE1,SERVICE2,...SERVICEn**: Позволяет отключить службы sysv с помощью update-rc.d.
+- **live-config.utc=yes|no | utc=yes|no**: Позволяет указать, считать ли, что аппаратные часы системы настроены на UTC. Значение по умолчанию — `yes`.
+- **live-config.xorg-xsession-manager=X_SESSION_MANAGER | x-session-manager=X_SESSION_MANAGER**: Позволяет задать диспетчер сеансов X с помощью update-alternatives.
+- **live-config.xorg-driver=XORG_DRIVER | xorg-driver=XORG_DRIVER**: Позволяет задать драйвер Xorg вместо его автоматического определения. Если в `/usr/share/live/config/xserver-xorg/*DRIVER*.ids` в работающей live-системе указан идентификатор PCI, для этих устройств принудительно используется драйвер *DRIVER*. Если заданы и параметр загрузки, и переопределение, приоритет имеет параметр загрузки.
+- **live-config.xorg-resolution=XORG_RESOLUTION | xorg-resolution=XORG_RESOLUTION**: Позволяет задать разрешение Xorg вместо его автоматического определения, например 1024x768.
+- **live-config.wlan-driver=WLAN_DRIVER | wlan-driver=WLAN_DRIVER**: Позволяет задать драйвер WLAN вместо его автоматического определения. Если в `/usr/share/live/config/broadcom-sta/*DRIVER*.ids` в работающей live-системе указан идентификатор PCI, для этих устройств принудительно используется драйвер *DRIVER*. Если заданы и параметр загрузки, и переопределение, приоритет имеет параметр загрузки.
+- **live-config.module-mode=simple|merged | module-mode=simple|merged**: Позволяет указать режим модулей для live-конфигурации. В режиме `merged` компонент module-mode обновляет пользовательские данные и кэши. В обоих режимах компонент `live-config` подготавливает доступное для записи состояние dpkg до запуска компонентов конфигурации.
+- **live-config.link-user-dirs | link-user-dirs**: Создаёт ссылки на управляемые пользовательские каталоги, ведущие к настроенному пути на носителе данных MiniOS. Этот режим несовместим с режимом bind и недоступен в любом режиме `toram` или при шифровании активного сеанса с помощью LUKS.
+- **live-config.bind-user-dirs | bind-user-dirs**: Подключает управляемые пользовательские каталоги из настроенного пути на носителе данных MiniOS с помощью bind-mount. Этот режим несовместим с режимом link и имеет те же ограничения для режима `toram` и шифрования активного сеанса.
+- **live-config.user-dirs-path=PATH | user-dirs-path=PATH**: Задаёт путь относительно носителя, используемый режимами `link-user-dirs` и `bind-user-dirs`. По умолчанию используется путь `/minios/userdata`.
+- **live-config.hooks=filesystem|medium|URL1|URL2|...|URLn | hooks=medium|filesystem|URL1|URL2|...|URLn**: Загружает и запускает произвольные файлы из временного файла в работающей live-системе. URL обрабатываются с помощью `wget` и могут использовать HTTP, FTP или `file://`; необходимые интерпретаторы и другие зависимости должны быть установлены заранее. Ключевое слово `filesystem` разворачивается в файлы в `/usr/lib/live/config-hooks/`; `medium` разворачивается в файлы в `config-hooks/` в выбранном live-дереве (в старых системах без авторитетного дерева также поддерживаются устаревшие пути на носителе и в ISO). Для явных локальных файлов можно указать `file:///run/initramfs/memory/data/minios/config-hooks/FILE` или `file:///PATH` в корне live-системы. Элементы, разделённые вертикальной чертой, выполняются в указанном порядке; файлы, найденные по ключевому слову, обрабатываются в порядке shell glob. Примеры устанавливаются в `/usr/share/doc/live-config/examples/hooks/`.
 
-> **Предупреждение по безопасности:** `live-config` выполняется с правами root. Hooks делаются исполняемыми и запускаются от root, а preseeds изменяют базу данных debconf с root-правами. Обычные HTTP и FTP не аутентифицируют скачиваемый контент и не обеспечивают целостность. Предпочитайте проверенные локальные файлы или доверенный аутентифицированный транспорт с независимой проверкой целостности; не используйте удалённые hooks или preseeds из недоверенных сетей.
+> **Предупреждение безопасности:** `live-config` выполняется с правами root. Хуки получают права на выполнение и запускаются от имени root; файлы preseed изменяют базу данных debconf системы с правами root. Протоколы HTTP и FTP без шифрования не обеспечивают аутентификацию загружаемого содержимого и его целостность. Предпочтительно использовать проверенные локальные файлы или доверенный аутентифицированный канал передачи с независимой проверкой целостности. Не используйте удалённые хуки или файлы preseed в недоверенных сетях.
 
 ### MiniOS ранние параметры хранения
 
@@ -100,45 +100,45 @@ program_commits:
 
 ## Файлы конфигурации
 
-**live-config** можно настроить (но не активировать) через конфигурационные файлы. Любой поддерживаемый параметр загрузки можно поместить в `LIVE_CONFIG_CMDLINE`, а большинство опций также можно задать через отдельные переменные. Параметр `boot=live` всё равно требуется для активации **live-config**.
+**live-config** можно настроить (но не активировать) с помощью файлов конфигурации. Любой поддерживаемый параметр загрузки можно поместить в `LIVE_CONFIG_CMDLINE`, а большинство параметров можно также задать с помощью отдельных переменных. Для активации `boot=live` по-прежнему требуется параметр **live-config**.
 
-**Примечание:** Если используются конфигурационные файлы, рекомендуется (предпочтительно) все параметры загрузки помещать в переменную **LIVE_CONFIG_CMDLINE**, либо задавать отдельные переменные. При использовании отдельных переменных пользователь должен самостоятельно убедиться, что заданы все необходимые переменные для корректной конфигурации.
+**Примечание:** Если используются файлы конфигурации, все параметры загрузки следует поместить либо (предпочтительно) в переменную **LIVE_CONFIG_CMDLINE** либо задать с помощью отдельных переменных. При использовании отдельных переменных пользователь должен убедиться, что заданы все необходимые переменные для создания корректной конфигурации.
 
-`live-config` сам подключает `/etc/live/config.conf` и затем `/etc/live/config.conf.d/*.conf` в порядке glob-сортировки оболочки. Поздние фрагменты могут переопределять значения из основного файла или предыдущих фрагментов. Отдельный второй слой конфигурации media не подключается.
+`live-config` сам подключает `/etc/live/config.conf` и затем `/etc/live/config.conf.d/*.conf` в порядке glob-шаблона оболочки. Поэтому более поздние фрагменты могут заменять значения из основного файла или предыдущих фрагментов. Отдельный второй слой конфигурации носителя не подключается.
 
-На MiniOS носителях исходные файлы — `minios/config.conf` и `minios/config.conf.d/*.conf`. До запуска `live-config` MiniOS initramfs синхронизирует их с `/etc/live/` рабочими файлами по времени изменения. Более новый исходный файл заменяет рабочий; более новый рабочий файл копируется обратно только если выбранный каталог данных MiniOS доступен для записи. Если метки времени совпадают — копирования нет, отсутствующие файлы заполняются, файлы не удаляются. Это синхронизация при загрузке, а не постоянный мониторинг. Подробнее см. [Файл конфигурации](/reference/configuration/config.conf) для полного описания синхронизации и приоритетов командной строки.
+На носителях MiniOS исходные файлы находятся в `minios/config.conf` и `minios/config.conf.d/*.conf`. Перед запуском `live-config` initramfs MiniOS синхронизирует их с файлами среды выполнения `/etc/live/` по времени изменения. Если исходный файл новее, он заменяет соответствующий файл среды выполнения; более новый файл среды выполнения копируется обратно, только если выбранный каталог данных MiniOS доступен для записи. При одинаковых временных метках копирование не выполняется; отсутствующие файлы добавляются, а файлы не удаляются. Эта синхронизация выполняется во время загрузки, а не постоянно. Полные правила синхронизации и приоритета параметров командной строки см. в разделе [Файл конфигурации](/reference/configuration/config.conf).
 
-В качестве резервного варианта для initramfs, который не подготовил рабочий файл, обёртки запуска systemd и SysV копируют `minios/config.conf` с обнаруженного носителя только если `/etc/live/config.conf` отсутствует. Этот резерв не копирует фрагменты `config.conf.d`. Стандартный актуальный initramfs LiveKit MiniOS выполняет синхронизацию на более раннем этапе.
+В качестве запасного варианта для реализаций initramfs, которые не подготовили файл среды выполнения, сценарии запуска systemd и SysV копируют `minios/config.conf` с обнаруженного носителя, только если `/etc/live/config.conf` отсутствует. Этот запасной вариант не копирует `config.conf.d` фрагменты. Стандартный актуальный initramfs LiveKit MiniOS выполняет синхронизацию ранее.
 
-Имена файлов-фрагментов должны соответствовать `*.conf`. Рекомендуются имена вроде `vendor.conf` или `project.conf`. Выбирайте имена осознанно, так как поздние фрагменты переопределяют ранние.
+Файлы фрагментов должны соответствовать `*.conf`. Рекомендуются имена, например `vendor.conf` или `project.conf`; выбирайте имена в лексикографическом порядке осознанно, поскольку более поздние фрагменты переопределяют предыдущие.
 
-Содержимое конфигурационных файлов состоит из одной или нескольких следующих переменных.
+Фактическое содержимое файлов конфигурации составляют одна или несколько следующих переменных.
 
 - **LIVE_CONFIG_CMDLINE=PARAMETER1 PARAMETER2...PARAMETERn**: Эта переменная соответствует командной строке загрузчика.
 - **LIVE_CONFIG_COMPONENTS=COMPONENT1,COMPONENT2,...COMPONENTn**: Эта переменная соответствует параметру `**live-config.components**=*COMPONENT1*,*COMPONENT2*,...*COMPONENTn*`.
-- **LIVE_CONFIG_NOCOMPONENTS=COMPONENT1,COMPONENT2,...COMPONENTn**: Эта переменная соответствует параметру `**live-config.nocomponents**=*COMPONENT1*,*COMPONENT2*,...*COMPONENTn*`.
+- **LIVE\_CONFIG\_NOCOMPONENTS=COMPONENT1,COMPONENT2,...,COMPONENTn**: Эта переменная соответствует параметру `**live-config.nocomponents**=*COMPONENT1*,*COMPONENT2*,...*COMPONENTn*`.
 - **LIVE_DEBCONF_PRESEED=filesystem|medium|URL1|URL2|...|URLn**: Эта переменная соответствует параметру `**live-config.debconf-preseed**=filesystem|medium|*URL1*\|*URL2*\|...|*URLn*`.
-- **LIVE_HOSTNAME=HOSTNAME**: Эта переменная соответствует параметру `**live-config.hostname**=*HOSTNAME*`. По умолчанию `minios`.
-- **LIVE_NETWORK_METHOD=dhcp|static|off**: Определяет политику проводной сети. `dhcp` и отсутствие значения — no-op и не удаляют ранее созданный статический профиль MiniOS.
+- **LIVE_HOSTNAME=HOSTNAME**: Эта переменная соответствует параметру `**live-config.hostname**=*HOSTNAME*`. Значение по умолчанию — `minios`.
+- **LIVE_NETWORK_METHOD=dhcp|static|off**: Выбирает политику для проводной сети. `dhcp` и неуказанное значение не приводят к изменениям и не удаляют ранее созданный статический профиль MiniOS.
 - **LIVE_NETWORK_INTERFACE=INTERFACE**: Выбирает проводной интерфейс для политики `static` или `off`.
 - **LIVE_NETWORK_ADDRESS=IPV4**: Задаёт статический IPv4-адрес.
-- **LIVE_NETWORK_PREFIX=PREFIX**: Задаёт длину статического префикса; по умолчанию `24`.
-- **LIVE_NETWORK_GATEWAY=IPV4**: Указывает необязательный статический шлюз.
-- **LIVE_NETWORK_DNS=ADDRESS1,ADDRESS2**: Указывает дополнительные DNS-серверы через запятую.
-- **LIVE_NETWORK_BACKEND=auto|nm|ifupdown**: Определяет используемый backend.
+- **LIVE_NETWORK_PREFIX=PREFIX**: Задаёт длину статического префикса; значение по умолчанию — `24`.
+- **LIVE_NETWORK_GATEWAY=IPV4**: Задаёт необязательный статический шлюз.
+- **LIVE_NETWORK_DNS=ADDRESS1,ADDRESS2**: Задаёт необязательные DNS-серверы, разделённые запятыми.
+- **LIVE_NETWORK_BACKEND=auto|nm|ifupdown**: Выбирает реализованный механизм.
 
-Компонент сети сохраняет `/var/lib/live/config/network` после успешной записи политики. Чтобы применить изменённую политику на persistent-системе, удалите этот штамп. Для удаления предыдущего статического профиля используйте `network-method=off` или вручную удалите профиль и штамп, созданные MiniOS.
+Компонент сети записывает `/var/lib/live/config/network` после успешной записи политики. Удалите эту отметку, чтобы применить изменённую политику в постоянной системе. Чтобы удалить прежний статический профиль, используйте `network-method=off` или вручную удалите профиль, управляемый MiniOS, и отметку.
 
-- **LIVE_USERNAME=USERNAME**: Эта переменная соответствует параметру `**live-config.username**=*USERNAME*`. По умолчанию `live`.
+- **LIVE_USERNAME=USERNAME**: Эта переменная соответствует параметру `**live-config.username**=*USERNAME*`. Значение по умолчанию — `live`.
 - **LIVE_USER_DEFAULT_GROUPS=GROUP1,GROUP2,...GROUPn**: Эта переменная соответствует параметру `**live-config.user-default-groups**="*GROUP1*,*GROUP2*...*GROUPn*"`.
 - **LIVE_USER_FULLNAME="USER FULLNAME"**: Эта переменная соответствует параметру `**live-config.user-fullname**="*USER FULLNAME*"`.
-- **LIVE_ROOT_PASSWORD=PASSWORD**: Эта переменная соответствует параметру `**live-config.root-password**=*PASSWORD*`. Указывает пароль root в открытом виде.
-- **LIVE_ROOT_PASSWORD_CRYPTED=PASSWORD**: Эта переменная соответствует параметру `**live-config.root-password-crypted**=*PASSWORD*`. Указывает пароль root в зашифрованном виде.
-- **LIVE_USER_PASSWORD=PASSWORD**: Эта переменная соответствует параметру `**live-config.user-password**=*PASSWORD*`. Указывает пароль пользователя в открытом виде.
-- **LIVE_USER_PASSWORD_CRYPTED=PASSWORD**: Эта переменная соответствует параметру `**live-config.user-password-crypted**=*PASSWORD*`. Указывает пароль пользователя в зашифрованном виде.
-- **LIVE_CONFIG_NOROOT=true|false**: Эта переменная соответствует параметру `**live-config.noroot**` и отключает настройку root, sudo и PolicyKit при значении `true`.
-- **LIVE_SUDO_MODE=passwordless|password|disabled**: Эта переменная соответствует параметру `**live-config.sudo-mode**=...`. Если не задано, MiniOS сохраняет историческое поведение sudo без пароля.
-- **LIVE_POLKIT_MODE=passwordless|password|disabled**: Эта переменная соответствует параметру `**live-config.polkit-mode**=...`. Режимы `password` и `disabled` удаляют правило MiniOS без пароля и возвращают обычную аутентификацию PolicyKit дистрибутива.
+- **LIVE_ROOT_PASSWORD=PASSWORD**: Эта переменная соответствует параметру `**live-config.root-password**=*PASSWORD*`. Задаёт пароль root в открытом виде.
+- **LIVE_ROOT_PASSWORD_CRYPTED=PASSWORD**: Эта переменная соответствует параметру `**live-config.root-password-crypted**=*PASSWORD*`. Задаёт пароль root в зашифрованном виде.
+- **LIVE_USER_PASSWORD=PASSWORD**: Эта переменная соответствует параметру `**live-config.user-password**=*PASSWORD*`. В ней указывается пароль пользователя в открытом виде.
+- **LIVE_USER_PASSWORD_CRYPTED=PASSWORD**: Эта переменная соответствует параметру `**live-config.user-password-crypted**=*PASSWORD*`. В ней указывается пароль пользователя в зашифрованном виде.
+- **LIVE_CONFIG_NOROOT=true|false**: Эта переменная соответствует параметру `**live-config.noroot**` и отключает настройку привилегий root, sudo и PolicyKit, если задано значение `true`.
+- **LIVE_SUDO_MODE=passwordless|password|disabled**: Эта переменная соответствует параметру `**live-config.sudo-mode**=...`. Если значение не задано, MiniOS сохраняет прежнее поведение sudo без пароля.
+- **LIVE_POLKIT_MODE=passwordless|password|disabled**: Эта переменная соответствует параметру `**live-config.polkit-mode**=...`. `password` и `disabled`удаляют правило MiniOS без пароля и восстанавливают стандартную аутентификацию PolicyKit в дистрибутиве.
 - **LIVE_SSH_PERMIT_ROOT_LOGIN=true|false**: Эта переменная соответствует параметру `**live-config.ssh-permit-root-login**=...`.
 - **LIVE_SSH_PASSWORD_AUTHENTICATION=true|false**: Эта переменная соответствует параметру `**live-config.ssh-password-authentication**=...`.
 - **LIVE_XRDP_MODE=relaxed|hardened|disabled**: Эта переменная соответствует параметру `**live-config.xrdp-mode**=...`.
@@ -158,12 +158,12 @@ program_commits:
 - **LIVE_XORG_RESOLUTION=XORG_RESOLUTION**: Эта переменная соответствует параметру `**live-config.xorg-resolution**=*XORG_RESOLUTION*`.
 - **LIVE_WLAN_DRIVER=WLAN_DRIVER**: Эта переменная соответствует параметру `**live-config.wlan-driver**=*WLAN_DRIVER*`.
 - **LIVE_HOOKS=filesystem|medium|URL1|URL2|...|URLn**: Эта переменная соответствует параметру `**live-config.hooks**=filesystem|medium|*URL1*\|*URL2*\|...|*URLn*`.
-- **LIVE_LINK_USER_DIRS=true|false**: Включает или отключает создание ссылок из стандартных пользовательских каталогов данных на записываемый диск MiniOS. Соответствующий параметр загрузки — просто флаг `live-config.link-user-dirs`. Режим link не совместим с bind-режимом и любым режимом `toram`.
-- **LIVE_BIND_USER_DIRS=true|false**: Включает или отключает bind-монтирование стандартных пользовательских каталогов данных с записываемого диска MiniOS. Соответствующий параметр загрузки — просто флаг `live-config.bind-user-dirs`. Режим bind не совместим с link-режимом и любым режимом `toram`.
-- **LIVE_USER_DIRS_PATH=PATH**: Эта переменная соответствует параметру `**live-config.user-dirs-path**=*PATH*`. Указывает безопасный путь внутри диска с файловой системой FAT32, exFAT или NTFS MiniOS. По умолчанию `/minios/userdata`; сегменты . и .. запрещены.
+- **LIVE_LINK_USER_DIRS=true|false**: Включает или отключает создание ссылок из стандартных каталогов данных пользователя на доступный для записи диск MiniOS. Соответствующий параметр загрузки — `live-config.link-user-dirs`без значения. Режим ссылок нельзя сочетать с режимом bind-монтирования или режимом `toram`.
+- **LIVE_BIND_USER_DIRS=true|false**: Включает или отключает bind-монтирование стандартных каталогов данных пользователя с доступного для записи диска MiniOS. Соответствующий параметр загрузки — `live-config.bind-user-dirs`без значения. Режим bind-монтирования нельзя сочетать с режимом ссылок или режимом `toram`.
+- **LIVE_USER_DIRS_PATH=PATH**: Эта переменная соответствует параметру `**live-config.user-dirs-path**=*PATH*` . Она задаёт безопасный путь на диске FAT32, exFAT или NTFS MiniOS. По умолчанию используется `/minios/userdata`; сегменты точки и родительского каталога отклоняются.
 
-При настройке пользовательских носителей никогда не происходит автоматического слияния двух непустых каталогов. Локальный непустой каталог переносится только если его место на носителе пусто. При отключении функции данные с носителя копируются обратно перед удалением ссылок. Активация пользовательских носителей и копирование обратно блокируются, если активная persistent-сессия зашифрована с помощью LUKS, чтобы избежать перемещения данных сессии на незашифрованный носитель MiniOS. Решение принимается по фактическому состоянию шифрования: `perchencrypt=luks` только запрашивает шифрование при создании новой сессии и не описывает уже существующую. При ошибке проверки или копирования исходные пользовательские каталоги остаются на месте, а причина записывается в `/var/lib/live/config/user-media.status`.
-- **LIVE_MODULE_MODE=simple|merged**: Эта переменная хранит состояние, заданное параметром `live-config.module-mode` (или `module-mode`). При значении `merged`, live-система применяет обновления (через minios-update-users, minios-update-cache и minios-update-dpkg), чтобы объединить пользовательские настройки с базовой средой.
+Настройка пользовательских каталогов никогда не объединяет автоматически два непустых каталога. Локальный непустой каталог переносится, только если целевой каталог для данных пуст. При отключении функции управляемые медиаданные копируются обратно до удаления ссылок. Активация пользовательских каталогов и копирование данных обратно блокируются, пока активный сеанс постоянного хранилища зашифрован с помощью LUKS. Это предотвращает перенос данных сеанса на незашифрованный носитель MiniOS. При принятии этого решения учитывается фактическое состояние шифрования: `perchencrypt=luks` запрашивает шифрование только при создании нового сеанса и не описывает существующий сеанс. Если проверка или копирование завершается ошибкой, существующие пользовательские каталоги остаются на месте, а причина записывается в `/var/lib/live/config/user-media.status`.
+- **LIVE_MODULE_MODE=simple|merged**: Эта переменная содержит состояние, заданное параметром `live-config.module-mode` (или `module-mode`) . В режиме `merged` компонент запускает вспомогательные средства для пользователей и кеша. Подготовка состояния dpkg не зависит от этого параметра.
 - **LIVE_CONFIG_DEBUG=true|false**: Эта переменная соответствует параметру `**live-config.debug**`.
 
 ## Переменные MiniOS кэша и логов
@@ -192,61 +192,61 @@ Downstream-проекты могут размещать свои компоне�
 
 # КОМПОНЕНТЫ
 
-**live-config** в настоящее время включает следующие компоненты в /usr/lib/live/config.
+**live-config** включает следующие компоненты из /usr/lib/live/config.
 
-- **nss-systemd**: удаляет или восстанавливает модуль NSS systemd в /etc/nsswitch.conf для обхода известной проблемы systemd.
-- **debconf**: позволяет применять любые preseed-файлы, размещённые на live-носителе или http/ftp-сервере.
+- **nss-systemd**: удаляет модуль NSS systemd из /etc/nsswitch.conf или восстанавливает его, чтобы обойти известную проблему systemd.
+- **debconf**: позволяет применять произвольные файлы предварительной настройки, размещённые на live-носителе или HTTP-/FTP-сервере.
 - **hostname**: настраивает /etc/hostname и /etc/hosts.
-- **issue-setup**: создает файл /etc/issue с приветственным баннером и информацией о дистрибутиве.
-- **live-debconfig_passwd**: настраивает пароли пользователя и root через live-debconfig.
+- **issue-setup**: создаёт файл /etc/issue с приветствием и сведениями о дистрибутиве.
+- **live-debconfig_passwd**: настраивает пароли пользователя и root с помощью live-debconfig.
 - **user-setup**: добавляет учётную запись live-пользователя.
-- **user-groups**: добавляет live-пользователя во вспомогательные группы, объявленные установленными модулями. Существующие группы, указанные в `/usr/share/live/config/user-default-groups.d/*.groups` применяются после создания пользователя и при последующих запусках live-config.
-- **root-setup**: устанавливает или обновляет пароль root и настраивает окружение пользователя root.
-- **sudo**: предоставляет права sudo live-пользователю.
-- **user-ssh-keys**: синхронизирует пользовательские файлы `authorized_keys.<username>` между live-носителем и домашними каталогами пользователей. Поддерживает одновременную работу с несколькими пользователями (например, `authorized_keys.root`, `authorized_keys.live`, `authorized_keys.admin`) и распознаёт голые `toram`, `toram=trim`, и `toram=full` как формы RAM-boot при определении, можно ли безопасно обновить live-носитель.
-- **user-media**: создает ссылки или bind-монтирует проверенные пользовательские каталоги на существующем доступном для записи носителе данных MiniOS, с безопасной миграцией и обратным копированием при отключении.
+- **user-groups**: добавляет live-пользователя в дополнительные группы, указанные установленными модулями. Существующие группы, перечисленные в `/usr/share/live/config/user-default-groups.d/*.groups`, применяются после создания пользователя и при последующих запусках live-config.
+- **root-setup**: задаёт или обновляет пароль root и настраивает среду пользователя root.
+- **sudo**: предоставляет live-пользователю права sudo.
+- **user-ssh-keys**: синхронизирует пользовательские `authorized_keys.<username>` файлы между live-носителем и домашними каталогами отдельных пользователей. Поддерживает одновременную работу с несколькими пользователями (например, `authorized_keys.root`, `authorized_keys.live`, `authorized_keys.admin`) и распознаёт отдельные `toram`, `toram=trim` и `toram=full` как варианты для загрузки RAM, чтобы определить, можно ли безопасно обновить live-носитель.
+- **user-media**: связывает или монтирует через bind проверенные пользовательские каталоги на существующем доступном для записи носителе данных MiniOS, обеспечивая безопасный перенос данных и их копирование обратно при отключении.
 - **locales**: настраивает локали.
 - **tzdata**: настраивает /etc/timezone.
-- **xorg-service**: настраивает имя пользователя в xorg.service и применяет параметры X11, если поддерживается.
-- **gdm3**: настраивает автологин в gdm3.
-- **sddm**: настраивает автологин в sddm.
-- **kdm**: настраивает автологин в kdm.
-- **lightdm**: настраивает автологин в lightdm.
-- **lxdm**: настраивает автологин в lxdm.
-- **nodm**: настраивает автологин в nodm.
-- **slim**: настраивает автологин в slim.
-- **xinit**: настраивает автологин через xinit.
+- **xorg-service**: настраивает имя пользователя в xorg.service и применяет параметры X11, если они поддерживаются.
+- **gdm3**: настраивает автоматический вход в gdm3.
+- **sddm**: настраивает автоматический вход в систему через sddm.
+- **kdm**: настраивает автоматический вход в систему через kdm.
+- **lightdm**: настраивает автоматический вход в систему через lightdm.
+- **lxdm**: настраивает автоматический вход в систему через lxdm.
+- **nodm**: настраивает автоматический вход в систему через nodm.
+- **slim**: настраивает автоматический вход в систему через slim.
+- **xinit**: настраивает автоматический вход в систему через xinit.
 - **keyboard-configuration**: настраивает клавиатуру.
-- **sysvinit**: настраивает автологин в консоли через `/etc/inittab` при установленном sysvinit. Комбинации клавиш `noautologin` и `nottyautologin` отключают эту настройку.
-- **sysv-rc**: настраивает sysv-rc, отключая указанные службы.
+- **sysvinit**: настраивает автоматический вход в консоль через `/etc/inittab` при установленном sysvinit. Сочетания клавиш `noautologin` и `nottyautologin` отключают эту настройку.
+- **sysv-rc**: настраивает sysv-rc, отключая перечисленные службы.
 - **apport**: отключает apport.
 - **gnome-panel-data**: отключает кнопку блокировки экрана.
-- **gnome-power-manager**: отключает гибернацию.
+- **gnome-power-manager**: отключает режим гибернации.
 - **gnome-screensaver**: управляет блокировкой экрана GNOME в соответствии с `LIVE_LOCKSCREEN_MODE`.
-- **kaboom**: отключает мастер миграции KDE (начиная с версии squeeze).
-- **kde-services**: отключает некоторые ненужные службы KDE (начиная с версии squeeze).
-- **policykit**: предоставляет права пользователю через PolicyKit.
-- **ssl-cert**: пересоздаёт тестовые SSL-сертификаты (snake-oil).
-- **xrdp**: настраивает режим XRDP (разрешённый, защищённый или отключённый) при установленном XRDP.
+- **kaboom**: отключает мастер миграции KDE (начиная с squeeze).
+- **kde-services**: отключает некоторые ненужные службы KDE (начиная с squeeze).
+- **policykit**: предоставляет пользователям привилегии через PolicyKit.
+- **ssl-cert**: повторно создаёт тестовые SSL-сертификаты.
+- **xrdp**: настраивает режим безопасности XRDP — ослабленный, усиленный или отключённый, если установлен XRDP.
 - **anacron**: отключает anacron.
 - **util-linux**: отключает службу hwclock из util-linux.
 - **login**: отключает lastlog.
 - **xserver-xorg**: настраивает xserver-xorg.
-- **network**: настраивает надёжную проводную политику IPv4 через защищённый keyfile NetworkManager или секцию ifupdown. Запускается до сетевых служб, проверяет все значения и применяется только после успешной записи.
-- **openssh-server**: пересоздаёт ключи хоста OpenSSH и записывает явно заданную политику root-login или password-authentication.
-- **xfce4-panel**: возвращает xfce4-panel к настройкам по умолчанию.
+- **network**: настраивает постоянную политику проводной сети IPv4 с помощью защищённого файла конфигурации NetworkManager или секции ifupdown. Запускается до сетевых служб, проверяет все значения и создаёт метку только после успешной записи.
+- **openssh-server**: повторно создаёт ключи хоста OpenSSH и задаёт явно запрошенную политику входа root или аутентификации по паролю.
+- **xfce4-panel**: восстанавливает настройки xfce4-panel по умолчанию.
 - **xscreensaver**: управляет блокировкой xscreensaver в соответствии с `LIVE_LOCKSCREEN_MODE`.
-- **broadcom-sta**: настраивает драйверы broadcom-sta для WLAN.
-- **hyperv**: настраивает параметры X11 для улучшения совместимости с платформами Microsoft Hyper-V.
+- **broadcom-sta**: настраивает драйверы WLAN broadcom-sta.
+- **hyperv**: настраивает параметры X11 для повышения совместимости с платформами Microsoft Hyper-V.
 - **ntfs3**: управляет правилами udev для поддержки NTFS3.
-- **config-module-mode**: настраивает режим работы системных модулей и обновляет кэши, пользовательские настройки и dpkg.
-- **browser-cache**: применяет проверенную политику browser-cache после создания пользователя, с учетом доступной памяти, swap, безопасных путей кэша и существующих файлов политики Firefox.
-- **hooks**: позволяет запускать любые команды из файла, размещённого на live-носителе или http/ftp-сервере.
+- **config-module-mode**: обновляет кэши и пользовательские настройки в режиме `merged` mode.
+- **browser-cache**: применяет проверенную политику кэша браузера после создания пользователя с учётом доступной памяти, файла подкачки, безопасных путей кэша и существующих файлов политики Firefox.
+- **hooks**: позволяет запускать произвольные команды из файла, размещённого на live-носителе или HTTP/FTP-сервере.
 
 # ФАЙЛЫ
 
 - `minios/config.conf` на выбранном носителе данных MiniOS (исходная копия)
-- `minios/config.conf.d/*.conf` на выбранном носителе данных MiniOS (фрагменты исходника)
+- `minios/config.conf.d/*.conf` на выбранном носителе данных MiniOS (исходные фрагменты)
 - `/etc/live/config.conf`
 - `/etc/live/config.conf.d/*.conf`
 - `/usr/lib/live/init-config.sh`
@@ -257,11 +257,11 @@ Downstream-проекты могут размещать свои компоне�
 - `/var/lib/live/config/`
 - `/var/log/live/config.log`
 - `/var/log/minios/minios-boot.log`
-- `minios/log/YYYYMMDD_HHMMSS/` на выбранных записываемых носителях данных при включённой выгрузке логов
-- `/usr/lib/live/config-hooks/*` (`filesystem` hooks)
-- `minios/config-hooks/*` на обнаруженном live-носителе (`medium` hooks)
-- `/usr/lib/live/config-preseed/*` (`filesystem` preseeds)
-- `minios/config-preseed/*` на обнаруженном live-носителе (`medium` preseeds)
+- `minios/log/YYYYMMDD_HHMMSS/` на выбранных носителях с возможностью записи, если включён экспорт журнала
+- `/usr/lib/live/config-hooks/*` (`filesystem`хуки)
+- `config-hooks/*` относительно выбранного активного дерева (`medium`хуки)
+- `/usr/lib/live/config-preseed/*` (`filesystem`предварительные настройки)
+- `config-preseed/*` относительно выбранного активного дерева (`medium`предварительные настройки)
 
 # СМ. ТАКЖЕ
 

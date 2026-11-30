@@ -1,5 +1,5 @@
 ---
-updated: 2026-10-15
+updated: 2026-11-30
 program_commits:
     minios-store: c3d0d31db7966cd7809f0f4ba1ca642133c8f07a
 ---
@@ -42,16 +42,11 @@ Solo puede ejecutarse un lote de instalación del demonio a la vez. Cerrar el di
 
 ### Modo módulo
 
-El modo módulo ejecuta `apt2sb` o `script2sb` en un entorno aislado para la construcción de módulos. Escribe los archivos resultantes de `.sb` en la primera ubicación con permisos de escritura de la siguiente lista:
+El modo módulo ejecuta `apt2sb` o `script2sb` en un entorno de compilación aislado. En un dispositivo de arranque con permisos de escritura, Store guarda el `.sb` resultante en `modules/` dentro del árbol activo indicado por `minios-data-path`. Puede ser un directorio distinto del habitual `minios/` si arrancas con `from=`.
 
-1. `/run/initramfs/memory/data/minios/modules`
-2. `/var/lib/minios-store/modules`
+Si Store no puede verificar que el dispositivo de arranque permita escribir, por ejemplo, después de copiar el sistema a RAM o al arrancar desde una ISO de solo lectura, utiliza `/var/lib/minios-store/modules`. Usa **Abrir carpeta** para encontrar el resultado. Los archivos que contiene pertenecen a la sesión en curso: en una sesión temporal, desaparecen al apagar el sistema. Para conservar un módulo para el próximo arranque, usa la opción **Añadir al próximo arranque** de Module Manager en un medio con permisos de escritura, o copia el archivo al directorio `modules/` del árbol activo previsto antes de apagar el sistema. Crear un módulo no lo activa en la sesión actual.
 
-La primera ruta corresponde al directorio de módulos del árbol de datos efectivo MiniOS. En un arranque normal con permisos de escritura, se encuentra en el almacenamiento, pero después de la copia del sistema `toram` puede estar respaldado por RAM; Store verifica la posibilidad de escritura, no la durabilidad. Un módulo creado no se activa en la sesión actual. Solo se carga en un arranque posterior si se copia a un almacenamiento `minios/modules/` duradero y es permitido por los filtros de arranque. Utiliza la opción **Agregar al próximo arranque** o `sudo sb next-boot add /path/to/module.sb` cuando haya almacenamiento duradero disponible.
-
-La segunda ruta es una alternativa utilizada cuando el directorio normal de módulos no permite escritura. Un módulo en el directorio alternativo no se incluye automáticamente en el próximo arranque en vivo. Usa `Open folder`, luego copia el módulo finalizado al directorio `minios/modules` en un medio de arranque MiniOS con permisos de escritura antes de reiniciar.
-
-Un módulo combinado contiene todas las recetas seleccionadas. Si se empaquetan por separado, un fallo puede afectar solo a una receta, mientras que los módulos completados previamente en el lote permanecen en el directorio de destino.
+Un módulo combinado contiene todas las recetas seleccionadas. Si se empaquetan por separado, un error puede afectar a una receta mientras que los módulos completados anteriormente en el lote permanecen en el directorio de destino.
 
 ### Modo sistema
 

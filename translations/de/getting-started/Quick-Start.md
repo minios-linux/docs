@@ -1,10 +1,12 @@
 ---
-updated: 2026-10-15
+updated: 2026-11-30
 ---
 
 # Schnellstart
 
-Diese Anleitung führt Sie von einem heruntergeladenen MiniOS-Image zu einem funktionierenden System. Sie behandelt nur die wichtigsten Entscheidungen für den ersten Start; die verlinkten Anleitungen erklären jedes Thema ausführlich.
+Diese Anleitung führt Sie von einem heruntergeladenen MiniOS-Image zu einem funktionierenden System. Sie behandelt nur die Entscheidungen, die für den ersten Start nötig sind. Die verlinkten Anleitungen erläutern die einzelnen Themen ausführlich.
+
+Diese Anleitung beschreibt MiniOS 6. Wenn Sie eine ältere Version heruntergeladen haben, können das Bootmenü und die verfügbaren Tools abweichen.
 
 ## 1. MiniOS herunterladen
 
@@ -78,16 +80,18 @@ Bevor Sie sich auf die Persistenz verlassen, starten Sie einmal neu und prüfen 
 
 ## 6. MiniOS vorkonfigurieren
 
-Die meisten MiniOS-spezifischen Konfigurationstools bereiten Einstellungen für einen späteren Start oder eine neue Sitzung vor, anstatt den laufenden Desktop sofort zu ändern.
+Die meisten MiniOS-spezifischen Konfigurationstools richten Einstellungen für einen späteren Start oder eine neue Sitzung ein, anstatt den laufenden Desktop sofort zu ändern.
 
-Verwenden Sie den **MiniOS Konfigurator** für diese Vorkonfiguration: Sprache, Zeitzone, Tastatur, Hostname, Dienste, Kontovorgaben, Sicherheitsrichtlinien und weitere MiniOS-Startoptionen. Öffnen Sie ihn über das Anwendungsmenü oder mit:
+Verwenden Sie **MiniOS-Konfigurator** für diese Vorkonfiguration: Gebietsschema, Zeitzone, Tastatur, Hostname, Dienste, Standardwerte für Konten, Sicherheitsrichtlinien und weitere MiniOS-Starteinstellungen. Öffnen Sie das Tool über das Anwendungsmenü oder führen Sie Folgendes aus:
 
 ```bash
 minios-configurator
 ```
 
-Für laufende Einstellungen wie Netzwerkverbindungen, Audio, Anzeige oder Anwendungsvorlieben nutzen Sie die Standard-Desktop- und Linux-Tools.
-Einige Einstellungen des MiniOS Konfigurators greifen beim nächsten Start, während Konto- und Sicherheitseinstellungen nur bei der Erstellung einer neuen Sitzung angewendet werden. Siehe [MiniOS Konfigurator](/preparing-and-customizing/Preconfiguring-MiniOS) für das genaue Verhalten.
+Wählen Sie unter Flux beim ersten Start im Menü **MiniOS-Konfigurator** aus oder führen Sie `fbliveapp minios-configurator` aus. Wenn das Paket fehlt, bietet der Starter an, es herunterzuladen und zu installieren. Der obige direkte Befehl funktioniert, sobald das Paket installiert ist.
+
+Verwenden Sie für übliche Laufzeiteinstellungen wie Netzwerkverbindungen, Audio, Anzeigeeinstellungen und Anwendungseinstellungen die standardmäßigen Desktop- und Linux-Tools.
+Einige Einstellungen des MiniOS-Konfigurators werden beim nächsten Start wirksam, während Konto- und Sicherheitseinstellungen möglicherweise erst beim Erstellen einer neuen Sitzung verwendet werden. Weitere Informationen finden Sie unter [MiniOS-Konfigurator](/preparing-and-customizing/Preconfiguring-MiniOS) zum genauen Verhalten.
 
 ## Nächste Schritte
 

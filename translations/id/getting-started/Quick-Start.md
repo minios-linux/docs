@@ -1,10 +1,12 @@
 ---
-updated: 2026-10-15
+updated: 2026-11-30
 ---
 
 # Mulai cepat
 
-Panduan ini membantu Anda beralih dari image MiniOS yang telah diunduh ke sistem yang siap digunakan. Panduan ini hanya membahas keputusan yang diperlukan untuk memulai; panduan tertaut menjelaskan setiap topik secara terperinci.
+Panduan ini akan membantu Anda beralih dari image MiniOS yang telah diunduh ke sistem yang berfungsi. Panduan ini hanya membahas keputusan yang diperlukan untuk memulai pertama kali; panduan tertaut menjelaskan setiap topik secara mendetail.
+
+Panduan ini menjelaskan MiniOS 6. Jika Anda mengunduh rilis yang lebih lama, menu boot dan alat yang tersedia mungkin berbeda.
 
 ## 1. Unduh MiniOS
 
@@ -76,17 +78,19 @@ Persistensi otomatis tetap memerlukan penyimpanan tulis yang sesuai. Menulis ISO
 
 Sebelum mengandalkan persistensi, lakukan boot ulang sekali dan pastikan MiniOS melaporkan sesi yang diharapkan sebagai sesi aktif dan perubahan uji coba tetap tersimpan setelah boot ulang.
 
-## 6. Lakukan prakonfigurasi MiniOS
+## 6. Prakonfigurasi MiniOS
 
-Sebagian besar alat konfigurasi khusus MiniOS menyiapkan pengaturan untuk boot berikutnya atau sesi baru, bukan langsung mengubah desktop yang sedang berjalan.
+Sebagian besar alat konfigurasi khusus MiniOS menyiapkan pengaturan untuk boot berikutnya atau sesi baru, alih-alih langsung mengubah desktop yang sedang berjalan.
 
-Gunakan **Konfigurator MiniOS** untuk prakonfigurasi ini: lokal, zona waktu, keyboard, nama host, layanan, default akun, kebijakan keamanan, dan pengaturan startup MiniOS lainnya. Buka dari menu aplikasi atau jalankan:
+Gunakan **Konfigurator MiniOS** untuk prakonfigurasi ini: lokal, zona waktu, keyboard, nama host, layanan, nilai default akun, kebijakan keamanan, dan pengaturan startup MiniOS lainnya. Buka dari menu aplikasi atau jalankan:
 
 ```bash
 minios-configurator
 ```
 
-Gunakan desktop standar dan alat Linux untuk pengaturan saat sistem berjalan, seperti koneksi jaringan, audio, konfigurasi layar, dan preferensi aplikasi.
+Di Flux, pilih **Konfigurator MiniOS** dari menu untuk peluncuran pertama, atau jalankan `fbliveapp minios-configurator`. Jika paketnya tidak tersedia, peluncur akan menawarkan untuk mengunduh dan menginstalnya. Perintah langsung di atas dapat digunakan setelah paket terinstal.
+
+Gunakan alat desktop standar dan Linux untuk pengaturan runtime biasa, seperti koneksi jaringan, audio, konfigurasi tampilan, dan preferensi aplikasi.
 Beberapa pengaturan Konfigurator MiniOS diterapkan saat boot berikutnya, sedangkan pengaturan akun dan keamanan mungkin hanya digunakan saat sesi baru dibuat. Lihat [Konfigurator MiniOS](/preparing-and-customizing/Preconfiguring-MiniOS) untuk mengetahui perilaku pastinya.
 
 ## Langkah selanjutnya

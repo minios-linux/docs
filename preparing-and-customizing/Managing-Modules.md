@@ -1,5 +1,5 @@
 ---
-updated: 2026-10-15
+updated: 2026-11-30
 program_commits:
   minios-module-manager: 356c7582cf81884d606da388c93c674bf32049ba
   minios-tools: bc6de2e7649ef7629fe6491b906de2290e394fd0
@@ -80,6 +80,8 @@ Dropping an item does not execute code or change Running Now or Next Boot.
 <a id="creating-modules"></a>
 
 ## Creating modules
+
+When bringing package-bearing modules forward from an older MiniOS release, check their package metadata. MiniOS 6 expects changes under `var/lib/dpkg/status.d/`; a module carrying an old, complete `var/lib/dpkg/status` is rejected. Rebuild it from the original packages or recipe with the current tools. A module containing only files such as artwork does not need dpkg records. This rule applies to modules, not to backups of a writable session.
 
 
 MiniOS modules are read-only SquashFS filesystem images, conventionally named with the `.sb` extension. At boot, MiniOS orders selected modules into a layered root filesystem. Files in a higher-priority layer can supplement or hide files from lower layers. This modular live pipeline is part of the defining MiniOS architecture described in [About MiniOS](/getting-started/About-MiniOS) and [Boot modes](/using-minios/Boot-Modes). After native conversion, the layered `.sb` root is replaced by a conventional writable Debian filesystem. The MiniOS module-management software is removed because module workflows no longer apply, while the selected desktop environment and ordinary applications remain installed as normal packages.

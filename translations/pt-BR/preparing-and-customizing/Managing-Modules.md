@@ -1,5 +1,5 @@
 ---
-updated: 2026-10-15
+updated: 2026-11-30
 program_commits:
     minios-module-manager: 356c7582cf81884d606da388c93c674bf32049ba
     minios-tools: bc6de2e7649ef7629fe6491b906de2290e394fd0
@@ -81,9 +81,12 @@ Soltar um item não executa código nem altera Em execução agora ou Próxima i
 
 ## Criando módulos
 
-MiniOS são imagens de sistema de arquivos somente leitura SquashFS, normalmente identificadas pela extensão `.sb`. Durante a inicialização, MiniOS organiza os módulos selecionados em um sistema de arquivos raiz em camadas. Os arquivos de uma camada de prioridade mais alta podem complementar ou ocultar arquivos de camadas inferiores. Esse pipeline modular em modo live faz parte da arquitetura MiniOS que define o sistema, descrita em [Sobre MiniOS](/getting-started/About-MiniOS) e [Modos de inicialização](/using-minios/Boot-Modes). Após a conversão nativa, o sistema de arquivos raiz em camadas `.sb` é substituído por um sistema de arquivos Debian convencional e gravável. O software de gerenciamento de módulos MiniOS é removido, pois os fluxos de trabalho com módulos deixam de se aplicar, enquanto o ambiente de desktop selecionado e os aplicativos comuns permanecem instalados como pacotes normais.
+Ao migrar módulos que contêm pacotes de uma versão mais antiga do MiniOS, confira os metadados dos pacotes. O MiniOS 6 espera alterações em `var/lib/dpkg/status.d/`; um módulo que contenha um `var/lib/dpkg/status` antigo e completo é rejeitado. Recrie-o a partir dos pacotes ou da receita original usando as ferramentas atuais. Um módulo que contenha apenas arquivos, como imagens, não precisa de registros do dpkg. Essa regra se aplica a módulos, não a backups de uma sessão com permissões de gravação.
 
-Este guia documenta os fluxos de trabalho atuais de linha de comando do MiniOS Tools. Para o aplicativo gráfico, consulte [Gerenciador de módulos MiniOS](/preparing-and-customizing/Managing-Modules). Para ver o processo completo de criação da imagem e a arquitetura do sistema, consulte [Criando MiniOS](/development/Building-MiniOS). As listas de pacotes usadas durante a criação de MiniOS são descritas na [documentação de CondinAPT](/development/CondinAPT).
+
+Os módulos MiniOS são imagens de sistema de arquivos SquashFS somente leitura, normalmente identificadas pela extensão `.sb`. Na inicialização, o MiniOS organiza os módulos selecionados em um sistema de arquivos raiz em camadas. Os arquivos de uma camada de prioridade mais alta podem complementar ou ocultar arquivos das camadas inferiores. Esse fluxo modular de sistema live faz parte da arquitetura MiniOS que a define, descrita em [Sobre MiniOS](/getting-started/About-MiniOS) e [Modos de inicialização](/using-minios/Boot-Modes). Após a conversão nativa, o sistema raiz em camadas `.sb` é substituído por um sistema de arquivos Debian convencional com permissão de gravação. O software de gerenciamento de módulos MiniOS é removido, pois os fluxos de trabalho com módulos deixam de se aplicar. O ambiente de desktop selecionado e os aplicativos comuns permanecem instalados como pacotes normais.
+
+Este guia documenta os fluxos de trabalho atuais de linha de comando do MiniOS Tools. Para saber mais sobre o aplicativo gráfico, consulte [Gerenciador de módulos MiniOS](/preparing-and-customizing/Managing-Modules)Para conhecer o processo completo de criação de imagens e a arquitetura do sistema, consulte [Criando MiniOS](/development/Building-MiniOS). As listas de pacotes usadas durante a criação de MiniOS estão descritas na documentação de [CondinAPT](/development/CondinAPT).
 
 ### Limites de segurança e privilégios
 
