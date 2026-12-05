@@ -1,5 +1,5 @@
 ---
-updated: 2026-10-15
+updated: 2026-12-04
 program_commits:
   minios-live: a70af61230d2891ed9ca2447019bd7210a670694
 ---
@@ -25,11 +25,11 @@ sudo apt-get install \
 
 In a source checkout, `minios-live` checks this list before building unless `SKIP_SETUP_HOST=true`. On a normal host it reports missing packages and stops; automatic installation is used only by the container build path.
 
-On the build host, install `minios-dpkg-state` from the generic suite of the MiniOS APT repository. Download the `.deb` for your host architecture from the [MiniOS package directory on GitHub](https://github.com/minios-linux/deb/tree/master/debian/pool/main/m/minios-live-config).
+For the default `DECOMPOSE_DPKG_STATUS=true` build, install `minios-dpkg-state` from the generic suite of the MiniOS APT repository. Download the `.deb` for your host architecture from the [MiniOS package directory on GitHub](https://github.com/minios-linux/deb/tree/master/debian/pool/main/m/minios-live-config).
 
-MiniOS modules store only their changes to the `dpkg` package status database, rather than a full copy in every module. Before installing packages for a new module, the builder uses `minios-dpkg-state` to reconstruct the database from the base system and the modules it builds on. This lets APT see which packages are already installed when it resolves dependencies. When the new module is packed, the helper saves only that module's changes.
+With decomposition enabled, each package-bearing module stores only its changes to the `dpkg` package status database. Before installing packages for a new module, the builder uses `minios-dpkg-state` to reconstruct the database from the base system and its modules. This lets APT see which packages are already installed when it resolves dependencies. When the new module is packed, the helper saves only that module's changes.
 
-The `build-live`, `build-modules`, and `build-boot` stages check the repository index for the host architecture before proceeding. The installed package must meet both the builder's minimum and the version published for that architecture. The builder does not install or upgrade it automatically. If the check fails, follow the printed installation instructions, which include a direct `.deb` URL when available.
+With decomposition enabled, the `build-live`, `build-modules`, and `build-boot` stages check the repository index for the host architecture before proceeding. The installed package must meet both the builder's minimum and the version published for that architecture. The builder does not install or upgrade it automatically. If the check fails, follow the printed installation instructions, which include a direct `.deb` URL when available.
 
 The default configuration checks Internet connectivity. The check can be disabled with `CHECK_INTERNET_CONNECTION=false` and is skipped for a prepared APT cache repository, but all required package and boot-file inputs must still be available from configured repositories or caches.
 
@@ -155,13 +155,16 @@ A complete pipeline starts with `build-bootstrap`, which removes the selected ta
 
 If `REMOVE_SOURCES=true`, the final `remove-sources` stage deletes and recreates the complete `build/<distribution>-<variant>-<architecture>/` work directory, not only downloaded source archives. Published ISOs, shared caches, and logs outside that directory remain.
 
+<a id="configuration"></a>
+
 ## Configuration
 
 `linux-live/build.conf` controls the target identity, kernel, locale, bootloader, live user, services, caches, snapshots, cleanup, and publication. Important groups include:
 
 - `DISTRIBUTION`, `DISTRIBUTION_ARCH`, `DESKTOP_ENVIRONMENT`, and `PACKAGE_VARIANT` select the target and module chain.
 - `COMP_TYPE` controls SquashFS compression.
-- `LIVE_MODULE_MODE` selects `merged` (the current default for every variant) or `simple` live-config integration; it is no longer inferred solely from edition size.
+- `LIVE_MODULE_MODE` selects `merged` (the default for all variants) or `simple` [live-config integration](/reference/configuration/live-config#module-integration-and-package-state). Either mode can be used with either package status format.
+- `DECOMPOSE_DPKG_STATUS` selects the package status format. Use `true` (default) for per-module changes in `var/lib/dpkg/status.d/`, or `false` for traditional `var/lib/dpkg/status` snapshots. With `false`, the build does not require the host `minios-dpkg-state` tool. If you switch formats, rebuild the complete module chain with `./minios-live -` or use a separate `BUILD_DIR`.
 - `KERNEL_*` and `MINIOS_KERNEL_SERIES` control kernel acquisition and payload.
 - `INITRAMFS_BUILDER`, `INITRAMFS_CRYPT`, `BOOTLOADER`, `MENU_LANG`, and `SERIAL_CONSOLE` control boot artifacts.
 - `USE_ROOTFS`, `USE_APT_CACHE`, `USE_SHARED_APT_CACHE`, `USE_APT_CACHE_REPO`, and `USE_APT_CACHER` control reusable inputs.

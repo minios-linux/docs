@@ -1,5 +1,5 @@
 ---
-updated: 2026-11-30
+updated: 2026-12-04
 ---
 
 # Parameter boot
@@ -101,7 +101,7 @@ Opsi ini digunakan oleh `live-config`. Tabel menggunakan nama singkat; [referens
 | `nox11autologin` | Setiap boot | Hanya mencegah penyiapan login otomatis di antarmuka grafis; konfigurasi persisten yang sudah ada tidak dihapus. | `nox11autologin` |
 | `xorg-driver` | Setiap boot | Memilih driver Xorg alih-alih mendeteksinya secara otomatis. | `xorg-driver=nouveau` |
 | `xorg-resolution` | Setiap boot | Mengatur resolusi Xorg alih-alih mendeteksinya secara otomatis. | `xorg-resolution=1920x1080` |
-| `module-mode` | Setiap boot | Dengan `merged`, mengintegrasikan perubahan konfigurasi ke dalam sistem live yang sedang berjalan. | `module-mode=merged` |
+| `module-mode` | Setiap boot | Memilih `simple` atau `merged` [integrasi modul](/reference/configuration/live-config#module-integration-and-package-state). Mode `merged` juga menyegarkan pengguna dan cache. | `module-mode=merged` |
 | `link-user-dirs` | Setiap boot | Menghubungkan direktori pengguna yang dikelola ke media MiniOS yang dapat ditulisi. Opsi ini tidak dapat digunakan bersamaan dengan `bind-user-dirs` dan tidak tersedia dalam mode `toram` apa pun atau saat sesi persistensi aktif dienkripsi dengan LUKS. Status enkripsi aktif ditentukan dari sesi yang berjalan, bukan dari permintaan pembuatan `perchencrypt` . | `link-user-dirs` |
 | `bind-user-dirs` | Setiap boot | Melakukan bind mount direktori pengguna yang dikelola dari media MiniOS yang dapat ditulisi. Opsi ini memiliki pembatasan yang sama terkait `toram` dan enkripsi sesi aktif seperti `link-user-dirs`. | `bind-user-dirs` |
 | `user-dirs-path` | Setiap boot | Menentukan lokasi relatif terhadap media yang digunakan oleh `link-user-dirs` atau `bind-user-dirs`. Default: `/minios/userdata`. | `user-dirs-path=/minios/userdata` |

@@ -1,5 +1,5 @@
 ---
-updated: 2026-11-30
+updated: 2026-12-04
 program_commits:
     minios-configurator: 7705e764f152d2d2ae2268ce3ddde7e0adbad8bc
 ---
@@ -50,7 +50,7 @@ Ogni controllo indica quando viene utilizzato. Il salvataggio non applica mai un
 
 Il nome host, le impostazioni internazionali, il fuso orario, la tastiera, la destinazione di avvio, la selezione dei servizi, la modalità dei moduli, la gestione dei contenuti multimediali nella directory utente, le impostazioni di debug, l'esportazione dei log e le tre impostazioni di archiviazione avanzate vengono lette al successivo avvio. Riavvia dopo il salvataggio per applicarle.
 
-In **Avanzate**, **Modalità dei moduli** accetta `simple` oppure `merged`. Se `LIVE_MODULE_MODE` non è presente nella configurazione selezionata, il Configuratore MiniOS mostra `merged` come valore predefinito effettivo. In modalità unificata, live-config aggiorna utenti e cache. Entrambe le modalità preparano il database dei pacchetti scrivibile prima dell'esecuzione dei componenti di configurazione.
+In **Avanzate**, **Modalità moduli** accetta `simple` oppure `merged`. Quando `LIVE_MODULE_MODE` non è presente nella configurazione selezionata, MiniOS Configuratore mostra `merged` come valore predefinito. Anche la modalità `merged` aggiorna gli utenti e le cache. Entrambe le modalità supportano APT; la preparazione del database dei pacchetti dipende dal [formato dello stato dei pacchetti dei moduli](/reference/configuration/live-config#module-integration-and-package-state).
 
 In **Avanzate**, **Archiviazione del log di sistema**, **Cache di download APT**, e **Cache del browser** offrono ciascuna `persistent` (predefinita) oppure `volatile`. Le impostazioni vengono applicate dopo l'attivazione corretta della persistenza, anche in una sessione scrivibile copiata da RAM con informazioni sull'origine protette. Con la persistenza durevole, i dati diagnostici di avvio MiniOS, lo stato dei pacchetti APT e i profili del browser rimangono nell'archivio; solo i log e le cache selezionati vengono spostati in RAM con spazio limitato. In una sessione copiata da RAM, lo stato conservato deve comunque essere salvato correttamente nell'archivio. Le cache RAM di APT e del browser richiedono almeno 1 GiB disponibile e l'assenza di swap diverso da zRAM. La configurazione del browser viene eseguita dopo la creazione degli utenti. Configurator avvisa se nell'initrd manca il marker richiesto`perch-storage-v1` marker. Consulta [Prestazioni](/maintenance-and-recovery/Performance#reduce-cache-and-log-writes-with-perch) per i limiti fissi RAM.
 

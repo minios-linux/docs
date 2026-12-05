@@ -1,5 +1,5 @@
 ---
-updated: 2026-11-30
+updated: 2026-12-04
 program_commits:
     minios-module-manager: 356c7582cf81884d606da388c93c674bf32049ba
     minios-tools: bc6de2e7649ef7629fe6491b906de2290e394fd0
@@ -81,7 +81,7 @@ Menjatuhkan item tidak akan menjalankan kode atau mengubah Sedang Berjalan atau 
 
 ## Membuat modul
 
-Saat memperbarui modul yang menyertakan paket dari rilis MiniOS lama, periksa metadata paketnya. MiniOS 6 mengharuskan perubahan dilakukan di `var/lib/dpkg/status.d/`; modul yang memuat `var/lib/dpkg/status` lama yang lengkap akan ditolak. Buat ulang modul tersebut dari paket atau resep asli menggunakan alat versi terkini. Modul yang hanya berisi berkas seperti artwork tidak memerlukan catatan dpkg. Aturan ini berlaku untuk modul, bukan cadangan sesi yang dapat ditulis.
+Saat memperbarui modul yang berisi paket dari rilis MiniOS yang lebih lama, sesuaikan metadata paketnya dengan image target. Build MiniOS 6 standar menggunakan `var/lib/dpkg/status.d/`; modul dengan snapshot `var/lib/dpkg/status`lama tidak dapat digabungkan ke dalam rangkaian tersebut. Buat ulang modul dari paket atau resep aslinya dengan menggunakan image target sebagai basis. Image yang dibuat dengan `DECOMPOSE_DPKG_STATUS=false`akan tetap menggunakan format lama, apa pun [mode integrasi modul](/reference/configuration/live-config#module-integration-and-package-state). Modul yang hanya berisi file seperti artwork tidak memerlukan catatan dpkg. Cadangan sesi tulis tetap menyimpan file status seperti biasa.
 
 
 Modul MiniOS adalah image sistem berkas SquashFS hanya-baca, yang biasanya menggunakan ekstensi `.sb`Saat boot, MiniOS menyusun modul yang dipilih menjadi sistem berkas root berlapis. Berkas pada lapisan berprioritas lebih tinggi dapat menambahkan atau menyembunyikan berkas dari lapisan yang lebih rendah. Pipeline live modular ini merupakan bagian dari arsitektur MiniOS yang menjadi ciri khas, sebagaimana dijelaskan di [Tentang MiniOS](/getting-started/About-MiniOS) dan [Mode boot](/using-minios/Boot-Modes). Setelah konversi native, root `.sb` berlapis digantikan dengan sistem berkas Debian konvensional yang dapat ditulis. Perangkat lunak manajemen modul MiniOS dihapus karena alur kerja modul tidak lagi berlaku, sedangkan lingkungan desktop yang dipilih dan aplikasi biasa tetap terpasang sebagai paket standar.

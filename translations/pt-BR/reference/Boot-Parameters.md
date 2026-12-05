@@ -1,5 +1,5 @@
 ---
-updated: 2026-11-30
+updated: 2026-12-04
 ---
 
 # Parâmetros de inicialização
@@ -101,7 +101,7 @@ Estas opções são usadas por `live-config`. A tabela usa nomes abreviados; a r
 | `nox11autologin` | A cada inicialização | Impede apenas a configuração do login automático no ambiente gráfico; a configuração persistente existente não é removida. | `nox11autologin` |
 | `xorg-driver` | A cada inicialização | Seleciona um driver Xorg em vez de detectá-lo automaticamente. | `xorg-driver=nouveau` |
 | `xorg-resolution` | A cada inicialização | Define a resolução do Xorg em vez de detectá-la automaticamente. | `xorg-resolution=1920x1080` |
-| `module-mode` | A cada inicialização | Com `merged`, integra as alterações de configuração ao sistema live em execução. | `module-mode=merged` |
+| `module-mode` | A cada inicialização | Seleciona `simple` ou `merged` [integração de módulos](/reference/configuration/live-config#module-integration-and-package-state). O modo `merged` também atualiza usuários e caches. | `module-mode=merged` |
 | `link-user-dirs` | A cada inicialização | Vincula os diretórios de usuário gerenciados à mídia gravável MiniOS. É incompatível com `bind-user-dirs` e indisponível com qualquer `toram` modo ou quando a sessão de persistência ativa está criptografada com LUKS. A criptografia ativa é determinada com base na sessão em execução, não na solicitação de criação de `perchencrypt` . | `link-user-dirs` |
 | `bind-user-dirs` | A cada inicialização | Monta por bind os diretórios de usuário gerenciados a partir da mídia gravável MiniOS. Tem as mesmas restrições de `toram` e de criptografia da sessão ativa que `link-user-dirs`. | `bind-user-dirs` |
 | `user-dirs-path` | A cada inicialização | Define o local relativo à mídia usado por `link-user-dirs` ou `bind-user-dirs`. Padrão: `/minios/userdata`. | `user-dirs-path=/minios/userdata` |

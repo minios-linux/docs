@@ -1,5 +1,5 @@
 ---
-updated: 2026-11-30
+updated: 2026-12-04
 program_commits:
     minios-live-config: 05502c2dcd61bd0b302e9a3d98ad5386edb19a21
 ---
@@ -59,7 +59,7 @@ Per una configurazione relativa al supporto, `medium` indica l’albero live sel
 - **live-config.xorg-driver=XORG_DRIVER | xorg-driver=XORG_DRIVER**: Consente di impostare il driver Xorg invece di rilevarlo automaticamente. Se in `/usr/share/live/config/xserver-xorg/*DRIVER*.ids` nel sistema live è specificato un ID PCI, il *DRIVER* viene imposto per questi dispositivi. Se sono presenti sia un parametro di avvio sia un override, prevale il parametro di avvio.
 - **live-config.xorg-resolution=XORG_RESOLUTION | xorg-resolution=XORG_RESOLUTION**: Consente di impostare la risoluzione di Xorg invece di rilevarla automaticamente, ad esempio 1024x768.
 - **live-config.wlan-driver=WLAN_DRIVER | wlan-driver=WLAN_DRIVER**: Consente di impostare il driver WLAN invece di rilevarlo automaticamente. Se in `/usr/share/live/config/broadcom-sta/*DRIVER*.ids` nel sistema live è specificato un ID PCI, il *DRIVER* viene imposto per questi dispositivi. Se sono presenti sia un parametro di avvio sia un override, prevale il parametro di avvio.
-- **live-config.module-mode=simple|merged | module-mode=simple|merged**: Consente di specificare la modalità dei moduli per la configurazione live. In modalità `merged` il componente module-mode aggiorna gli utenti e le cache. In entrambe le modalità, `live-config` prepara lo stato scrivibile di dpkg prima dell'esecuzione dei componenti di configurazione.
+- **live-config.module-mode=simple|merged | module-mode=simple|merged**: Seleziona [integrazione dei moduli](#module-integration-and-package-state) dopo l'assemblaggio della root live. La `merged` modalità aggiorna anche gli utenti e le cache.
 - **live-config.link-user-dirs | link-user-dirs**: Collega le directory utente gestite al percorso configurato nel supporto dati MiniOS. È incompatibile con la modalità bind ed è indisponibile con qualsiasi modalità `toram` o quando la sessione di persistenza attiva è crittografata con LUKS.
 - **live-config.bind-user-dirs | bind-user-dirs**: Monta tramite bind le directory utente gestite dal percorso configurato nel supporto dati MiniOS. È incompatibile con la modalità link e presenta le stesse restrizioni relative alla modalità `toram` e alla crittografia della sessione attiva.
 - **live-config.user-dirs-path=PATH | user-dirs-path=PATH**: Imposta il percorso relativo al supporto usato da `link-user-dirs` o da `bind-user-dirs`. Il valore predefinito è `/minios/userdata`.
@@ -74,6 +74,17 @@ Queste opzioni vengono lette da `minios-boot` prima dell'avvio dei servizi ordin
 - **live-config.log-storage=persistent|volatile | log-storage=persistent|volatile**: `volatile` colloca il journal di systemd e i normali file `/var/log` in RAM di dimensioni limitate; la diagnostica di avvio rimane nell'archiviazione durevole. Valore predefinito: `persistent`.
 - **live-config.apt-cache=persistent|volatile | apt-cache=persistent|volatile**: `volatile` colloca gli archivi APT scaricati in un tmpfs di dimensioni limitate quando le condizioni di RAM e swap lo consentono. I database dei pacchetti e gli elenchi dei repository rimangono persistenti. Valore predefinito: `persistent`.
 - **live-config.browser-cache=persistent|volatile | browser-cache=persistent|volatile**: `volatile` richiede di archiviare le cache del browser nativo in RAM. Il componente `browser-cache` monta le directory della cache selezionate dall'utente attivo dopo la creazione dell'account. Valore predefinito: `persistent`.
+
+<a id="module-integration-and-package-state"></a>
+
+## Integrazione dei moduli e stato dei pacchetti
+
+Sia `simple` sia `merged` supportano APT e possono essere utilizzati con uno dei [formati di stato dei pacchetti in fase di compilazione](/development/Building-MiniOS#configuration). Il formato determina come `live-config` gestisce lo stato di dpkg prima di eseguire i componenti di configurazione:
+
+- Con i record per modulo in `var/lib/dpkg/status.d/`, entrambe le modalità assemblano i record dei moduli caricati nel normale `/var/lib/dpkg/status`, tenendo conto delle modifiche ai pacchetti apportate nella sessione scrivibile.
+- Con gli snapshot legacy `var/lib/dpkg/status`, `simple` utilizza il file di stato già visibile nel filesystem a livelli. La modalità `merged` combina i record di stato dei moduli caricati e li riconcilia con la sessione scrivibile.
+
+Tutti i moduli caricati che contengono pacchetti devono utilizzare lo stesso formato.
 
 ## Parametri di avvio (scorciatoie)
 
@@ -163,7 +174,7 @@ Il componente di rete registra `/var/lib/live/config/network` dopo aver scritto 
 - **LIVE_USER_DIRS_PATH=PATH**: Questa variabile corrisponde al parametro `**live-config.user-dirs-path**=*PATH*`. Specifica un percorso sicuro all'interno dell'unità FAT32, exFAT o NTFS MiniOS. Il valore predefinito è `/minios/userdata`; i segmenti «.» e «directory padre» non sono consentiti.
 
 La configurazione dei dati multimediali dell'utente non unisce mai automaticamente due directory non vuote. Una directory locale non vuota viene migrata solo se la destinazione dei dati multimediali è vuota. Quando la funzionalità è disattivata, i dati multimediali gestiti vengono copiati nuovamente nella posizione originale prima di rimuovere i collegamenti. L'attivazione dei dati multimediali dell'utente e la copia nella posizione originale sono bloccate quando la sessione di persistenza attiva è crittografata con LUKS, per impedire che i dati della sessione vengano spostati su supporti MiniOS non crittografati. Questa decisione si basa sullo stato effettivo della crittografia attiva: `perchencrypt=luks` richiede la crittografia solo quando crea una nuova sessione e non descrive una sessione esistente. Se la convalida o la copia non riesce, le directory utente esistenti vengono mantenute e il motivo viene registrato in `/var/lib/live/config/user-media.status`.
-- **LIVE_MODULE_MODE=simple|merged**: Questa variabile contiene lo stato specificato dal parametro `live-config.module-mode` (o `module-mode`). In modalità `merged`simple, il componente esegue gli helper per l'utente e la cache. La preparazione dello stato di dpkg non dipende da questa impostazione.
+- **LIVE_MODULE_MODE=simple|merged**: Imposta la stessa modalità di integrazione dei [moduli](#module-integration-and-package-state) del parametro di avvio `live-config.module-mode` o `module-mode`.
 - **LIVE_CONFIG_DEBUG=true|false**: Questa variabile corrisponde al parametro `**live-config.debug**`.
 
 ## MiniOS cache e variabili di log
@@ -239,7 +250,7 @@ I file di configurazione del sistema live stesso vanno preferibilmente inseriti 
 - **broadcom-sta**: configura i driver WLAN broadcom-sta.
 - **hyperv**: configura le impostazioni di X11 per migliorare la compatibilità con le piattaforme Microsoft Hyper-V.
 - **ntfs3**: gestisce le regole udev per il supporto NTFS3.
-- **config-module-mode**: aggiorna le cache e le impostazioni utente in modalità `merged` mode.
+- **config-module-mode**: esegue le utilità di aggiornamento degli utenti e della cache solo in modalità `merged`.
 - **browser-cache**: applica la politica convalidata per la cache del browser dopo la creazione dell'utente, tenendo conto della memoria disponibile, dello spazio di swap, dei percorsi sicuri per la cache e dei file di configurazione di Firefox esistenti.
 - **hooks**: consente di eseguire comandi arbitrari da un file collocato nel supporto live o su un server HTTP/FTP.
 

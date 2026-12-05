@@ -1,5 +1,5 @@
 ---
-updated: 2026-11-30
+updated: 2026-12-04
 ---
 
 # Paramètres de démarrage
@@ -101,7 +101,7 @@ Ces options sont utilisées par `live-config`. Le tableau utilise des noms abré
 | `nox11autologin` | À chaque démarrage | Empêche uniquement la configuration de la connexion automatique en mode graphique ; la configuration persistante existante n'est pas supprimée. | `nox11autologin` |
 | `xorg-driver` | À chaque démarrage | Sélectionne un pilote Xorg au lieu de procéder à la détection automatique. | `xorg-driver=nouveau` |
 | `xorg-resolution` | À chaque démarrage | Définit la résolution Xorg au lieu de procéder à la détection automatique. | `xorg-resolution=1920x1080` |
-| `module-mode` | À chaque démarrage | Avec `merged`, intègre les modifications de configuration au système live en cours d'exécution. | `module-mode=merged` |
+| `module-mode` | À chaque démarrage | Sélectionne `simple` ou `merged` [l'intégration des modules](/reference/configuration/live-config#module-integration-and-package-state). Le mode `merged` actualise également les utilisateurs et les caches. | `module-mode=merged` |
 | `link-user-dirs` | À chaque démarrage | Lie les répertoires utilisateur gérés à un support MiniOS inscriptible. Cette option est incompatible avec `bind-user-dirs` et indisponible avec tout mode `toram` ou lorsque la session de persistance active est chiffrée avec LUKS. Le chiffrement actif est déterminé à partir de la session en cours, et non de la demande de création `perchencrypt`. | `link-user-dirs` |
 | `bind-user-dirs` | À chaque démarrage | Monte les répertoires utilisateur gérés depuis un support MiniOS inscriptible à l'aide de montages bind. Cette option est soumise aux mêmes restrictions concernant `toram` et le chiffrement de la session active que `link-user-dirs`. | `bind-user-dirs` |
 | `user-dirs-path` | À chaque démarrage | Définit l'emplacement relatif au support utilisé par `link-user-dirs` ou `bind-user-dirs`. Valeur par défaut : `/minios/userdata`. | `user-dirs-path=/minios/userdata` |

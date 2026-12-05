@@ -1,5 +1,5 @@
 ---
-updated: 2026-11-30
+updated: 2026-12-04
 ---
 # Boot parameters
 
@@ -96,7 +96,7 @@ These options are consumed by `live-config`. The table uses short names; the [li
 | `nox11autologin` | Every boot | Prevents setup of graphical autologin only; existing persistent configuration is not removed. | `nox11autologin` |
 | `xorg-driver` | Every boot | Selects an Xorg driver instead of autodetection. | `xorg-driver=nouveau` |
 | `xorg-resolution` | Every boot | Sets the Xorg resolution instead of autodetection. | `xorg-resolution=1920x1080` |
-| `module-mode` | Every boot | With `merged`, integrates configuration changes into the running live system. | `module-mode=merged` |
+| `module-mode` | Every boot | Selects `simple` or `merged` [module integration](/reference/configuration/live-config#module-integration-and-package-state). The `merged` mode also refreshes users and caches. | `module-mode=merged` |
 | `link-user-dirs` | Every boot | Links the managed user directories to writable MiniOS media. It is mutually exclusive with `bind-user-dirs` and unavailable with any `toram` mode or while the active persistence session is LUKS-encrypted. Active encryption is determined from the running session, not from the `perchencrypt` creation request. | `link-user-dirs` |
 | `bind-user-dirs` | Every boot | Bind-mounts the managed user directories from writable MiniOS media. It has the same `toram` and active-session encryption restrictions as `link-user-dirs`. | `bind-user-dirs` |
 | `user-dirs-path` | Every boot | Sets the media-relative location used by `link-user-dirs` or `bind-user-dirs`. Default: `/minios/userdata`. | `user-dirs-path=/minios/userdata` |

@@ -1,5 +1,5 @@
 ---
-updated: 2026-11-30
+updated: 2026-12-04
 program_commits:
     minios-configurator: 7705e764f152d2d2ae2268ce3ddde7e0adbad8bc
 ---
@@ -50,7 +50,7 @@ Jede Steuerung gibt an, wann sie verwendet wird. Speichern wendet eine Einstellu
 
 Hostname, Gebietsschema, Zeitzone, Tastatur, Bootziel, Dienstauswahl, Modulmodus, Umgang mit Benutzermedien, Debug-Einstellungen, Log-Export und die drei Speichereinstellungen unter „Advanced“ werden beim nächsten Systemstart eingelesen. Starte das System nach dem Speichern neu, um die Änderungen anzuwenden.
 
-Unter **Advanced**, **Modulmodus** akzeptiert `simple` oder `merged`. Wenn `LIVE_MODULE_MODE` in der ausgewählten Konfiguration fehlt, zeigt der aktuelle MiniOS-Konfigurator `merged` als effektiven Standardwert an. Im zusammengeführten Modus aktualisiert live-config Benutzer und Caches. Beide Modi bereiten die beschreibbare Paketdatenbank vor, bevor die Konfigurationskomponenten ausgeführt werden.
+Unter **Erweitert**, **Modulmodus** akzeptiert `simple` oder `merged`. Wenn `LIVE_MODULE_MODE` in der ausgewählten Konfiguration fehlt, zeigt der MiniOS-Konfigurator `merged` als Standard an. Der `merged`-Modus aktualisiert außerdem Benutzer und Caches. Beide Modi unterstützen APT; wie die Paketdatenbank vorbereitet wird, hängt vom [Statusformat des Modulpakets](/reference/configuration/live-config#module-integration-and-package-state).
 
 Unter **Advanced**, **Systemprotokollspeicher**, **APT-Download-Cache** und **Browser-Cache** bieten jeweils `persistent` (Standard) oder `volatile`. Sie werden nach erfolgreicher Aktivierung der persistenten Speicherung angewendet, auch bei einer beschreibbaren Sitzung, die mit RAM kopiert wurde und geschützte Informationen zum Ursprung enthält. Bei dauerhafter Speicherung bleiben MiniOS-Bootdiagnosen, der APT-Paketstatus und Browserprofile auf dem Speicher; nur ausgewählte Protokolle und Caches werden in den begrenzten RAM verschoben. Bei einer mit RAM kopierten Sitzung muss der beibehaltene Status weiterhin erfolgreich auf dem Speicher gesichert werden. Für APT- und Browser-RAM-Caches sind mindestens 1 GiB verfügbarer Speicherplatz und kein Swap außer zRAM erforderlich. Die Browser-Einrichtung erfolgt nach dem Anlegen des Benutzers. Der Konfigurator warnt, wenn dem initrd die erforderliche`perch-storage-v1`-Markierung fehlt. Siehe [Leistung](/maintenance-and-recovery/Performance#reduce-cache-and-log-writes-with-perch) für die festgelegten RAM-Grenzwerte.
 

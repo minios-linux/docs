@@ -1,5 +1,5 @@
 ---
-updated: 2026-11-30
+updated: 2026-12-04
 program_commits:
     minios-module-manager: 356c7582cf81884d606da388c93c674bf32049ba
     minios-tools: bc6de2e7649ef7629fe6491b906de2290e394fd0
@@ -81,7 +81,7 @@ Das Ablegen eines Elements führt keinen Code aus und ändert weder Aktuell lauf
 
 ## Module erstellen
 
-Wenn Sie Module mit Paketen aus einer älteren MiniOS-Version übernehmen, prüfen Sie deren Paketmetadaten. MiniOS 6 erwartet Änderungen unter `var/lib/dpkg/status.d/`; ein Modul mit einem alten, vollständigen `var/lib/dpkg/status` wird abgelehnt. Erstellen Sie es mit den aktuellen Tools aus den Originalpaketen oder dem Rezept neu. Ein Modul, das nur Dateien wie Grafiken enthält, benötigt keine dpkg-Einträge. Diese Regel gilt für Module, nicht für Backups einer beschreibbaren Sitzung.
+Wenn Sie Module mit Paketen aus einer älteren MiniOS-Version übernehmen, müssen Sie ihre Paketmetadaten an das Ziel-Image anpassen. Standardmäßige MiniOS-6-Builds verwenden `var/lib/dpkg/status.d/`; ein Modul mit einem alten `var/lib/dpkg/status`-Snapshot kann nicht in diese Kette aufgenommen werden. Erstellen Sie es mit den ursprünglichen Paketen oder dem ursprünglichen Rezept neu und verwenden Sie dabei das Ziel-Image als Basis. Ein mit `DECOMPOSE_DPKG_STATUS=false` erstelltes Image behält das alte Format bei, unabhängig vom [Integrationsmodus für Module](/reference/configuration/live-config#module-integration-and-package-state). Ein Modul, das nur Dateien wie Grafiken enthält, benötigt keine dpkg-Einträge. Sicherungen von beschreibbaren Sitzungen behalten die normale Statusdatei bei.
 
 
 MiniOS-Module sind schreibgeschützte SquashFS-Dateisystemabbilder, die üblicherweise die Erweiterung `.sb` tragen. Beim Start ordnet MiniOS ausgewählte Module zu einem geschichteten Root-Dateisystem an. Dateien in einer höher priorisierten Ebene können Dateien aus niedrigeren Ebenen ergänzen oder ausblenden. Diese modulare Live-Pipeline ist Teil der grundlegenden MiniOS-Architektur, die unter [Über MiniOS](/getting-started/About-MiniOS) und [Startmodi](/using-minios/Boot-Modes) beschrieben wird. Nach der nativen Konvertierung wird das geschichtete `.sb` Root-Dateisystem durch ein herkömmliches beschreibbares Debian-Dateisystem ersetzt. Die MiniOS-Modulverwaltungssoftware wird entfernt, da Modul-Workflows nicht mehr benötigt werden. Die ausgewählte Desktop-Umgebung und gewöhnliche Anwendungen bleiben als normale Pakete installiert.

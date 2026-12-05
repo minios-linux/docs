@@ -1,5 +1,5 @@
 ---
-updated: 2026-11-30
+updated: 2026-12-04
 program_commits:
     minios-module-manager: 356c7582cf81884d606da388c93c674bf32049ba
     minios-tools: bc6de2e7649ef7629fe6491b906de2290e394fd0
@@ -81,7 +81,7 @@ Soltar um item não executa código nem altera Em execução agora ou Próxima i
 
 ## Criando módulos
 
-Ao migrar módulos que contêm pacotes de uma versão mais antiga do MiniOS, confira os metadados dos pacotes. O MiniOS 6 espera alterações em `var/lib/dpkg/status.d/`; um módulo que contenha um `var/lib/dpkg/status` antigo e completo é rejeitado. Recrie-o a partir dos pacotes ou da receita original usando as ferramentas atuais. Um módulo que contenha apenas arquivos, como imagens, não precisa de registros do dpkg. Essa regra se aplica a módulos, não a backups de uma sessão com permissões de gravação.
+Ao atualizar módulos que contêm pacotes de uma versão mais antiga do MiniOS, ajuste os metadados dos pacotes à imagem de destino. As compilações padrão do MiniOS 6 usam `var/lib/dpkg/status.d/`; um módulo com um snapshot legado `var/lib/dpkg/status` não pode ser misturado a essa cadeia. Recompile-o a partir dos pacotes ou da receita original, usando a imagem de destino como base. Uma imagem criada com `DECOMPOSE_DPKG_STATUS=false` mantém o formato legado, independentemente do seu modo de integração de módulos: [modo de integração de módulos](/reference/configuration/live-config#module-integration-and-package-state). Um módulo que contenha apenas arquivos, como imagens, não precisa de registros do dpkg. Os backups de sessões graváveis mantêm o arquivo de status padrão.
 
 
 Os módulos MiniOS são imagens de sistema de arquivos SquashFS somente leitura, normalmente identificadas pela extensão `.sb`. Na inicialização, o MiniOS organiza os módulos selecionados em um sistema de arquivos raiz em camadas. Os arquivos de uma camada de prioridade mais alta podem complementar ou ocultar arquivos das camadas inferiores. Esse fluxo modular de sistema live faz parte da arquitetura MiniOS que a define, descrita em [Sobre MiniOS](/getting-started/About-MiniOS) e [Modos de inicialização](/using-minios/Boot-Modes). Após a conversão nativa, o sistema raiz em camadas `.sb` é substituído por um sistema de arquivos Debian convencional com permissão de gravação. O software de gerenciamento de módulos MiniOS é removido, pois os fluxos de trabalho com módulos deixam de se aplicar. O ambiente de desktop selecionado e os aplicativos comuns permanecem instalados como pacotes normais.

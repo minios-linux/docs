@@ -1,5 +1,5 @@
 ---
-updated: 2026-10-15
+updated: 2026-12-04
 ---
 
 # config.conf
@@ -76,7 +76,7 @@ Os valores exatos dependem da imagem e da configuração da compilação.
 | `LIVE_LINK_USER_DIRS` | Sim | Cria links para os diretórios de usuário gerenciados no local configurado em mídia MiniOS gravável. Indisponível no modo bind, em qualquer modo `toram` ou em uma sessão persistente ativa criptografada com LUKS. |
 | `LIVE_BIND_USER_DIRS` | Sim | Monta os diretórios de usuário gerenciados por bind a partir do local configurado em mídia MiniOS gravável. Indisponível no modo link, em qualquer modo `toram` ou em uma sessão persistente ativa criptografada com LUKS. |
 | `LIVE_USER_DIRS_PATH` | Sim | Local usado pelo modo link/bind para diretórios de usuário. |
-| `LIVE_MODULE_MODE` | Sim | Seleciona `simple` ou `merged` a integração com o módulo live-config. |
+| `LIVE_MODULE_MODE` | Sim | Seleciona `simple` ou `merged` [integração de módulos](/reference/configuration/live-config#module-integration-and-package-state). Ambos os modos são compatíveis com APT. O modo `merged` também atualiza usuários e caches. |
 | `LIVE_LOG_STORAGE` | Sim | `persistent` (padrão) ou `volatile` para os logs normais do sistema. Os diagnósticos de inicialização continuam persistentes; consulte [Desempenho](/maintenance-and-recovery/Performance#reduce-cache-and-log-writes-with-perch). |
 | `LIVE_APT_CACHE` | Sim | `persistent` (padrão) ou `volatile` para arquivos APT baixados; o estado dos pacotes e as listas de repositórios permanecem persistentes. |
 | `LIVE_BROWSER_CACHE` | Sim | `persistent` (padrão) ou `volatile` para os caminhos padrão de cache dos navegadores nativos. Os perfis dos navegadores permanecem persistentes. |

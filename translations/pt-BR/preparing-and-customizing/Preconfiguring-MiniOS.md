@@ -1,5 +1,5 @@
 ---
-updated: 2026-11-30
+updated: 2026-12-04
 program_commits:
     minios-configurator: 7705e764f152d2d2ae2268ce3ddde7e0adbad8bc
 ---
@@ -50,7 +50,7 @@ Cada controle informa quando é usado. Salvar nunca aplica uma configuração à
 
 Nome do host, localidade, fuso horário, teclado, destino de inicialização, seleção de serviços, modo de módulo, tratamento de mídia do diretório do usuário, configurações de depuração, exportação de logs e as três configurações de armazenamento avançadas são lidos na próxima inicialização. Reinicie após salvar para aplicar essas configurações.
 
-Em **Avançado**, **Modo de módulo** aceita `simple` ou `merged`. Quando `LIVE_MODULE_MODE` está ausente da configuração selecionada, o Configurador do MiniOS apresenta o valor padrão efetivo: `merged` . No modo mesclado, o live-config atualiza usuários e caches. Ambos os modos preparam o banco de dados gravável de pacotes antes da execução dos componentes de configuração.
+Em **Avançado**, **Modo de módulo** aceita `simple` ou `merged`. Quando `LIVE_MODULE_MODE` não está presente na configuração selecionada, MiniOS o Configurador exibe `merged` como padrão. O modo `merged` também atualiza usuários e caches. Ambos os modos são compatíveis com APT; a preparação do banco de dados de pacotes depende do [formato de status dos pacotes do módulo](/reference/configuration/live-config#module-integration-and-package-state).
 
 Em **Avançado**, **Armazenamento do log do sistema**, **Cache de download do APT**, e **Cache do navegador** oferecem, cada um, `persistent` (padrão) ou `volatile`. Essas opções são aplicadas após a ativação bem-sucedida da persistência, inclusive em uma sessão gravável copiada de RAM com informações de origem protegidas. Com persistência durável, os diagnósticos de inicialização de MiniOS, o estado dos pacotes APT e os perfis do navegador permanecem no armazenamento; somente os logs e caches selecionados são movidos para RAM com limite de tamanho. Em uma sessão copiada de RAM, o estado retido ainda precisa ser salvo com sucesso no armazenamento. Os caches RAM do APT e do navegador exigem pelo menos 1 GiB disponível e nenhum swap que não seja zRAM. A configuração do navegador é executada após a criação do usuário. O Configurador avisa se o initrd não tiver o marcador necessário`perch-storage-v1` . Consulte [Desempenho](/maintenance-and-recovery/Performance#reduce-cache-and-log-writes-with-perch) para conhecer os limites fixos de RAM.
 

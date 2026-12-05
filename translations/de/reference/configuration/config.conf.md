@@ -1,5 +1,5 @@
 ---
-updated: 2026-10-15
+updated: 2026-12-04
 ---
 
 # config.conf
@@ -76,7 +76,7 @@ Die genauen Werte hängen vom Abbild und der Build-Konfiguration ab.
 | `LIVE_LINK_USER_DIRS` | Ja | Verknüpft verwaltete Benutzerverzeichnisse mit dem konfigurierten Speicherort auf beschreibbaren MiniOS-Medien. Nicht verfügbar im Bind-Modus, jedem `toram` Modus oder bei einer aktiven LUKS-verschlüsselten Persistenzsitzung. |
 | `LIVE_BIND_USER_DIRS` | Ja | Bind-mountet verwaltete Benutzerverzeichnisse vom konfigurierten Speicherort auf beschreibbaren MiniOS-Medien. Nicht verfügbar im Link-Modus, jedem `toram` Modus oder bei aktiver LUKS-verschlüsselter Persistenzsitzung. |
 | `LIVE_USER_DIRS_PATH` | Ja | Speicherort, der im Link-/Bind-Benutzerverzeichnis-Modus verwendet wird. |
-| `LIVE_MODULE_MODE` | Ja | Wählt `simple` oder `merged` Integration des live-config-Moduls. |
+| `LIVE_MODULE_MODE` | Ja | Wählt `simple` oder `merged` [Modulintegration](/reference/configuration/live-config#module-integration-and-package-state). Beide Modi unterstützen APT. Der `merged`-Modus aktualisiert außerdem Benutzer und Caches. |
 | `LIVE_LOG_STORAGE` | Ja | `persistent` (Standard) oder `volatile` für normale Systemprotokolle. Boot-Diagnosen bleiben persistent; siehe [Leistung](/maintenance-and-recovery/Performance#reduce-cache-and-log-writes-with-perch). |
 | `LIVE_APT_CACHE` | Ja | `persistent` (Standard) oder `volatile` für heruntergeladene APT-Archive; Paketstatus und Repository-Listen bleiben persistent. |
 | `LIVE_BROWSER_CACHE` | Ja | `persistent` (Standard) oder `volatile` für Standardpfade des nativen Browser-Caches. Browser-Profile bleiben persistent. |

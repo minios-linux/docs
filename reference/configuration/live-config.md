@@ -1,5 +1,5 @@
 ---
-updated: 2026-11-30
+updated: 2026-12-04
 program_commits:
   minios-live-config: 05502c2dcd61bd0b302e9a3d98ad5386edb19a21
 ---
@@ -59,7 +59,7 @@ For media-relative configuration, `medium` means the live tree selected at boot.
 - **live-config.xorg-driver=XORG_DRIVER | xorg-driver=XORG_DRIVER**: Allows one to set xorg driver instead of autodetecting it. If a PCI ID is specified in `/usr/share/live/config/xserver-xorg/*DRIVER*.ids` within the live system, the *DRIVER* is enforced for these devices. If both a boot parameter and an override are found, the boot parameter takes precedence.
 - **live-config.xorg-resolution=XORG_RESOLUTION | xorg-resolution=XORG_RESOLUTION**: Allows one to set xorg resolution instead of autodetecting it, e.g. 1024x768.
 - **live-config.wlan-driver=WLAN_DRIVER | wlan-driver=WLAN_DRIVER**: Allows one to set WLAN driver instead of autodetecting it. If a PCI ID is specified in `/usr/share/live/config/broadcom-sta/*DRIVER*.ids` within the live system, the *DRIVER* is enforced for these devices. If both a boot parameter and an override are found, the boot parameter takes precedence.
-- **live-config.module-mode=simple|merged | module-mode=simple|merged**: Allows you to specify the module mode for live configuration. In `merged` mode the module-mode component updates users and caches. In both modes, `live-config` prepares writable dpkg state before configuration components run.
+- **live-config.module-mode=simple|merged | module-mode=simple|merged**: Selects [module integration](#module-integration-and-package-state) after the live root is assembled. The `merged` mode also refreshes users and caches.
 - **live-config.link-user-dirs | link-user-dirs**: Links the managed user directories to the configured path on the MiniOS data medium. It is mutually exclusive with bind mode and unavailable with any `toram` mode or while the active persistence session is LUKS-encrypted.
 - **live-config.bind-user-dirs | bind-user-dirs**: Bind-mounts the managed user directories from the configured path on the MiniOS data medium. It is mutually exclusive with link mode and has the same `toram` and active-session encryption restrictions.
 - **live-config.user-dirs-path=PATH | user-dirs-path=PATH**: Sets the media-relative path used by `link-user-dirs` or `bind-user-dirs`. The default is `/minios/userdata`.
@@ -74,6 +74,17 @@ These options are read by `minios-boot` before ordinary services start. They req
 - **live-config.log-storage=persistent|volatile | log-storage=persistent|volatile**: `volatile` places the systemd journal and ordinary `/var/log` files in bounded RAM; boot diagnostics stay on durable storage. Default: `persistent`.
 - **live-config.apt-cache=persistent|volatile | apt-cache=persistent|volatile**: `volatile` places downloaded APT archives in a bounded tmpfs when RAM and swap conditions allow it. Package databases and repository lists stay persistent. Default: `persistent`.
 - **live-config.browser-cache=persistent|volatile | browser-cache=persistent|volatile**: `volatile` requests native-browser caches in RAM. The `browser-cache` component mounts the live user's selected cache directories after the account exists. Default: `persistent`.
+
+<a id="module-integration-and-package-state"></a>
+
+## Module integration and package state
+
+Both `simple` and `merged` support APT and can be used with either of the [build-time package status formats](/development/Building-MiniOS#configuration). The format determines how `live-config` handles dpkg status before it runs the configuration components:
+
+- With per-module records in `var/lib/dpkg/status.d/`, both modes assemble the loaded modules' records into the normal writable `/var/lib/dpkg/status`, taking any package changes in the writable session into account.
+- With legacy `var/lib/dpkg/status` snapshots, `simple` uses the status file already visible in the layered filesystem. The `merged` mode combines status records from the loaded modules and reconciles them with the writable session.
+
+The loaded package-bearing modules must all use the same format.
 
 ## Boot Parameters (shortcuts)
 
@@ -163,7 +174,7 @@ The network component records `/var/lib/live/config/network` after successfully 
 - **LIVE_USER_DIRS_PATH=PATH**: This variable corresponds to the `**live-config.user-dirs-path**=*PATH*` parameter. It specifies a safe path inside the FAT32, exFAT, or NTFS MiniOS drive. The default is `/minios/userdata`; dot and parent-directory segments are rejected.
 
 User-media setup never merges two non-empty directories automatically. A local non-empty directory is migrated only when its media destination is empty. When the feature is disabled, managed media data is copied back before links are removed. User-media activation and copy-back are blocked while the active persistence session is LUKS-encrypted, preventing session data from being moved to unencrypted MiniOS media. This decision uses the actual active encryption state: `perchencrypt=luks` only requests encryption when creating a new session and does not describe an existing session. A failed validation or copy leaves the existing user directories in place and records the reason in `/var/lib/live/config/user-media.status`.
-- **LIVE_MODULE_MODE=simple|merged**: This variable holds the state specified by the `live-config.module-mode` (or `module-mode`) parameter. In `merged` mode the component runs the user and cache helpers. Preparation of dpkg state does not depend on this setting.
+- **LIVE_MODULE_MODE=simple|merged**: Sets the same [module integration mode](#module-integration-and-package-state) as the `live-config.module-mode` or `module-mode` boot parameter.
 - **LIVE_CONFIG_DEBUG=true|false**: This variable corresponds to the `**live-config.debug**` parameter.
 
 ## MiniOS cache and log variables
@@ -239,7 +250,7 @@ The configuration files for the live system itself are best put into an own debi
 - **broadcom-sta**: configures broadcom-sta WLAN drivers.
 - **hyperv**: configures X11 settings to improve compatibility on Microsoft Hyper-V platforms.
 - **ntfs3**: manages udev rules for NTFS3 support.
-- **config-module-mode**: updates caches and user settings in `merged` mode.
+- **config-module-mode**: runs the user and cache refresh helpers in `merged` mode only.
 - **browser-cache**: applies the validated browser-cache policy after user creation, subject to available memory, swap, safe cache paths, and existing Firefox policy files.
 - **hooks**: allows one to run arbitrary commands from a file placed on the live media or an http/ftp server.
 

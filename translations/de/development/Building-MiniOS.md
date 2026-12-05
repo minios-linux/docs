@@ -1,5 +1,5 @@
 ---
-updated: 2026-10-15
+updated: 2026-12-04
 program_commits:
     minios-live: a70af61230d2891ed9ca2447019bd7210a670694
 ---
@@ -26,11 +26,11 @@ sudo apt-get install \
 
 In einem Source-Checkout überprüft `minios-live` diese Liste vor dem Build, sofern `SKIP_SETUP_HOST=true` nicht gesetzt ist. Auf einem normalen Host meldet das Programm fehlende Pakete und bricht ab; die automatische Installation wird nur im Container-Build-Pfad verwendet.
 
-Installieren Sie auf dem Build-Host `minios-dpkg-state` aus der generischen Suite des MiniOS-APT-Repositorys. Laden Sie das `.deb` für die Architektur Ihres Hosts aus dem [MiniOS-Paketverzeichnis auf GitHub](https://github.com/minios-linux/deb/tree/master/debian/pool/main/m/minios-live-config).
+Für den standardmäßigen `DECOMPOSE_DPKG_STATUS=true`-Build installieren Sie `minios-dpkg-state` aus der Generic-Suite des MiniOS-APT-Repositorys. Laden Sie das `.deb` für Ihre Host-Architektur aus dem [MiniOS-Paketverzeichnis auf GitHub](https://github.com/minios-linux/deb/tree/master/debian/pool/main/m/minios-live-config).
 
-MiniOS-Module speichern nur ihre Änderungen an der `dpkg`-Paketstatusdatenbank, statt in jedem Modul eine vollständige Kopie abzulegen. Bevor Pakete für ein neues Modul installiert werden, rekonstruiert der Builder die Datenbank mithilfe von `minios-dpkg-state`. Dazu verwendet er das Basissystem und die Module, auf denen er aufbaut. So kann APT beim Auflösen von Abhängigkeiten erkennen, welche Pakete bereits installiert sind. Beim Packen des neuen Moduls speichert der Helfer nur die Änderungen dieses Moduls.
+Bei aktivierter Dekomposition speichert jedes Modul mit Paketen nur seine Änderungen an der `dpkg`-Paketstatusdatenbank. Vor der Paketinstallation für ein neues Modul verwendet der Builder `minios-dpkg-state`, um die Datenbank aus dem Basissystem und seinen Modulen wiederherzustellen. So erkennt APT beim Auflösen von Abhängigkeiten, welche Pakete bereits installiert sind. Beim Packen des neuen Moduls speichert der Helfer nur die Änderungen dieses Moduls.
 
-Die `build-live`, `build-modules`, und `build-boot`-Phasen überprüfen vor dem Fortfahren den Repository-Index für die Host-Architektur. Das installierte Paket muss sowohl die Mindestversion des Builders als auch die für diese Architektur veröffentlichte Version erfüllen. Der Builder installiert oder aktualisiert es nicht automatisch. Schlägt die Überprüfung fehl, folgen Sie den ausgegebenen Installationsanweisungen. Diese enthalten, sofern verfügbar, eine direkte `.deb`-URL.
+Bei aktivierter Dekomposition prüfen die Phasen `build-live`, `build-modules` und `build-boot` vor dem Fortfahren den Repository-Index für die Host-Architektur. Das installierte Paket muss sowohl die Mindestanforderung des Builders als auch die für diese Architektur veröffentlichte Version erfüllen. Der Builder installiert oder aktualisiert das Paket nicht automatisch. Schlägt die Prüfung fehl, folgen Sie den ausgegebenen Installationsanweisungen. Diese enthalten, sofern verfügbar, eine direkte `.deb`-URL.
 
 Die Standardkonfiguration überprüft die Internetverbindung. Die Prüfung lässt sich mit `CHECK_INTERNET_CONNECTION=false` deaktivieren und wird bei einem vorbereiteten APT-Cache-Repository übersprungen. Alle erforderlichen Pakete und Boot-Dateien müssen jedoch weiterhin in den konfigurierten Repositorys oder Caches verfügbar sein.
 
@@ -156,13 +156,16 @@ Eine vollständige Pipeline beginnt mit `build-bootstrap`, das die bestehenden `
 
 Falls `REMOVE_SOURCES=true`, löscht und erstellt die abschließende `remove-sources`-Stufe das komplette `build/<distribution>-<variant>-<architecture>/`-Arbeitsverzeichnis neu, nicht nur heruntergeladene Quellarchive. Veröffentliche ISOs, gemeinsame Caches und Logs außerhalb dieses Verzeichnisses bleiben erhalten.
 
+<a id="configuration"></a>
+
 ## Konfiguration
 
 `linux-live/build.conf` steuert Zielidentität, Kernel, Spracheinstellungen, Bootloader, Live-Benutzer, Dienste, Caches, Snapshots, Bereinigung und Veröffentlichung. Wichtige Gruppen sind:
 
 - `DISTRIBUTION`, `DISTRIBUTION_ARCH`, `DESKTOP_ENVIRONMENT`, und `PACKAGE_VARIANT` wählen das Ziel und die Modulkette aus.
 - `COMP_TYPE` steuert SquashFS-Komprimierung.
-- `LIVE_MODULE_MODE` wählt `merged` (der aktuelle Standard für jede Variante) oder `simple` Live-Config-Integration; dies wird nicht mehr nur anhand der Editionsgröße bestimmt.
+- `LIVE_MODULE_MODE` wählt `merged` (Standard für alle Varianten) oder `simple` die [Integration der Live-Konfiguration](/reference/configuration/live-config#module-integration-and-package-state). Beide Modi lassen sich mit beiden Paketstatusformaten verwenden.
+- `DECOMPOSE_DPKG_STATUS` wählt das Paketstatusformat aus. Verwenden Sie `true` (Standard) für Änderungen pro Modul in `var/lib/dpkg/status.d/` oder `false` für herkömmliche `var/lib/dpkg/status`-Snapshots. Mit `false` benötigt der Build das Host-Tool `minios-dpkg-state` nicht. Wenn Sie das Format wechseln, erstellen Sie die gesamte Modulkette mit `./minios-live -` neu oder verwenden Sie ein separates `BUILD_DIR`.
 - `KERNEL_*` und `MINIOS_KERNEL_SERIES` steuern Kernel-Beschaffung und Nutzlast.
 - `INITRAMFS_BUILDER`, `INITRAMFS_CRYPT`, `BOOTLOADER`, `MENU_LANG`, und `SERIAL_CONSOLE` steuern Boot-Artefakte.
 - `USE_ROOTFS`, `USE_APT_CACHE`, `USE_SHARED_APT_CACHE`, `USE_APT_CACHE_REPO`, und `USE_APT_CACHER` steuern wiederverwendbare Eingaben.

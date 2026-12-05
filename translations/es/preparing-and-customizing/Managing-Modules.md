@@ -1,5 +1,5 @@
 ---
-updated: 2026-11-30
+updated: 2026-12-04
 program_commits:
     minios-module-manager: 356c7582cf81884d606da388c93c674bf32049ba
     minios-tools: bc6de2e7649ef7629fe6491b906de2290e394fd0
@@ -81,7 +81,7 @@ Soltar un elemento no ejecuta código ni modifica En ejecución ni Próximo arra
 
 ## Creación de módulos
 
-Al migrar módulos con paquetes desde una versión anterior de MiniOS, comprueba sus metadatos de paquetes. MiniOS 6 requiere que los cambios estén en `var/lib/dpkg/status.d/`; se rechaza un módulo que incluya un `var/lib/dpkg/status` completo y antiguo. Vuelve a crearlo a partir de los paquetes originales o de la receta con las herramientas actuales. Un módulo que solo contiene archivos, como imágenes, no necesita registros de dpkg. Esta regla se aplica a los módulos, no a las copias de seguridad de una sesión con permisos de escritura.
+Al actualizar módulos que contienen paquetes desde una versión anterior de MiniOS, asegúrate de que sus metadatos de paquetes coincidan con los de la imagen de destino. Las compilaciones estándar de MiniOS 6 usan `var/lib/dpkg/status.d/`; no se puede mezclar en esa cadena un módulo con una instantánea heredada de `var/lib/dpkg/status` . Vuelve a compilarlo a partir de los paquetes o la receta originales, usando la imagen de destino como base. Una imagen compilada con `DECOMPOSE_DPKG_STATUS=false` conserva el formato heredado, independientemente de su [modo de integración de módulos](/reference/configuration/live-config#module-integration-and-package-state). Un módulo que solo contiene archivos, como ilustraciones, no necesita registros de dpkg. Las copias de seguridad de las sesiones de escritura conservan el archivo de estado normal.
 
 
 Los módulos MiniOS son imágenes de sistema de archivos SquashFS de solo lectura, que suelen llevar la extensión `.sb`. Durante el arranque, MiniOS ordena los módulos seleccionados en un sistema de archivos raíz por capas. Los archivos de una capa de mayor prioridad pueden complementar u ocultar los de las capas inferiores. Este flujo de trabajo modular en vivo forma parte de la arquitectura característica de MiniOS, descrita en [Acerca de MiniOS](/getting-started/About-MiniOS) y [Modos de arranque](/using-minios/Boot-Modes). Tras la conversión nativa, la raíz por capas de `.sb` se sustituye por un sistema de archivos Debian convencional con permisos de escritura. Se elimina el software de gestión de módulos MiniOS porque los flujos de trabajo con módulos dejan de ser aplicables; el entorno de escritorio seleccionado y las aplicaciones habituales permanecen instalados como paquetes normales.

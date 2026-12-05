@@ -1,5 +1,5 @@
 ---
-updated: 2026-11-30
+updated: 2026-12-04
 program_commits:
     minios-live-config: 05502c2dcd61bd0b302e9a3d98ad5386edb19a21
 ---
@@ -59,7 +59,7 @@ Untuk konfigurasi relatif terhadap media, `medium` menunjukkan tree aktif yang d
 - **live-config.xorg-driver=XORG_DRIVER | xorg-driver=XORG_DRIVER**: Menetapkan driver Xorg, bukan mendeteksinya secara otomatis. Jika ID PCI ditentukan di `/usr/share/live/config/xserver-xorg/*DRIVER*.ids` pada sistem live, *DRIVER* akan diterapkan ke perangkat tersebut. Jika parameter boot dan pengaturan override ditemukan, parameter boot akan diutamakan.
 - **live-config.xorg-resolution=XORG_RESOLUTION | xorg-resolution=XORG_RESOLUTION**: Menetapkan resolusi Xorg, bukan mendeteksinya secara otomatis, misalnya 1024x768.
 - **live-config.wlan-driver=WLAN_DRIVER | wlan-driver=WLAN_DRIVER**: Menetapkan driver WLAN, bukan mendeteksinya secara otomatis. Jika ID PCI ditentukan di `/usr/share/live/config/broadcom-sta/*DRIVER*.ids` pada sistem live, *DRIVER* akan diterapkan ke perangkat tersebut. Jika parameter boot dan pengaturan override ditemukan, parameter boot akan diutamakan.
-- **live-config.module-mode=simple|merged | module-mode=simple|merged**: Menentukan mode modul untuk konfigurasi live. Dalam mode `merged` , komponen module-mode memperbarui pengguna dan cache. Dalam kedua mode, `live-config` menyiapkan status dpkg yang dapat ditulis sebelum komponen konfigurasi dijalankan.
+- **live-config.module-mode=simple|merged | module-mode=simple|merged**: Memilih [integrasi modul](#module-integration-and-package-state) setelah root live disiapkan. Mode `merged` juga memperbarui pengguna dan cache.
 - **live-config.link-user-dirs | link-user-dirs**: Menautkan direktori pengguna yang dikelola ke jalur yang dikonfigurasi pada media data MiniOS. Opsi ini tidak dapat digunakan bersamaan dengan mode bind dan tidak tersedia dalam mode `toram` apa pun atau saat sesi persistensi aktif dienkripsi dengan LUKS.
 - **live-config.bind-user-dirs | bind-user-dirs**: Melakukan bind mount direktori pengguna yang dikelola dari jalur yang dikonfigurasi pada media data MiniOS. Opsi ini tidak dapat digunakan bersamaan dengan mode link dan memiliki batasan `toram` serta batasan enkripsi sesi aktif yang sama.
 - **live-config.user-dirs-path=PATH | user-dirs-path=PATH**: Menetapkan jalur relatif terhadap media yang digunakan oleh `link-user-dirs` atau `bind-user-dirs`. Nilai default-nya adalah `/minios/userdata`.
@@ -74,6 +74,17 @@ Opsi ini dibaca oleh `minios-boot` sebelum layanan biasa dimulai. Opsi ini memer
 - **live-config.log-storage=persistent|volatile | log-storage=persistent|volatile**: `volatile` menempatkan journal systemd dan file `/var/log` biasa di RAM yang dibatasi; diagnostik boot tetap disimpan di penyimpanan permanen. Default: `persistent`.
 - **live-config.apt-cache=persistent|volatile | apt-cache=persistent|volatile**: `volatile` menempatkan arsip APT yang diunduh di tmpfs terbatas jika kondisi RAM dan swap memungkinkan. Database paket dan daftar repositori tetap persisten. Default: `persistent`.
 - **live-config.browser-cache=persistent|volatile | browser-cache=persistent|volatile**: `volatile` meminta cache browser native di RAM. Komponen `browser-cache` memasang direktori cache pilihan pengguna live setelah akun tersedia. Default: `persistent`.
+
+<a id="module-integration-and-package-state"></a>
+
+## Integrasi modul dan status paket
+
+Baik `simple` maupun `merged` mendukung APT dan dapat digunakan dengan salah satu dari [format status paket saat build](/development/Building-MiniOS#configuration). Format ini menentukan cara `live-config` menangani status dpkg sebelum menjalankan komponen konfigurasi:
+
+- Dengan record per modul di `var/lib/dpkg/status.d/`, kedua mode menggabungkan record modul yang dimuat ke dalam `/var/lib/dpkg/status`, dengan memperhitungkan perubahan paket apa pun dalam sesi yang dapat ditulis.
+- Dengan snapshot `var/lib/dpkg/status` lama, `simple` menggunakan file status yang sudah terlihat di sistem file berlapis. Mode `merged` menggabungkan record status dari modul yang dimuat dan menyelaraskannya dengan sesi yang dapat ditulis.
+
+Semua modul yang dimuat dan berisi paket harus menggunakan format yang sama.
 
 ## Parameter Boot (singkatan)
 
@@ -163,7 +174,7 @@ Komponen jaringan mencatat `/var/lib/live/config/network` setelah berhasil menul
 - **LIVE_USER_DIRS_PATH=PATH**: Variabel ini sesuai dengan parameter `**live-config.user-dirs-path**=*PATH*`. Variabel ini menentukan jalur aman di dalam drive FAT32, exFAT, atau NTFS MiniOS. Nilai default-nya adalah `/minios/userdata`; segmen titik dan direktori induk ditolak.
 
 Penyiapan media pengguna tidak pernah otomatis menggabungkan dua direktori yang sama-sama tidak kosong. Direktori lokal yang tidak kosong hanya dimigrasikan jika tujuan medianya kosong. Saat fitur dinonaktifkan, data media yang dikelola disalin kembali sebelum tautan dihapus. Aktivasi media pengguna dan penyalinan kembali diblokir saat sesi persistensi aktif dienkripsi dengan LUKS, untuk mencegah data sesi dipindahkan ke media MiniOS yang tidak terenkripsi. Keputusan ini menggunakan status enkripsi aktual: `perchencrypt=luks` hanya meminta enkripsi saat membuat sesi baru dan tidak menjelaskan sesi yang sudah ada. Jika validasi atau penyalinan gagal, direktori pengguna yang ada tetap digunakan dan alasannya dicatat di `/var/lib/live/config/user-media.status`.
-- **LIVE_MODULE_MODE=simple|merged**: Variabel ini menyimpan status yang ditentukan oleh parameter `live-config.module-mode` (atau `module-mode`) . Dalam mode `merged` komponen menjalankan helper pengguna dan cache. Persiapan status dpkg tidak bergantung pada pengaturan ini.
+- **LIVE_MODULE_MODE=simple|merged**: Mengatur [mode integrasi modul](#module-integration-and-package-state) yang sama dengan parameter boot `live-config.module-mode` atau `module-mode`.
 - **LIVE_CONFIG_DEBUG=true|false**: Variabel ini sesuai dengan parameter `**live-config.debug**`.
 
 ## MiniOS variabel cache dan log
@@ -239,7 +250,7 @@ File konfigurasi untuk sistem live sebaiknya disimpan dalam paket Debian tersend
 - **broadcom-sta**: mengonfigurasi driver WLAN broadcom-sta.
 - **hyperv**: mengonfigurasi setelan X11 untuk meningkatkan kompatibilitas di platform Microsoft Hyper-V.
 - **ntfs3**: mengelola aturan udev untuk dukungan NTFS3.
-- **config-module-mode**: memperbarui cache dan setelan pengguna dalam mode `merged`.
+- **config-module-mode**: menjalankan helper penyegaran pengguna dan cache hanya dalam mode `merged`.
 - **browser-cache**: menerapkan kebijakan cache browser yang telah divalidasi setelah pengguna dibuat, dengan mempertimbangkan memori yang tersedia, swap, jalur cache yang aman, dan file kebijakan Firefox yang sudah ada.
 - **hooks**: memungkinkan eksekusi perintah apa pun dari file yang ditempatkan di media live atau server http/ftp.
 

@@ -1,5 +1,5 @@
 ---
-updated: 2026-11-30
+updated: 2026-12-04
 ---
 
 # Boot-Parameter
@@ -101,7 +101,7 @@ Diese Optionen werden von `live-config`verwendet. Die Tabelle nutzt Kurzformen; 
 | `nox11autologin` | Bei jedem Start | Verhindert ausschließlich die Einrichtung der grafischen automatischen Anmeldung; vorhandene persistente Konfigurationen werden nicht entfernt. | `nox11autologin` |
 | `xorg-driver` | Bei jedem Start | Wählt einen Xorg-Treiber statt der automatischen Erkennung aus. | `xorg-driver=nouveau` |
 | `xorg-resolution` | Bei jedem Start | Legt die Xorg-Auflösung statt der automatischen Erkennung fest. | `xorg-resolution=1920x1080` |
-| `module-mode` | Bei jedem Start | Mit `merged`werden Konfigurationsänderungen in das laufende Live-System übernommen. | `module-mode=merged` |
+| `module-mode` | Bei jedem Start | Wählt `simple` oder `merged` [Modulintegration](/reference/configuration/live-config#module-integration-and-package-state). Der `merged` Modus aktualisiert außerdem Benutzer und Caches. | `module-mode=merged` |
 | `link-user-dirs` | Bei jedem Start | Verknüpft die verwalteten Benutzerverzeichnisse mit beschreibbaren MiniOS-Medien. Diese Option kann nicht zusammen mit `bind-user-dirs` verwendet werden und ist mit jedem `toram`-Modus sowie bei einer LUKS-verschlüsselten aktiven Persistenzsitzung nicht verfügbar. Ob die aktive Sitzung verschlüsselt ist, wird anhand der laufenden Sitzung und nicht anhand der Anforderung zur Erstellung von `perchencrypt` ermittelt. | `link-user-dirs` |
 | `bind-user-dirs` | Bei jedem Start | Bindet die verwalteten Benutzerverzeichnisse aus beschreibbaren MiniOS-Medien ein. Dafür gelten dieselben Einschränkungen für `toram` und die Verschlüsselung der aktiven Sitzung wie für `link-user-dirs`. | `bind-user-dirs` |
 | `user-dirs-path` | Bei jedem Start | Legt den medienrelativen Speicherort fest, der von `link-user-dirs` oder `bind-user-dirs` verwendet wird. Standard: `/minios/userdata`. | `user-dirs-path=/minios/userdata` |

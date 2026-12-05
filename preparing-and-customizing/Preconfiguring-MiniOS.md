@@ -1,5 +1,5 @@
 ---
-updated: 2026-11-30
+updated: 2026-12-04
 program_commits:
   minios-configurator: 7705e764f152d2d2ae2268ce3ddde7e0adbad8bc
 ---
@@ -50,7 +50,7 @@ Every control states when it is used. Saving never applies a setting to the curr
 
 Hostname, locale, timezone, keyboard, boot target, service selection, module mode, user-directory media handling, debug settings, log export, and the three Advanced storage settings are read on a later boot. Reboot after saving to apply them.
 
-In **Advanced**, **Module mode** accepts `simple` or `merged`. When `LIVE_MODULE_MODE` is absent from the selected configuration, current MiniOS Configurator presents `merged` as the effective default. In merged mode, live-config refreshes users and caches. Both modes prepare the writable package database before configuration components run.
+In **Advanced**, **Module mode** accepts `simple` or `merged`. When `LIVE_MODULE_MODE` is absent from the selected configuration, MiniOS Configurator displays `merged` as the default. The `merged` mode also refreshes users and caches. Both modes support APT; how the package database is prepared depends on the [module package status format](/reference/configuration/live-config#module-integration-and-package-state).
 
 In **Advanced**, **System log storage**, **APT download cache**, and **Browser cache** each offer `persistent` (default) or `volatile`. They apply after successful persistence activation, including a writable RAM-copied session with protected origin information. With durable persistence, MiniOS boot diagnostics, APT package state, and browser profiles stay on storage; only selected logs and caches move to bounded RAM. With a RAM-copied session, retained state still needs a successful save to storage. APT and browser RAM caches require at least 1 GiB available and no non-zRAM swap. Browser setup runs after user creation. Configurator warns if the initrd lacks the required `perch-storage-v1` marker. See [Performance](/maintenance-and-recovery/Performance#reduce-cache-and-log-writes-with-perch) for the fixed RAM limits.
 

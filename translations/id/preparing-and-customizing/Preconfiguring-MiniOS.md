@@ -1,5 +1,5 @@
 ---
-updated: 2026-11-30
+updated: 2026-12-04
 program_commits:
     minios-configurator: 7705e764f152d2d2ae2268ce3ddde7e0adbad8bc
 ---
@@ -50,7 +50,7 @@ Setiap kontrol menjelaskan kapan pengaturan tersebut digunakan. Menyimpan tidak 
 
 Hostname, lokal, zona waktu, keyboard, target boot, pemilihan layanan, mode modul, penanganan media direktori pengguna, pengaturan debug, ekspor log, dan tiga pengaturan penyimpanan Lanjutan akan dibaca saat boot berikutnya. Reboot setelah menyimpan untuk menerapkannya.
 
-Di **Lanjutan**, **Mode modul** menerima `simple` atau `merged`. Jika `LIVE_MODULE_MODE` tidak ada dalam konfigurasi yang dipilih, Konfigurator MiniOS saat ini menampilkan `merged` sebagai default efektif. Dalam mode gabungan, konfigurasi langsung menyegarkan pengguna dan cache. Kedua mode menyiapkan database paket yang dapat ditulis sebelum komponen konfigurasi dijalankan.
+Di **Advanced**, **Mode modul** menerima `simple` atau `merged`. Jika `LIVE_MODULE_MODE` tidak ada dalam konfigurasi yang dipilih, Konfigurator MiniOS menampilkan `merged` sebagai nilai default. Mode `merged` juga memperbarui pengguna dan cache. Kedua mode mendukung APT; cara database paket disiapkan bergantung pada format status paket [modul](/reference/configuration/live-config#module-integration-and-package-state).
 
 Di **Lanjutan**, **Penyimpanan log sistem**, **Cache unduhan APT**, dan **Cache browser** masing-masing menawarkan `persistent` (default) atau `volatile`. Pengaturan ini berlaku setelah aktivasi persistensi berhasil, termasuk sesi RAM-copied yang dapat ditulis dengan informasi asal yang terlindungi. Dengan persistensi permanen, diagnostik boot MiniOS, status paket APT, dan profil browser tetap tersimpan; hanya log dan cache yang dipilih yang dipindahkan ke RAM dengan kapasitas terbatas. Dalam sesi RAM-copied, status yang dipertahankan tetap harus berhasil disimpan ke penyimpanan. Cache RAM APT dan browser memerlukan ruang tersedia minimal 1 GiB dan tidak boleh ada swap selain zRAM. Penyiapan browser dijalankan setelah pengguna dibuat. Konfigurator akan memperingatkan jika initrd tidak memiliki penanda `perch-storage-v1` yang diperlukan. Lihat [Performa](/maintenance-and-recovery/Performance#reduce-cache-and-log-writes-with-perch) untuk mengetahui batas tetap RAM.
 

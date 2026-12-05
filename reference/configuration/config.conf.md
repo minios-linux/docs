@@ -1,5 +1,5 @@
 ---
-updated: 2026-10-15
+updated: 2026-12-04
 ---
 
 # config.conf
@@ -76,7 +76,7 @@ The exact values depend on the image and build configuration.
 | `LIVE_LINK_USER_DIRS` | Yes | Links managed user directories to the configured location on writable MiniOS media. Unavailable with bind mode, any `toram` mode, or an active LUKS-encrypted persistence session. |
 | `LIVE_BIND_USER_DIRS` | Yes | Bind-mounts managed user directories from the configured location on writable MiniOS media. Unavailable with link mode, any `toram` mode, or an active LUKS-encrypted persistence session. |
 | `LIVE_USER_DIRS_PATH` | Yes | Location used by link/bind user-directory mode. |
-| `LIVE_MODULE_MODE` | Yes | Selects `simple` or `merged` live-config module integration. |
+| `LIVE_MODULE_MODE` | Yes | Selects `simple` or `merged` [module integration](/reference/configuration/live-config#module-integration-and-package-state). Both modes support APT. The `merged` mode also refreshes users and caches. |
 | `LIVE_LOG_STORAGE` | Yes | `persistent` (default) or `volatile` for ordinary system logs. Boot diagnostics remain persistent; see [Performance](/maintenance-and-recovery/Performance#reduce-cache-and-log-writes-with-perch). |
 | `LIVE_APT_CACHE` | Yes | `persistent` (default) or `volatile` for downloaded APT archives; package state and repository lists stay persistent. |
 | `LIVE_BROWSER_CACHE` | Yes | `persistent` (default) or `volatile` for standard native-browser cache paths. Browser profiles remain persistent. |

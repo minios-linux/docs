@@ -1,5 +1,5 @@
 ---
-updated: 2026-10-15
+updated: 2026-12-04
 program_commits:
     minios-live: a70af61230d2891ed9ca2447019bd7210a670694
 ---
@@ -26,11 +26,11 @@ sudo apt-get install \
 
 Di checkout sumber, `minios-live` memeriksa daftar ini sebelum melakukan build, kecuali `SKIP_SETUP_HOST=true`. Di host biasa, proses ini melaporkan paket yang belum tersedia lalu berhenti; instalasi otomatis hanya digunakan dalam alur build container.
 
-Di host build, instal `minios-dpkg-state` dari suite generic repositori APT MiniOS. Unduh `.deb` untuk arsitektur host Anda dari [direktori paket MiniOS di GitHub](https://github.com/minios-linux/deb/tree/master/debian/pool/main/m/minios-live-config).
+Untuk build `DECOMPOSE_DPKG_STATUS=true` default, instal `minios-dpkg-state` dari suite generik repositori APT MiniOS. Unduh `.deb` untuk arsitektur host Anda dari [direktori paket MiniOS di GitHub](https://github.com/minios-linux/deb/tree/master/debian/pool/main/m/minios-live-config).
 
-Modul MiniOS hanya menyimpan perubahan pada `dpkg`basis data status paket, bukan salinan lengkapnya di setiap modul. Sebelum menginstal paket untuk modul baru, builder menggunakan `minios-dpkg-state` untuk merekonstruksi basis data dari sistem dasar dan modul-modul yang menjadi landasannya. Dengan demikian, APT dapat mengetahui paket yang sudah terinstal saat menyelesaikan dependensi. Saat modul baru dikemas, helper hanya menyimpan perubahan pada modul tersebut.
+Dengan dekomposisi diaktifkan, setiap modul yang berisi paket hanya menyimpan perubahan pada `dpkg`database status paket. Sebelum menginstal paket untuk modul baru, builder menggunakan `minios-dpkg-state` untuk merekonstruksi database dari sistem dasar dan modul-modulnya. Dengan demikian, APT dapat mengetahui paket mana yang sudah terinstal saat menyelesaikan dependensi. Saat modul baru dikemas, helper hanya menyimpan perubahan modul tersebut.
 
-Tahap `build-live`, `build-modules` dan `build-boot` memeriksa indeks repositori untuk arsitektur host sebelum melanjutkan. Paket yang terinstal harus memenuhi persyaratan minimum builder dan versi yang dipublikasikan untuk arsitektur tersebut. Builder tidak menginstal atau memperbarui paket ini secara otomatis. Jika pemeriksaan gagal, ikuti petunjuk instalasi yang ditampilkan, termasuk URL langsung `.deb` jika tersedia.
+Dengan dekomposisi diaktifkan, tahap `build-live`, `build-modules`, dan `build-boot` memeriksa indeks repositori untuk arsitektur host sebelum melanjutkan. Paket yang terinstal harus memenuhi batas minimum builder dan versi yang dipublikasikan untuk arsitektur tersebut. Builder tidak menginstal atau meng-upgrade paket itu secara otomatis. Jika pemeriksaan gagal, ikuti petunjuk instalasi yang ditampilkan, yang menyertakan URL `.deb` langsung jika tersedia.
 
 Konfigurasi default memeriksa konektivitas Internet. Pemeriksaan ini dapat dinonaktifkan dengan `CHECK_INTERNET_CONNECTION=false` dan dilewati jika menggunakan repositori cache APT yang telah disiapkan. Namun, semua paket dan file boot yang diperlukan tetap harus tersedia dari repositori atau cache yang dikonfigurasi.
 
@@ -156,13 +156,16 @@ Pipeline lengkap dimulai dengan `build-bootstrap`, yang menghapus `core/` dan `i
 
 Jika `REMOVE_SOURCES=true`, tahap `remove-sources` terakhir akan menghapus dan membuat ulang seluruh direktori kerja `build/<distribution>-<variant>-<architecture>/`, bukan hanya arsip source yang diunduh. ISO yang diterbitkan, cache bersama, dan log di luar direktori tersebut akan tetap ada.
 
+<a id="configuration"></a>
+
 ## Konfigurasi
 
 `linux-live/build.conf` mengontrol identitas target, kernel, lokal, bootloader, pengguna live, layanan, cache, snapshot, pembersihan, dan publikasi. Grup penting meliputi:
 
 - `DISTRIBUTION`, `DISTRIBUTION_ARCH`, `DESKTOP_ENVIRONMENT`, dan `PACKAGE_VARIANT` memilih target dan rangkaian modul.
 - `COMP_TYPE` mengontrol kompresi SquashFS.
-- `LIVE_MODULE_MODE` memilih `merged` (default saat ini untuk setiap varian) atau `simple` integrasi live-config; pilihan ini tidak lagi ditentukan hanya berdasarkan ukuran edisi.
+- `LIVE_MODULE_MODE` memilih `merged` (default untuk semua varian) atau `simple` [integrasi live-config](/reference/configuration/live-config#module-integration-and-package-state). Kedua mode dapat digunakan dengan format status paket mana pun.
+- `DECOMPOSE_DPKG_STATUS` memilih format status paket. Gunakan `true` (default) untuk perubahan per modul dalam `var/lib/dpkg/status.d/`, atau `false` untuk `var/lib/dpkg/status` snapshot tradisional. Dengan `false`, build tidak memerlukan tool `minios-dpkg-state` host. Jika Anda mengganti format, build ulang seluruh rangkaian modul dengan `./minios-live -` atau gunakan `BUILD_DIR` terpisah.
 - `KERNEL_*` dan `MINIOS_KERNEL_SERIES` mengontrol pengambilan kernel dan payload.
 - `INITRAMFS_BUILDER`, `INITRAMFS_CRYPT`, `BOOTLOADER`, `MENU_LANG`, dan `SERIAL_CONSOLE` mengontrol artefak boot.
 - `USE_ROOTFS`, `USE_APT_CACHE`, `USE_SHARED_APT_CACHE`, `USE_APT_CACHE_REPO`, dan `USE_APT_CACHER` mengontrol input yang dapat digunakan kembali.

@@ -1,5 +1,5 @@
 ---
-updated: 2026-11-30
+updated: 2026-12-04
 program_commits:
     minios-image-builder: 8592ec061393e48e6bdfbd43d5b4365a94c73a67
     minios-tools: bc6de2e7649ef7629fe6491b906de2290e394fd0
@@ -282,7 +282,7 @@ minios-image-compose --overlay-directory "$PWD/image-overlay" \
 
 La superposición se interpreta en relación con la raíz de la imagen. No ejecuta scripts, instala paquetes ni abre un chroot. Se rechazan los enlaces no seguros, los archivos especiales, los cruces entre sistemas de archivos y las colisiones de destino.
 
-Un directorio que solo contenga ilustraciones o configuración no necesita metadatos de paquetes. Si contiene cambios en el estado de los paquetes, `minios-image-compose` valida `var/lib/dpkg/status.d/` y rechaza una `var/lib/dpkg/status` completa copiada de un sistema en ejecución. Crea módulos con paquetes usando las [herramientas de módulos](/preparing-and-customizing/Managing-Modules) en lugar de copiar la base de datos de paquetes del host a la superposición.
+Un directorio que solo contenga recursos gráficos o configuración no necesita metadatos de paquetes. `minios-image-compose` valida `var/lib/dpkg/status.d/` si está presente y acepta un `var/lib/dpkg/status` monolítico en una capa solo cuando la imagen de origen usa ese formato. Crea módulos que incluyan paquetes con las herramientas de [módulos](/preparing-and-customizing/Managing-Modules) para que coincidan con el formato de metadatos de paquetes de la imagen de destino.
 
 ### Verificación y publicación
 

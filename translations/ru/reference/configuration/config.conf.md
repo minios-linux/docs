@@ -1,5 +1,5 @@
 ---
-updated: 2026-10-15
+updated: 2026-12-04
 ---
 
 # config.conf
@@ -76,7 +76,7 @@ EXPORT_LOGS="false"
 | `LIVE_LINK_USER_DIRS` | Да | Связывает пользовательские каталоги с настроенным расположением на доступном для записи носителе MiniOS. Недоступно в режиме bind, любом `toram` режиме или при активной сессии LUKS-шифрования. |
 | `LIVE_BIND_USER_DIRS` | Да | Монтирует управляемые пользовательские каталоги из настроенного расположения на доступном для записи MiniOS носителе. Недоступно в режиме link, любом `toram` режиме или при активной сессии постоянства с шифрованием LUKS. |
 | `LIVE_USER_DIRS_PATH` | Да | Расположение, используемое в режиме link/bind для пользовательских каталогов. |
-| `LIVE_MODULE_MODE` | Да | Выбирает `simple` или `merged` интеграцию с модулем live-config. |
+| `LIVE_MODULE_MODE` | Да | Выбирает `simple` или `merged` [интеграцию модулей](/reference/configuration/live-config#module-integration-and-package-state). Оба режима поддерживают APT. Режим `merged` также обновляет пользователей и кэши. |
 | `LIVE_LOG_STORAGE` | Да | `persistent` (по умолчанию) или `volatile` для обычных системных журналов. Журналы диагностики загрузки сохраняются постоянно; см. [Производительность](/maintenance-and-recovery/Performance#reduce-cache-and-log-writes-with-perch). |
 | `LIVE_APT_CACHE` | Да | `persistent` (по умолчанию) или `volatile` для скачанных архивов APT; состояние пакетов и списки репозиториев сохраняются постоянно. |
 | `LIVE_BROWSER_CACHE` | Да | `persistent` (по умолчанию) или `volatile` для стандартных путей кэширования браузера. Профили браузера сохраняются постоянно. |

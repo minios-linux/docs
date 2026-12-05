@@ -1,5 +1,5 @@
 ---
-updated: 2026-11-30
+updated: 2026-12-04
 program_commits:
     minios-module-manager: 356c7582cf81884d606da388c93c674bf32049ba
     minios-tools: bc6de2e7649ef7629fe6491b906de2290e394fd0
@@ -81,7 +81,7 @@ Déposer un élément n’exécute aucun code et ne modifie ni En cours ni Au pr
 
 ## Créer des modules
 
-Lors de la mise à niveau de modules contenant des paquets depuis une ancienne version MiniOS, vérifiez leurs métadonnées de paquets. MiniOS 6 exige que les modifications soient apportées dans `var/lib/dpkg/status.d/` ; un module contenant un `var/lib/dpkg/status` complet et ancien est refusé. Reconstruisez-le à partir des paquets d’origine ou de la recette, à l’aide des outils actuels. Un module contenant uniquement des fichiers tels que des illustrations n’a pas besoin d’enregistrements dpkg. Cette règle s’applique aux modules, et non aux sauvegardes d’une session modifiable.
+Lors de la mise à niveau de modules contenant des paquets depuis une ancienne version MiniOS, faites correspondre leurs métadonnées de paquets à l’image cible. Les builds standard MiniOS 6 utilisent `var/lib/dpkg/status.d/` ; un module avec un instantané ancien `var/lib/dpkg/status` ne peut pas être intégré à cette chaîne. Reconstruisez-le à partir des paquets ou de la recette d’origine en utilisant l’image cible comme base. Une image construite avec `DECOMPOSE_DPKG_STATUS=false` conserve le format ancien, quel que soit son mode d’intégration des modules [mode d’intégration des modules](/reference/configuration/live-config#module-integration-and-package-state). Un module qui ne contient que des fichiers, comme des illustrations, n’a pas besoin d’enregistrements dpkg. Les sauvegardes de sessions inscriptibles conservent le fichier d’état habituel.
 
 
 Les modules MiniOS sont des images de système de fichiers SquashFS en lecture seule, généralement dotées de l’extension `.sb`. Au démarrage, MiniOS organise les modules sélectionnés en couches pour former un système de fichiers racine. Les fichiers d’une couche prioritaire peuvent compléter ou masquer ceux des couches inférieures. Ce processus modulaire de système live fait partie de l’architecture MiniOS décrite dans [À propos de MiniOS](/getting-started/About-MiniOS) et [Modes de démarrage](/using-minios/Boot-Modes). Après la conversion native, la racine en couches `.sb` est remplacée par un système de fichiers Debian classique et modifiable. Le logiciel de gestion des modules MiniOS est supprimé, car les processus liés aux modules ne sont alors plus applicables. L’environnement de bureau sélectionné et les applications habituelles restent installés sous forme de paquets classiques.

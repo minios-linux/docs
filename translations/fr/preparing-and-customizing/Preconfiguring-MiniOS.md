@@ -1,5 +1,5 @@
 ---
-updated: 2026-11-30
+updated: 2026-12-04
 program_commits:
     minios-configurator: 7705e764f152d2d2ae2268ce3ddde7e0adbad8bc
 ---
@@ -50,7 +50,7 @@ Chaque contrôle indique quand il est utilisé. L’enregistrement n’applique 
 
 Le nom d’hôte, la langue et la région, le fuseau horaire, le clavier, la cible de démarrage, la sélection des services, le mode des modules, la gestion des médias du répertoire utilisateur, les paramètres de débogage, l’exportation des journaux et les trois paramètres de stockage avancés sont lus au démarrage suivant. Redémarrez après l’enregistrement pour les appliquer.
 
-Dans **Avancé**, **Mode des modules** accepte `simple` ou `merged`. Lorsque `LIVE_MODULE_MODE` est absent de la configuration sélectionnée, le Configurateur actuel MiniOS présente `merged` comme valeur par défaut effective. En mode fusionné, la configuration en direct actualise les utilisateurs et les caches. Les deux modes préparent la base de données des paquets modifiable avant l’exécution des composants de configuration.
+Dans **Avancé**, **Mode des modules** accepte `simple` ou `merged`. Lorsque `LIVE_MODULE_MODE` est absent de la configuration sélectionnée, MiniOS Configurateur affiche `merged` comme valeur par défaut. Le mode `merged` actualise également les utilisateurs et les caches. Les deux modes prennent en charge APT ; la préparation de la base de données des paquets dépend du [format d’état des paquets du module](/reference/configuration/live-config#module-integration-and-package-state).
 
 Dans **Avancé**, **Stockage des journaux système**, **Cache de téléchargement APT**, et **Cache du navigateur** proposent chacun `persistent` (par défaut) ou `volatile`. Ces paramètres prennent effet après l’activation réussie de la persistance, y compris dans une session inscriptible copiée RAM avec des informations d’origine protégées. Avec une persistance durable, les diagnostics de démarrage MiniOS, l’état des paquets APT et les profils de navigateur restent sur le stockage ; seuls les journaux et caches sélectionnés sont déplacés vers un RAM de taille limitée. Dans une session copiée RAM, l’état conservé doit tout de même être enregistré avec succès sur le stockage. Les caches RAM d’APT et du navigateur nécessitent au moins 1 Gio d’espace disponible et l’absence de swap autre que zRAM. La configuration du navigateur s’exécute après la création de l’utilisateur. Le Configurateur avertit si l’initrd ne contient pas le marqueur requis`perch-storage-v1` . Voir [Performances](/maintenance-and-recovery/Performance#reduce-cache-and-log-writes-with-perch) pour connaître les limites fixes RAM.
 

@@ -1,5 +1,5 @@
 ---
-updated: 2026-11-30
+updated: 2026-12-04
 program_commits:
     minios-module-manager: 356c7582cf81884d606da388c93c674bf32049ba
     minios-tools: bc6de2e7649ef7629fe6491b906de2290e394fd0
@@ -81,7 +81,7 @@ Rilasciare un elemento non esegue codice né modifica In esecuzione o Prossimo a
 
 ## Creazione dei moduli
 
-Quando si aggiornano moduli contenenti pacchetti da una vecchia versione di MiniOS, controllarne i metadati dei pacchetti. MiniOS 6 richiede modifiche in `var/lib/dpkg/status.d/`; un modulo che contiene un `var/lib/dpkg/status` completo e obsoleto viene rifiutato. Ricrearlo a partire dai pacchetti o dalla ricetta originale usando gli strumenti correnti. Un modulo che contiene solo file, come elementi grafici, non necessita di record dpkg. Questa regola si applica ai moduli, non ai backup di una sessione scrivibile.
+Quando si aggiornano moduli contenenti pacchetti provenienti da una versione precedente di MiniOS, i metadati dei pacchetti devono corrispondere all’immagine di destinazione. Le build standard di MiniOS 6 usano `var/lib/dpkg/status.d/`; un modulo con uno snapshot `var/lib/dpkg/status` legacy non può essere inserito in questa catena. Ricostruiscilo dai pacchetti o dalla ricetta originali, usando come base l’immagine di destinazione. Un’immagine creata con `DECOMPOSE_DPKG_STATUS=false` mantiene il formato legacy, indipendentemente dalla [modalità di integrazione dei moduli](/reference/configuration/live-config#module-integration-and-package-state). Un modulo che contiene solo file come immagini non necessita di record dpkg. I backup delle sessioni scrivibili mantengono il normale file di stato.
 
 
 I moduli MiniOS sono immagini di filesystem SquashFS di sola lettura, convenzionalmente denominate con l'estensione `.sb`. All'avvio, MiniOS dispone i moduli selezionati in un filesystem root a livelli. I file di un livello con priorità superiore possono aggiungere o nascondere file dei livelli inferiori. Questa pipeline modulare live è una caratteristica distintiva dell'architettura MiniOS, descritta in [Informazioni su MiniOS](/getting-started/About-MiniOS) e [Modalità di avvio](/using-minios/Boot-Modes). Dopo la conversione nativa, il filesystem root a livelli `.sb` viene sostituito da un filesystem Debian convenzionale e scrivibile. Il software di gestione dei moduli MiniOS viene rimosso perché i flussi di lavoro basati sui moduli non sono più applicabili, mentre l'ambiente desktop selezionato e le applicazioni comuni restano installati come normali pacchetti.

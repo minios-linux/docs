@@ -1,5 +1,5 @@
 ---
-updated: 2026-11-30
+updated: 2026-12-04
 program_commits:
     minios-image-builder: 8592ec061393e48e6bdfbd43d5b4365a94c73a67
     minios-tools: bc6de2e7649ef7629fe6491b906de2290e394fd0
@@ -282,7 +282,7 @@ minios-image-compose --overlay-directory "$PWD/image-overlay" \
 
 La surcouche est interprétée par rapport à la racine de l’image. Elle n’exécute aucun script, n’installe aucun paquet et n’ouvre aucun chroot. Les liens non sécurisés, les fichiers spéciaux, les franchissements de systèmes de fichiers et les conflits de destination sont rejetés.
 
-Un répertoire contenant uniquement des illustrations ou de la configuration n’a pas besoin de métadonnées de paquet. S’il contient des modifications de l’état des paquets, `minios-image-compose` valide `var/lib/dpkg/status.d/` et rejette une `var/lib/dpkg/status` copiée depuis un système en cours d’exécution. Créez les modules contenant des paquets avec les [outils de module](/preparing-and-customizing/Managing-Modules) plutôt que de copier la base de données des paquets de l’hôte dans la surcouche.
+Un répertoire contenant uniquement des illustrations ou de la configuration n’a pas besoin de métadonnées de paquet. `minios-image-compose` valide `var/lib/dpkg/status.d/` si elles sont présentes et accepte un fichier monolithique `var/lib/dpkg/status` dans une superposition uniquement si l’image source utilise ce format. Créez les modules contenant des paquets avec les [outils de module](/preparing-and-customizing/Managing-Modules) pour qu’ils correspondent au format des métadonnées de paquets de l’image cible.
 
 ### Vérification et publication
 

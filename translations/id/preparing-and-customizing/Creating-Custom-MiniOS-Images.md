@@ -1,5 +1,5 @@
 ---
-updated: 2026-11-30
+updated: 2026-12-04
 program_commits:
     minios-image-builder: 8592ec061393e48e6bdfbd43d5b4365a94c73a67
     minios-tools: bc6de2e7649ef7629fe6491b906de2290e394fd0
@@ -282,7 +282,7 @@ minios-image-compose --overlay-directory "$PWD/image-overlay" \
 
 Overlay diterapkan relatif terhadap root image. Overlay tidak menjalankan skrip, menginstal paket, atau membuka chroot. Tautan yang tidak aman, file khusus, lintas filesystem, dan konflik tujuan akan ditolak.
 
-Direktori yang hanya berisi artwork atau konfigurasi tidak memerlukan metadata paket. Jika berisi perubahan status paket, `minios-image-compose` memvalidasi `var/lib/dpkg/status.d/` dan menolak `var/lib/dpkg/status` lengkap yang disalin dari sistem yang sedang berjalan. Buat modul yang memuat paket menggunakan [alat modul](/preparing-and-customizing/Managing-Modules) daripada menyalin database paket host ke dalam overlay.
+Direktori yang hanya berisi artwork atau konfigurasi tidak memerlukan metadata paket. `minios-image-compose` memvalidasi `var/lib/dpkg/status.d/` jika tersedia dan menerima `var/lib/dpkg/status` monolitik dalam overlay hanya jika image sumber menggunakan format tersebut. Buat modul yang menyertakan paket dengan [alat modul](/preparing-and-customizing/Managing-Modules) agar sesuai dengan format metadata paket image target.
 
 ### Verifikasi dan publikasi
 
