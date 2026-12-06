@@ -1,717 +1,327 @@
+---
+updated: 2026-12-04
+program_commits:
+    minios-live: a70af61230d2891ed9ca2447019bd7210a670694
+---
+
 # Construction de MiniOS
 
-Ce guide couvre l'ensemble du processus de construction de MiniOS, y compris la création du système, le développement de modules et les options de configuration avancées.
+MiniOS est assemblée à partir d’une image SquashFS de base, de modules d’extension ordonnés, du noyau et des fichiers de démarrage, ainsi que d’une configuration générée. Cette page décrit les interfaces de construction actuelles de l’arborescence des sources et les dépendances entre leurs sorties.
 
-## Vue d'ensemble
+Exécutez `./minios-cmd --help`, `./minios-live --help`, puis examinez le fichier `build.conf` sélectionné avant la construction. Ces fichiers font autorité pour la version extraite.
 
-MiniOS utilise un système de construction modulaire où le système d'exploitation est assemblé à partir de modules individuels au format SquashFS. Chaque module contient des paquets ou composants logiciels spécifiques, chargés dans un ordre séquentiel pour former le système complet.
+## Prérequis
 
-## Premiers pas
+Créer sur Debian ou Ubuntu avec un espace libre d'au moins `BUILD_DIR` et `/tmp`.
+Une cible de bureau classique nécessite au moins 20 Gio. Les opérations de création nécessitent les droits root pour debootstrap, les chroots, les montages, les périphériques loop et la création d'images ; l'affichage de l'aide ne les nécessite pas.
 
-### Prérequis
-
-- Dernière version de Debian ou Ubuntu pour la construction
-- Espace disque suffisant (recommandé : 20 Go ou plus d'espace libre)
-- Connexion Internet pour télécharger les paquets
-- Paquets requis listés dans `linux-live/prerequisites.list`
-
-### Installation des prérequis
-
-Le fichier `prerequisites.list` utilise le format condinapt avec des marqueurs conditionnels. Installez les paquets requis manuellement :
+La liste de référence des paquets hôte se trouve dans `linux-live/prerequisites.list`. Pour le checkout actuel, vous pouvez l'installer avec :
 
 ```bash
 sudo apt-get update
-sudo apt-get install sudo binutils debootstrap squashfs-tools xz-utils lz4 zstd xorriso mtools rsync curl
-sudo apt-get install grub-efi-amd64-bin grub-pc-bin
+sudo apt-get install \
+  sudo binutils debootstrap squashfs-tools xorriso mtools rsync \
+  grub-common gpg curl jq openssl sbsigntool
 ```
 
-Vous pouvez également utiliser condinapt pour traiter la liste des prérequis si celui-ci est disponible sur votre système.
+Dans un checkout des sources, `minios-live` vérifie cette liste avant la création, sauf si `SKIP_SETUP_HOST=true`. Sur un hôte standard, il signale les paquets manquants et s'arrête ; l'installation automatique est utilisée uniquement lors de la création du conteneur.
 
-## Outils de construction
+Pour une compilation `DECOMPOSE_DPKG_STATUS=true` par défaut, installez `minios-dpkg-state` depuis la suite générique du dépôt APT MiniOS. Téléchargez le `.deb` correspondant à l’architecture de votre hôte depuis le [répertoire des paquets MiniOS sur GitHub](https://github.com/minios-linux/deb/tree/master/debian/pool/main/m/minios-live-config).
 
-MiniOS fournit deux outils principaux pour la construction :
+Lorsque la décomposition est activée, chaque module contenant des paquets ne stocke que ses modifications apportées à la `dpkg`base de données d’état des paquets. Avant d’installer des paquets pour un nouveau module, le générateur utilise `minios-dpkg-state` pour reconstruire la base de données à partir du système de base et de ses modules. APT peut ainsi déterminer quels paquets sont déjà installés lorsqu’il résout les dépendances. Lors de la création du module, l’outil auxiliaire n’enregistre que les modifications de ce module.
 
-### minios-cmd (Recommandé)
+Lorsque la décomposition est activée, les étapes `build-live`, `build-modules` et `build-boot` vérifient l’index du dépôt pour l’architecture de l’hôte avant de continuer. Le paquet installé doit satisfaire à la fois la version minimale requise par le générateur et celle publiée pour cette architecture. Le générateur ne l’installe ni ne le met à niveau automatiquement. En cas d’échec de la vérification, suivez les instructions d’installation affichées ; elles comprennent, si disponible, une URL `.deb` directe.
 
-Un utilitaire en ligne de commande qui simplifie la configuration et le lancement des constructions. Il offre une interface conviviale pour définir divers paramètres de construction :
+La configuration par défaut vérifie la connectivité Internet. Cette vérification peut être désactivée avec `CHECK_INTERNET_CONNECTION=false` et est ignorée si un dépôt de cache APT est préparé. Toutefois, tous les paquets et fichiers de démarrage requis doivent rester disponibles dans les dépôts ou caches configurés.
 
-- Distribution cible (buster, bookworm, trixie, etc.)
-- Architecture (amd64, i386)
-- Environnement de bureau (core, flux, xfce, lxqt)
-- Variante de paquets (minimum, standard, toolbox, ultra)
-- Options du noyau
-- Paramètres de langue et de fuseau horaire
+Si `USE_APT_CACHER=true`, un service apt-cacher-ng accessible doit déjà être configuré à l'adresse `APT_CACHER_ADDRESS` ; sinon, définissez l'option sur `false` avant de lancer la création.
 
-**Utilisation :**
-```bash
-# Build with default configuration
-minios-cmd -d bookworm -a amd64 -de xfce -pv standard
+::: danger Confiance dans l'amorçage
+Le processus d'amorçage actuel appelle debootstrap avec `--no-check-gpg` et récupère la clé d'archive MiniOS via HTTP non authentifié. N'utilisez pas l'image obtenue comme artefact de version fiable tant que ces sources ne garantissent pas l'authentification de la clé et la vérification de l'amorçage.
+:::
 
-# Build with custom options
-minios-cmd -d bookworm -a amd64 -de xfce -pv toolbox -c zstd -l en_US -tz "Europe/Prague"
-```
+## Construction rapide
 
-Pour plus d'informations sur l'utilisation, consultez la [documentation minios-cmd](https://github.com/minios-linux/minios-live/blob/master/docs/minios-cmd.md).
+Clonez le dépôt et exécutez le frontal depuis sa racine :
 
-### minios-live (Avancé)
-
-Le script principal de construction qui orchestre le processus étape par étape :
-
-- Préparation de l'environnement de construction
-- Installation du système de base
-- Intégration de l'environnement de bureau choisi
-- Création du système de fichiers SquashFS
-- Configuration du processus de démarrage
-- Génération de l'image ISO amorçable
-
-**Utilisation :**
-```bash
-# Complete build
-./minios-live -
-
-# Specific stages
-./minios-live build-bootstrap
-./minios-live build-chroot - build-live
-```
-
-Pour plus d'informations sur l'utilisation, consultez la [documentation minios-live](https://github.com/minios-linux/minios-live/blob/master/docs/minios-live.md).
-
-## Structure du projet
-
-Le système de construction MiniOS est organisé comme suit :
-
-```plaintext
-minios-live/
-├── linux-live/                 # Core scripts and build libraries
-│   ├── bootfiles/              # Files and templates for booting (GRUB, ISOLINUX, EFI, etc.)
-│   ├── environments/           # Environment descriptions and settings
-│   ├── initramfs/              # Scripts for creating initramfs
-│   ├── scripts/                # Module scripts and templates
-│   ├── build-initramfs         # Script for separate initramfs build
-│   ├── build.conf              # Main build configuration file
-│   ├── condinapt               # Script/tool for working with package lists
-│   ├── install-chroot          # Script for installing into the chroot environment
-│   ├── minioslib               # Core Bash function library
-│   └── prerequisites.list      # List of required packages for installation on the host for building
-├── tools/                      # Auxiliary build scripts
-├── minios-cmd                  # CLI utility for setting build parameters
-└── minios-live                 # Main script for building MiniOS
-```
-
-## Processus de construction
-
-Le processus de construction suit une séquence structurée d'étapes :
-
-```mermaid
-flowchart TD
-    Start([Start Build]) --> Choice{Choose Tool}
-
-    Choice -->|Easy Setup| A([minios-cmd<br/>Configure Parameters])
-    Choice -->|Advanced Control| B([minios-live<br/>Direct Execution])
-
-    A --> A1[Generate build.conf]
-    A1 --> B
-
-    B --> PreCheck{🌐 Internet Check<br/>Network Required}
-    PreCheck -->|❌ No Internet| NetworkFail[❌ Build Cannot Start<br/>• Check network connection<br/>• Verify DNS resolution<br/>• Configure proxy if needed]
-    PreCheck -->|✅ Connected| C1
-
-    NetworkFail --> PreCheck
-
-    C1[build-bootstrap<br/>📦 Create Base System<br/>• Run debootstrap<br/>• Install core packages<br/>• Setup chroot environment]
-
-    C1 --> C2[build-chroot<br/>🔧 Configure System<br/>• Install base packages<br/>• Configure settings<br/><br/>]
-
-    C2 --> C3[build-live<br/>🗜️ Create Core SquashFS<br/>• Compress base system<br/>• Create 00-core.sb module<br/>• Prepare live environment]
-
-    C3 --> C4[build-modules<br/>📚 Build Environment Modules<br/>• Process linked modules<br/>• Create SquashFS files<br/>• Apply conditional packages]
-
-    C4 --> C5[build-boot<br/>🥾 Prepare Boot System<br/>• Setup GRUB & ISOLINUX<br/>• Create initramfs<br/>• Configure boot parameters]
-
-    C5 --> C6[build-config<br/>⚙️ Generate Boot Configs<br/>• Create menu entries<br/>• Configure live options<br/><br/>]
-
-    C6 --> C7[build-iso<br/>💿 Create Final ISO<br/>• Combine all components<br/>• Generate bootable image<br/><br/>]
-
-    C7 --> Success([✅ Final ISO Ready<br/>📁 build/iso/])
-
-    %% Alternative paths
-    C1 -.->|Skip to specific stage| C4
-    C3 -.->|Rebuild modules only| C4
-    C4 -.->|Update boot only| C5
-    C6 -.->|Repack ISO only| C7
-
-    %% Error handling
-    C1 --> Error1{Bootstrap Failed?}
-    Error1 -->|Yes| Fix1[Check network<br/>Verify repositories<br/>Install prerequisites<br/><br/>]
-    Error1 -->|No| C2
-    Fix1 --> C1
-
-    C4 --> Error2{Module Build Failed?}
-    Error2 -->|Yes| Fix2[Check package availability<br/>Verify conditions<br/>Review install scripts<br/><br/>]
-    Error2 -->|No| C5
-    Fix2 --> C4
-
-    %% Styling
-    classDef processBox fill:#e1f5fe,stroke:#0277bd,stroke-width:2px
-    classDef choiceBox fill:#fff3e0,stroke:#f57c00,stroke-width:2px
-    classDef errorBox fill:#ffebee,stroke:#d32f2f,stroke-width:2px
-    classDef successBox fill:#e8f5e8,stroke:#388e3c,stroke-width:2px
-    classDef criticalBox fill:#fce4ec,stroke:#c2185b,stroke-width:3px
-
-    class C1,C2,C3,C4,C5,C6,C7 processBox
-    class Choice,PreCheck,Error1,Error2 choiceBox
-    class Fix1,Fix2 errorBox
-    class Success successBox
-    class NetworkFail criticalBox
-```
-
-### Explication des étapes de construction
-
-1. **`build-bootstrap`** - Crée le système de base minimal avec debootstrap
-2. **`build-chroot`** - Installe les paquets et configure le système dans un environnement chroot
-3. **`build-live`** - Crée l'image SquashFS principale avec le système de base
-4. **`build-modules`** - Construit des modules SquashFS supplémentaires pour des logiciels additionnels
-5. **`build-boot`** - Prépare le chargeur d'amorçage et les fichiers du noyau
-6. **`build-config`** - Génère les fichiers de configuration du démarrage
-7. **`build-iso`** - Crée l'image ISO finale amorçable
-
-### Options de construction
-
-#### Construction complète du système
-
-```bash
-# Full automated build
-./minios-live -
-# or
-./minios-live build-bootstrap - build-iso
-```
-
-#### Constructions incrémentielles
-
-```bash
-# Run only bootstrap stage
-./minios-live build-bootstrap
-
-# Run from chroot to live stages
-./minios-live build-chroot - build-live
-
-# Run from modules to completion
-./minios-live build-modules -
-
-# Build only ISO from existing data
-./minios-live build-iso
-```
-
-## Système de configuration
-
-### Fichiers de configuration de construction
-
-#### Configuration principale : `linux-live/build.conf`
-
-Il s'agit du fichier de configuration principal qui définit :
-- **Paramètres de distribution** : Distribution cible (buster, bookworm, trixie, sid)
-- **Architecture** : amd64, i386, i386-pae (bookworm et versions antérieures uniquement ; trixie et sid ne prennent en charge que amd64)
-- **Environnement de bureau** : core, flux, xfce, lxqt
-- **Variante de paquets** : minimum, standard, toolbox, ultra
-- **Compression** : xz, lzo, gz, lz4, zstd
-- **Paramètres du noyau** : type, support AUFS, compilation DKMS
-- **Paramètres de langue** : langue, fuseau horaire, disposition du clavier
-
-#### Configuration d'exécution : `minios_build.conf`
-
-Généré automatiquement pendant le processus de construction et contient les paramètres spécifiques à l'exécution pour l'environnement chroot.
-
-### Variantes de paquets
-
-MiniOS prend en charge différentes variantes de paquets qui déterminent les logiciels inclus :
-
-- **minimum** : Paquets essentiels uniquement
-- **standard** : Applications bureautiques standards
-- **toolbox** : Outils de développement et utilitaires avancés
-- **ultra** : Suite logicielle complète avec applications supplémentaires
-
-La sélection des paquets est contrôlée à l'aide de marqueurs conditionnels dans les fichiers `packages.list` :
-```
-# Install only in toolbox and ultra variants
-firefox +pv=toolbox +pv=ultra
-
-# Install only in minimum variant
-basic-tool +pv=minimum
-```
-
-## Système de modules
-
-### Structure des modules
-
-Le système de construction utilise une structure de modules numérotés située dans `linux-live/scripts/` :
-
-```
-00-core/          # Base system packages
-01-kernel/        # Linux kernel
-02-firmware/      # Hardware firmware
-03-gui-base/      # Basic GUI libraries
-04-xfce-desktop/  # Desktop environment
-05-apps/          # Desktop applications
-10-example/       # Example module template
-```
-
-### Composants d'un module
-
-Chaque dossier de module contient :
-
-- **`packages.list`** : Liste des paquets à installer avec des marqueurs conditionnels
-- **`install`** : Script Bash exécuté lors de la construction du module
-- **`rootcopy-install/`** : Fichiers copiés dans le système pendant la construction
-- **`rootcopy-postinstall/`** : Fichiers copiés après l'installation des paquets
-- **`skip_conditions.conf`** : Conditions pour ignorer la construction du module
-- **`patches/`** : Correctifs appliqués avant la construction (non disponible pour 00-core)
-
-### Exemple de modèle de module
-
-Le module **`10-example/`** sert de modèle pour créer de nouveaux modules. Il contient :
-
-- Un fichier `packages.list` complet avec des exemples de marqueurs conditionnels
-- Un script `install` basique montrant l'utilisation correcte de condinapt
-- Des exemples de dossiers `rootcopy-install/` et `rootcopy-postinstall/`
-- Des commentaires de documentation expliquant chaque composant
-
-**Pour créer un nouveau module** : Copiez le dossier `10-example` et modifiez-le selon vos besoins :
-```bash
-cp -r linux-live/scripts/10-example linux-live/scripts/06-my-module
-```
-
-Ce modèle est utilisé tout au long de cette documentation et constitue le meilleur point de départ pour des modules personnalisés.
-
-### Chargement des modules selon l'environnement
-
-Le système de modules fonctionne via des configurations d'environnement dans `linux-live/environments/`. Chaque dossier d'environnement contient des liens symboliques vers les modules à inclure pour cet environnement de bureau et cette variante de paquets.
-
-#### Environnements disponibles
-
-```bash
-linux-live/environments/
-├── core/          # Core system (no desktop)
-├── flux/          # Flux desktop environment
-├── lxqt/          # LXQt desktop environment
-├── xfce/          # XFCE desktop environment
-└── xfce-debug/    # XFCE with debug modules
-```
-
-Chaque dossier d'environnement contient des liens symboliques vers les dossiers de modules dans `linux-live/scripts/` :
-
-```bash
-# Example: XFCE environment
-linux-live/environments/xfce/
-├── 01-kernel -> ../../scripts/01-kernel
-├── 02-firmware -> ../../scripts/02-firmware
-├── 03-gui-base -> ../../scripts/03-gui-base
-├── 04-xfce-desktop -> ../../scripts/04-xfce-desktop
-├── 05-apps -> ../../scripts/05-apps
-└── 06-firefox -> ../../scripts/10-firefox
-```
-
-#### Construction des modules
-
-Pour construire les modules, utilisez la commande `build-modules` :
-
-```bash
-# Build all unbuilt modules for the current environment
-./minios-live build-modules
-
-# This will build all modules that:
-# 1. Are linked in the current environment directory
-# 2. Haven't been built yet
-# 3. Meet the skip conditions (if any)
-```
-
-### Scripts d'installation de module
-
-Le script `install` de chaque module :
-- Source `/minioslib` pour les fonctions communes
-- Source `/minios_build.conf` pour la configuration de la construction
-- Configure les sélections debconf pour l'installation automatisée des paquets
-- Effectue la configuration personnalisée et les modifications de fichiers
-- Utilise les couleurs de la console pour le formatage de la sortie
-
-Structure d'exemple :
-```bash
-#!/bin/bash
-set -e          # exit on error
-set -o pipefail # exit on pipeline error
-set -u          # treat unset variable as error
-
-. /minioslib
-. /minios_build.conf
-
-SCRIPT_DIR="$(dirname "$(readlink -f "$0")")"
-console_colors
-
-# Debconf pre-configurations
-DEBCONF_SETTINGS=(
-    "package-name package-name/option boolean true"
-)
-
-# Apply debconf settings
-for SETTING in "${DEBCONF_SETTINGS[@]}"; do
-    echo "${SETTING}" | debconf-set-selections -v
-done
-
-# Custom installation and configuration logic
-# ...
-```
-
-## Gestion des paquets avec CondinAPT
-
-CondinAPT est le système d'installation conditionnelle de paquets de MiniOS qui gère la sélection des paquets selon les paramètres de construction comme l'environnement de bureau, la distribution et la variante de paquets.
-
-### Utilisation de base
-
-Chaque module contient un fichier `packages.list` avec des spécifications conditionnelles de paquets :
-
-```bash
-# Basic syntax examples
-package-name                    # Always install
-package-name +pv=toolbox       # Install only for toolbox variant
-package-name +de=xfce          # Install only for XFCE desktop
-package-name -pv=minimum       # Install except for minimum variant
-preferred-pkg || fallback-pkg  # Try first, use second if unavailable
-```
-
-### Utilisation de CondinAPT dans les scripts de module
-
-Utilisation standard dans les scripts d'installation de module :
-
-```bash
-# Load MiniOS library and install packages
-. /minioslib || exit 1
-/linux-live/condinapt \
-    -l "$CWD/packages.list" \
-    -c /linux-live/build.conf \
-    -m /linux-live/condinapt.map
-```
-
-### Documentation complète
-
-Pour une documentation complète de CondinAPT incluant la syntaxe avancée, les filtres, les files d'attente de priorité, les modes de débogage et des exemples concrets, consultez : **[CondinAPT.md](/development/CondinAPT.md)**
-
-### Filtres de conditions courants
-
-- `+pv=variant` - Variante de paquets (minimum, standard, toolbox, ultra)
-- `+d=distribution` - Distribution (bookworm, trixie, jammy, noble)
-- `+de=desktop` - Environnement de bureau (core, flux, xfce, lxqt)
-- `+da=architecture` - Architecture (amd64, i386)
-- `+dt=type` - Type de distribution (debian, ubuntu)
-
-## Construire votre première ISO
-
-### Démarrage rapide
-
-1. **Clonez le dépôt et préparez-vous :**
 ```bash
 git clone https://github.com/minios-linux/minios-live.git
 cd minios-live
+sudo ./minios-cmd -d trixie -a amd64 -de xfce -pv standard
 ```
 
-2. **Installez les prérequis :**
+Les quatre options de cible sont obligatoires si aucun fichier de configuration n’est sélectionné :
+
+| Option | Paramètre |
+| --- | --- |
+| `-d`, `--distribution` | Suite de la distribution cible |
+| `-a`, `--architecture` | Architecture cible |
+| `-de`, `--desktop-environment` | Environnement de modules |
+| `-pv`, `--package-variant` | `minimum`, `standard`, `toolbox`, ou `ultra` |
+
+Les valeurs actuellement prises en charge pour la distribution, l’architecture, le bureau, la compression et la variante sont indiquées dans `linux-live/build.conf`. Ne déduisez pas la prise en charge d’une ancienne commande d’exemple.
+
+## Interfaces de construction
+
+### `minios-cmd`
+
+`minios-cmd` copie le modèle de configuration dans le répertoire de travail cible, écrit les paramètres de l’interface dans cette copie et lance le `minios-live -` pipeline complet. Options courantes :
+
+| Option | Effet |
+| --- | --- |
+| `-b`, `--build-dir` | Sélectionner la racine des fichiers de build |
+| `-c`, `--compression-type` | Sélectionner la compression SquashFS |
+| `-kp`, `--kernel-provider` | Sélectionner `distribution` ou `minios` |
+| `-kf`, `--kernel-flavour` | Sélectionner une variante du noyau de la distribution |
+| `-mk`, `--minios-kernel` | Sélectionner le fournisseur du noyau MiniOS |
+| `-mks`, `--minios-kernel-series` | Sélectionner `auto`, `6.1`, ou `6.12` et indiquer le fournisseur MiniOS |
+| `-kpm`, `--kernel-payload-mode` | Sélectionner `runtime` ou `full` |
+| `-dkms`, `--kernel-build-dkms` | Construire les pilotes facultatifs pour le noyau sélectionné |
+| `-l`, `--locale` | Définir la langue du système |
+| `-ml`, `--multilingual` | Générer plusieurs paramètres régionaux |
+| `-kl`, `--keep-locales` | Conserver les paramètres régionaux disponibles |
+| `-tz`, `--timezone` | Définir le fuseau horaire du système live |
+| `-ib`, `--initramfs-builder` | Sélectionner `livekit` ou `dracut` |
+| `-mln`, `--menu-language` | Sélectionner la langue du menu de démarrage |
+
+Par exemple :
+
 ```bash
-sudo apt-get update
-sudo apt-get install sudo binutils debootstrap squashfs-tools xz-utils lz4 zstd xorriso mtools rsync grub-efi-amd64-bin grub-pc-bin
+sudo ./minios-cmd -d bookworm -a amd64 -de xfce -pv toolbox \
+  -c zstd -mks 6.1 -kpm runtime -dkms
 ```
 
-3. **Construisez avec minios-cmd (recommandé) :**
+Générer une configuration sans lancer le build :
+
 ```bash
-./minios-cmd -d bookworm -a amd64 -de xfce -pv standard
+sudo ./minios-cmd --config-only \
+  -d trixie -a amd64 -de xfce -pv standard
 ```
 
-4. **Ou construisez avec minios-live :**
+Sans destination différente, cette commande écrit `build/build.conf`. L’interface nécessite toujours les droits root dans ce mode.
+
+`--config-file FILE` sélectionne une configuration à copier. L’implémentation actuelle écrit ensuite dans la copie de travail les valeurs analysées de la ligne de commande et les valeurs par défaut non vides de l’interface, malgré la formulation plus concise dans `--help`. Pour utiliser une configuration exacte, gérée manuellement, lancez directement `minios-live` et vérifiez le fichier actif au lieu de vous fier à la fusion effectuée par l’interface.
+
+Ne combinez pas `--config-only` avec `--config-file` pointant vers une configuration existante : le mode configuration seule copie le modèle par défaut à cet emplacement.
+Utilisez `-b DIR --config-only` pour choisir une autre destination pour la configuration générée.
+
+### `minios-live`
+
+`minios-live` est le backend de préparation. Dans une copie du dépôt source, il lit par défaut `linux-live/build.conf` ; une copie installée lit `/etc/minios-live/build.conf`. Sélectionnez un autre fichier et une autre racine de sortie à l’aide de variables d’environnement :
+
 ```bash
-./minios-live -
+sudo env \
+  BUILD_CONF=/absolute/path/build-trixie.conf \
+  BUILD_DIR=/absolute/path/minios-build \
+  ./minios-live -
 ```
 
-### Personnaliser votre construction
+Utilisez un chemin `BUILD_CONF` absolu pour `sudo`. Les fichiers de configuration sont interprétés comme des scripts Bash : utilisez uniquement des fichiers fiables. Le backend ne propose aucun argument pour remplacer des variables de configuration individuelles.
 
-1. **Copiez et éditez la configuration :**
+## Étapes du build
+
+Le pipeline s’exécute dans cet ordre :
+
+1. `build-bootstrap` crée la racine minimale cible avec debootstrap.
+2. `build-chroot` installe et configure le système de base.
+3. `build-live` crée le `00-core` module SquashFS.
+4. `build-modules` construit les modules ordonnés de l’environnement sélectionné.
+5. `build-boot` génère l’initramfs, le noyau, les fichiers EFI et le chargeur de démarrage.
+6. `build-config` génère MiniOS et la configuration de démarrage.
+7. `build-iso` publie l’ISO amorçable et sa somme de contrôle.
+8. `remove-sources` supprime le répertoire de travail sélectionné si cette option est configurée.
+
+Les noms avec traits d’union présentés ci-dessus et les formes avec traits de soulignement sont tous acceptés.
+
 ```bash
-cp linux-live/build.conf linux-live/build-custom.conf
-# Edit build-custom.conf with your preferences
+# Complete pipeline
+sudo ./minios-live -
+
+# One stage only
+sudo ./minios-live build-iso
+
+# Inclusive range
+sudo ./minios-live build-chroot - build-live
+
+# First stage through build-live
+sudo ./minios-live - build-live
+
+# build-modules through remove-sources
+sudo ./minios-live build-modules -
 ```
 
-2. **Construisez avec la configuration personnalisée :**
-```bash
-BUILD_CONF=linux-live/build-custom.conf ./minios-live -
+Une commande partielle ne recrée pas les entrées omises. `build-iso` ne fait que empaqueter l’arborescence d’image préparée, et `build-modules` ne peut pas recréer `00-core`. Après avoir modifié une étape en amont, relancez le build jusqu’à la dernière étape qui en dépend.
+
+Un pipeline complet commence par `build-bootstrap`, qui supprime les répertoires `core/` et `image/` existants de la cible sélectionnée. Sauvegardez tout contenu qui ne peut pas être régénéré avant de commencer ; les arborescences générées de la cible sont des sorties de build, pas un espace de stockage durable pour les sources.
+
+Si `REMOVE_SOURCES=true`, l’étape finale `remove-sources` supprime puis recrée l’intégralité du répertoire de travail `build/<distribution>-<variant>-<architecture>/` et pas seulement les archives de sources téléchargées. Les ISO publiées, les caches partagés et les journaux situés en dehors de ce répertoire sont conservés.
+
+<a id="configuration"></a>
+
+## Configuration
+
+`linux-live/build.conf` contrôle l’identité de la cible, le noyau, les paramètres régionaux, le chargeur de démarrage, l’utilisateur live, les services, les caches, les instantanés, le nettoyage et la publication. Voici les principaux groupes :
+
+- `DISTRIBUTION`, `DISTRIBUTION_ARCH`, `DESKTOP_ENVIRONMENT`, et `PACKAGE_VARIANT` sélectionnent la cible et la chaîne de modules.
+- `COMP_TYPE` contrôle la compression SquashFS.
+- `LIVE_MODULE_MODE` sélectionne `merged` (valeur par défaut pour toutes les variantes) ou `simple` l’intégration [à live-config](/reference/configuration/live-config#module-integration-and-package-state). Les deux modes peuvent être utilisés avec l’un ou l’autre format d’état des paquets.
+- `DECOMPOSE_DPKG_STATUS` sélectionne le format d’état des paquets. Utilisez `true` (valeur par défaut) pour les modifications par module dans `var/lib/dpkg/status.d/`, ou `false` pour les instantanés `var/lib/dpkg/status` classiques. Avec `false`, la compilation ne nécessite pas l’outil `minios-dpkg-state` de l’hôte. Si vous changez de format, recompilez toute la chaîne de modules avec `./minios-live -` ou utilisez un `BUILD_DIR` distinct.
+- `KERNEL_*` et `MINIOS_KERNEL_SERIES` contrôlent l’acquisition du noyau et sa charge utile.
+- `INITRAMFS_BUILDER`, `INITRAMFS_CRYPT`, `BOOTLOADER`, `MENU_LANG`, et `SERIAL_CONSOLE` contrôlent les artefacts de démarrage.
+- `USE_ROOTFS`, `USE_APT_CACHE`, `USE_SHARED_APT_CACHE`, `USE_APT_CACHE_REPO`, et `USE_APT_CACHER` contrôlent les entrées réutilisables.
+- `VERBOSITY_LEVEL` accepte `0`, `1`, ou `2`.
+- `REMOVE_OLD_ISO`, `REMOVE_SOURCES`, et `BUILD_TEST_ISO` contrôlent la publication et le nettoyage.
+
+Ne modifiez pas un `build/<target>/build.conf` généré pour remplacer la maintenance de la configuration source sélectionnée.
+
+### Sélection du noyau
+
+Le fournisseur `distribution` résout le noyau Debian ou Ubuntu sélectionné et, si DKMS est activé, les en-têtes correspondants dans un état APT isolé et signé.
+`KERNEL_AUTO_SELECT=true` déduit la suite source et l’architecture de la cible utilisateur. Définissez-le sur `false` pour utiliser les champs manuels de distribution, d’architecture, de version, d’instantané et de politique de mise à jour dans `build.conf`.
+
+Pour les compilations x86 32 bits (i386) de Debian Trixie ou Devuan Excalibur, la sélection automatique utilise le fournisseur de noyau MiniOS. Cela s’applique même si la configuration spécifie `KERNEL_PROVIDER=distribution` comme fournisseur. Trixie ne fournit plus de noyau de distribution i386.
+
+Le fournisseur `minios` installe `linux-image-SERIES-mos-ARCH`, vérifie la prise en charge de AUFS et utilise les en-têtes MiniOS correspondants pour DKMS. Il nécessite `KERNEL_FLAVOUR=none` ainsi que des architectures identiques pour les paquets utilisateur et noyau.
+Dans le code actuel, `MINIOS_KERNEL_SERIES=auto` correspond à `6.12` ; utilisez explicitement `6.1` si cette série est nécessaire.
+
+`KERNEL_PAYLOAD_MODE=runtime` conserve l’arborescence des modules du noyau, la configuration du noyau, `System.map`, les métadonnées de déploiement et l’intégration à l’exécution dans `modprobe.d`, `modules-load.d` et `udev/rules.d`. Il supprime les paquets, en-têtes, sources DKMS, outils de compilation et paquets initramfs réservés à la compilation. Les micrologiciels restent gérés par `02-firmware`. `full` conserve une charge utile de diagnostic plus complète.
+
+## Système de modules
+
+Les sources des modules se trouvent sous `linux-live/scripts/`. Un environnement situé sous `linux-live/environments/<desktop>/` contient des liens symboliques ordonnés vers les sources utilisées. Le nom propre à l’environnement détermine l’ordre de compilation et peut renuméroter une source partagée. Exemple :
+
+```text
+linux-live/environments/xfce/06-firefox -> ../../scripts/10-firefox
 ```
 
-## Personnalisation avancée
+`00-core` est généré par `build-live` et ne constitue pas un lien d’environnement ordinaire.
+Les modules `01` et suivants sont cumulatifs : chacun est compilé par-dessus les modules inférieurs applicables. `skip_conditions.conf` peut omettre des entrées pour une cible ; examinez donc l’environnement sélectionné au lieu de supposer qu’il existe une chaîne universelle.
 
-### Création d'environnements personnalisés
+Utilisez `linux-live/scripts/10-example/` comme modèle de création actuel. Un module peut contenir :
 
-Vous pouvez créer de nouveaux environnements de bureau en créant un nouveau dossier d'environnement et en configurant les modules appropriés. Voici comment créer un environnement GNOME en exemple :
-
-1. **Créez le dossier d'environnement :**
-```bash
-mkdir -p linux-live/environments/gnome
+```text
+NN-module-name/
+├── packages.list
+├── install
+├── build
+├── postinstall
+├── skip_conditions.conf
+├── patches/
+├── rootcopy-install/
+└── rootcopy-postinstall/
 ```
 
-2. **Créez le module de bureau de base (04-gnome-desktop) :**
+Seuls les fichiers nécessaires au module sont requis. `build`, `postinstall`, les conditions d’exclusion, les correctifs et les arborescences rootcopy sont facultatifs. `build` et `patches/` ne sont pas disponibles pour `00-core`.
+
+La propriété des fichiers sur l’hôte n’est pas préservée dans les arborescences rootcopy ; les fichiers copiés appartiennent généralement à `root:root`. Un manifeste `.minios-ownership` placé dans une arborescence rootcopy utilise :
+
+```text
+owner:group relative/path
+```
+
+Les chemins doivent rester dans l’arborescence. L’hôte applique immédiatement le manifeste et résout les noms à l’aide de sa base de comptes. Utilisez des valeurs numériques de `UID:GID` pour les comptes présents uniquement sur la cible, ou définissez la propriété depuis `install` ou `postinstall` dans le chroot. Déplacer le manifeste vers `rootcopy-postinstall/` ne change pas la résolution des noms.
+
+Comme le contrôle de confinement actuel ne canonicalise pas le chemin cible, n’utilisez jamais de composants `..` ni de composants de lien symbolique dans les chemins du manifeste. Inspectez les arborescences rootcopy avant une compilation avec privilèges élevés ; un chemin conçu à cette fin peut permettre à `chown` côté hôte de sortir de l’arborescence copiée.
+
+Pour les paquets, les scripts d’installation ordinaires des modules utilisent les fichiers copiés dans le chroot par `build-modules` :
+
 ```bash
-# Start with the example template for a clean base
-cp -r linux-live/scripts/10-example linux-live/scripts/04-gnome-desktop
-
-# Configure GNOME-specific packages
-cat > linux-live/scripts/04-gnome-desktop/packages.list << EOF
-# Base GNOME desktop packages
-gdm3
-gnome-shell
-gnome-session
-gnome-settings-daemon
-gnome-control-center
-nautilus
-gnome-terminal
-
-# Standard GNOME applications
-gnome-calculator +pv=standard +pv=toolbox +pv=ultra
-gnome-text-editor +pv=standard +pv=toolbox +pv=ultra
-eog +pv=standard +pv=toolbox +pv=ultra
-evince +pv=standard +pv=toolbox +pv=ultra
-
-# Additional GNOME tools
-gnome-tweaks +pv=toolbox +pv=ultra
-gnome-extensions-app +pv=toolbox +pv=ultra
-dconf-editor +pv=toolbox +pv=ultra
-EOF
-
-# Create a custom install script for GNOME-specific configuration
-cat > linux-live/scripts/04-gnome-desktop/install << 'EOF'
 #!/bin/bash
 set -e
 set -o pipefail
 set -u
 
-. /minioslib
-. /minios_build.conf
+. /minioslib || exit 1
+console_colors
+. /minios_build.conf || exit 1
 
 SCRIPT_DIR="$(dirname "$(readlink -f "$0")")"
-
-# Install packages using condinapt
-/condinapt -l "${SCRIPT_DIR}/packages.list" -c "${SCRIPT_DIR}/minios_build.conf" -m "${SCRIPT_DIR}/condinapt.conf"
-if [ $? -ne 0 ]; then
-    echo "Failed to install packages."
-    exit 1
-fi
-
-# Set GNOME as default session
-echo 'gnome' > /etc/skel/.dmrc
-echo '[Desktop]' > /etc/skel/.dmrc
-echo 'Session=gnome' >> /etc/skel/.dmrc
-
-EOF
-chmod +x linux-live/scripts/04-gnome-desktop/install
+/condinapt \
+  -l "${SCRIPT_DIR}/packages.list" \
+  -c "${SCRIPT_DIR}/minios_build.conf" \
+  -m "${SCRIPT_DIR}/condinapt.map"
 ```
 
-3. **Créez le module d'applications GNOME (05-gnome-apps) :**
+Voir [CondinAPT](/development/CondinAPT) pour la syntaxe des listes de paquets et la table de filtres MiniOS actuelle.
+
+### Ajouter un module
+
+Copiez le modèle, puis créez un lien vers celui-ci dans chaque environnement visé, à la position souhaitée propre à l’environnement :
+
 ```bash
-cp -r linux-live/scripts/10-example linux-live/scripts/05-gnome-apps
-
-cat > linux-live/scripts/05-gnome-apps/packages.list << EOF
-# GNOME Applications
-gnome-software +pv=standard +pv=toolbox +pv=ultra
-gnome-system-monitor +pv=standard +pv=toolbox +pv=ultra
-gnome-disk-utility +pv=standard +pv=toolbox +pv=ultra
-gnome-screenshot +pv=standard +pv=toolbox +pv=ultra
-gnome-calendar +pv=toolbox +pv=ultra
-gnome-weather +pv=toolbox +pv=ultra
-gnome-maps +pv=ultra
-rhythmbox +pv=toolbox +pv=ultra
-totem +pv=toolbox +pv=ultra
-EOF
-
-# Create a custom install script for GNOME applications
-cat > linux-live/scripts/05-gnome-apps/install << 'EOF'
-#!/bin/bash
-set -e
-set -o pipefail
-set -u
-
-. /minioslib
-. /minios_build.conf
-
-SCRIPT_DIR="$(dirname "$(readlink -f "$0")")"
-
-# Install packages using condinapt
-/condinapt -l "${SCRIPT_DIR}/packages.list" -c "${SCRIPT_DIR}/minios_build.conf" -m "${SCRIPT_DIR}/condinapt.conf"
-if [ $? -ne 0 ]; then
-    echo "Failed to install packages."
-    exit 1
-fi
-
-# Configure default applications for GNOME
-mkdir -p /etc/skel/.config
-
-# Set default applications
-cat > /etc/skel/.config/mimeapps.list << 'MIME_EOF'
-[Default Applications]
-text/plain=gnome-text-editor.desktop
-image/jpeg=eog.desktop
-image/png=eog.desktop
-application/pdf=evince.desktop
-video/mp4=totem.desktop
-audio/mpeg=rhythmbox.desktop
-MIME_EOF
-
-EOF
-chmod +x linux-live/scripts/05-gnome-apps/install
+cp -a linux-live/scripts/10-example linux-live/scripts/10-my-module
+ln -s ../../scripts/10-my-module \
+  linux-live/environments/xfce/07-my-module
 ```
 
-4. **Liez les modules à l'environnement GNOME :**
+Adaptez `packages.list`, les scripts, les métadonnées et le contenu rootcopy avant la compilation.
+Vérifiez chaque bureau, variante, distribution et architecture déclarés.
+
+## Reconstruire en toute sécurité
+
+Les artefacts des modules existants sont ignorés. Lorsqu’un module cumulatif inférieur change, supprimez son artefact ainsi que tous les artefacts des modules suivants avant d’exécuter `build-modules` ; conserver les modules supérieurs préserverait du contenu compilé à partir de l’ancienne couche inférieure. Identifiez les artefacts d’après l’ordre des modules dans l’environnement sélectionné et leur nom, car les conditions d’exclusion peuvent créer des trous dans la numérotation.
+
+La couche du noyau est un cas particulier. Pour reconstruire uniquement `01-kernel`, supprimez son artefact pour la cible sélectionnée, puis reconstruisez depuis les modules jusqu’à la publication :
+
 ```bash
-# Link base system modules (same for all environments)
-ln -s ../../scripts/01-kernel linux-live/environments/gnome/01-kernel
-ln -s ../../scripts/02-firmware linux-live/environments/gnome/02-firmware
-ln -s ../../scripts/03-gui-base linux-live/environments/gnome/03-gui-base
-
-# Link GNOME-specific modules
-ln -s ../../scripts/04-gnome-desktop linux-live/environments/gnome/04-gnome-desktop
-ln -s ../../scripts/05-gnome-apps linux-live/environments/gnome/05-gnome-apps
-
-# Link additional modules as needed
-ln -s ../../scripts/10-firefox linux-live/environments/gnome/06-firefox
+rm build/trixie-standard-amd64/image/minios/01-kernel-*.sb
+sudo ./minios-live build-modules -
 ```
 
-5. **Configurez la construction pour l'environnement GNOME :**
+Vérifiez le chemin de la cible avant la suppression. N’appliquez pas cette méthode à `00-core` et ne supposez pas qu’elle est sans risque pour les modules `02` et suivants.
+
+Pour un module ordinaire tel que `03-gui-base`, supprimez son artefact ainsi que tous les artefacts des modules applicables suivants, puis exécutez la même plage de `build-modules -`. Pour les changements concernant uniquement initramfs, EFI ou le démarrage, laissez les modules SquashFS en place et exécutez :
+
 ```bash
-# Copy and modify build configuration
-cp linux-live/build.conf linux-live/build-gnome.conf
-sed -i 's/DESKTOP_ENVIRONMENT=".*"/DESKTOP_ENVIRONMENT="gnome"/' linux-live/build-gnome.conf
-sed -i 's/PACKAGE_VARIANT=".*"/PACKAGE_VARIANT="standard"/' linux-live/build-gnome.conf
-
-# Build the GNOME system
-BUILD_CONF=linux-live/build-gnome.conf ./minios-live -
+sudo ./minios-live build-boot -
 ```
 
-### Bonnes pratiques pour la structure des environnements
+Effectuez une compilation complète après toute modification de `00-core`, de la configuration bootstrap/chroot, de l’identité de la cible, de la stratégie des dépôts ou d’une autre entrée qui ne peut pas être isolée à une étape ultérieure.
 
-Lors de la création d'environnements personnalisés :
+## Sorties et journaux
 
-- **Modules de base** (01-03) : Généralement identiques pour tous les environnements
-- **Module de bureau** (04) : Contient les paquets et la configuration du bureau principal
-- **Module d'applications** (05) : Applications spécifiques au bureau
-- **Modules optionnels** (06+) : Paquets logiciels additionnels
+Avec la configuration par défaut `BUILD_DIR`, les chemins importants sont :
 
-**Convention de nommage des modules :**
-- Utilisez le format `04-{desktop}-desktop` pour le module de bureau principal
-- Utilisez `05-{desktop}-apps` ou `05-apps` pour les applications
-- Numérotez les modules supplémentaires de façon séquentielle (06, 07, 08, etc.)
+- `build/rootfs/<distribution>-<architecture>-rootfs.tar.gz`
+- `build/aptcache/<distribution>/`
+- `build/<distribution>-<variant>-<architecture>/core/`
+- `build/<distribution>-<variant>-<architecture>/image/`
+- `build/<distribution>-<variant>-<architecture>/image/minios/`
+- `build/<distribution>-<variant>-<architecture>/overlays/`
+- `build/cache/kernel/`
+- `build/iso/*.iso` et `build/iso/*.iso.sha256`
+- `build/log/build-*.log`
 
-**Considérations de configuration :**
-- Chaque environnement doit avoir des conditions d'exclusion appropriées dans les modules
-- Les paquets spécifiques au bureau doivent utiliser les conditions `+de={environment}`
-- Testez soigneusement avec différentes variantes de paquets (minimum, standard, toolbox, ultra)
+Les noms ISO dépendent des paramètres de compilation, du mode de publication et des horodatages. Utilisez le chemin affiché par la compilation réussie au lieu d’essayer de deviner le nom complet du fichier.
 
-### Ajout de modules personnalisés
+## Secrets et artefacts de débogage
 
-1. **Créez un nouveau module à partir du modèle :**
+Ne placez pas de jeton Ubuntu Pro dans le système de gestion de versions, la documentation, l’historique du shell ou des journaux partagés. Préférez un fichier de configuration privé situé en dehors du dépôt :
+
 ```bash
-cp -r linux-live/scripts/10-example linux-live/scripts/06-custom-module
+install -m 600 linux-live/build.conf /private/path/build-trixie.conf
+sudo env BUILD_CONF=/private/path/build-trixie.conf ./minios-live -
 ```
 
-2. **Éditez le packages.list :**
-```bash
-# Edit linux-live/scripts/06-custom-module/packages.list
-# Add your packages with appropriate conditional markers
-```
+Définissez `USE_UBUNTU_PRO=true` et `UBUNTU_PRO_TOKEN=...` uniquement dans ce fichier. La compilation supprime les données Pro de l’image, mais le fichier présent sur l’hôte contient toujours le secret.
 
-3. **Personnalisez le script d'installation :**
-```bash
-# Edit linux-live/scripts/06-custom-module/install
-# Add custom configuration and setup commands
-```
+Lorsque Pro est demandé pour une suite Ubuntu prise en charge, le générateur vérifie que `esm-infra` et `esm-apps` sont activés et qu’APT a chargé les deux index de sécurité. En cas d’échec de l’activation ou d’actualisation incomplète des index, la compilation s’arrête au lieu d’utiliser silencieusement les seuls dépôts publics.
 
-4. **Liez le module à votre environnement :**
-```bash
-ln -s ../../scripts/06-custom-module linux-live/environments/xfce/06-custom-module
-```
+`DEBUG_SSH_KEYS=true` génère des clés privées à des fins de débogage. Considérez l’image obtenue comme temporaire et ne la publiez jamais sans avoir vérifié que la clé en est absente.
 
-5. **Construisez les modules :**
-```bash
-./minios-live build-modules
-```
+Repasser l’option à `false` ne supprime pas les clés déjà générées dans `build/<target>/image/minios/debug_ssh_key`, les fichiers `authorized_keys.*` adjacents ni `build/<target>/debug_ssh_key`. Utilisez une cible vierge ou supprimez explicitement ces fichiers, puis inspectez l’arborescence ISO avant publication.
 
 ## Dépannage
 
-### Problèmes courants
+- Les échecs de l’amorçage initial sont généralement liés à l’accès aux dépôts, à la prise en charge de debootstrap, à l’architecture, aux instantanés ou à des prérequis manquants sur l’hôte.
+- Les échecs du système de base et des modules sont généralement liés à la disponibilité des paquets, aux filtres CondinAPT, aux scripts des responsables de paquets, au contenu de rootcopy ou à un module inférieur obsolète.
+- Les échecs au démarrage sont généralement liés au noyau sélectionné, au générateur d’initramfs, à l’obtention des fichiers EFI, à la génération de GRUB/SYSLINUX ou à des fichiers nécessaires au démarrage manquants.
+- Les échecs de création de l’ISO sont généralement liés à l’arborescence de l’image préparée, à xorriso, à l’espace de stockage disponible ou aux paramètres de nettoyage.
 
-1. **La construction échoue au démarrage - Connexion Internet requise :**
-   - **Problème** : `minios-live` effectue une vérification obligatoire de la connectivité Internet au lancement
-   - **Solution** : Assurez-vous d'avoir une connexion Internet stable avant de lancer la construction
-   - **Vérification** : Vérifiez la résolution DNS : `nslookup deb.debian.org`
-   - **Proxy** : Configurez les paramètres proxy si vous êtes derrière un pare-feu d'entreprise
-   - **Remarque** : La construction ne peut pas continuer sans accès à Internet
-
-2. **La construction échoue pendant le bootstrap :**
-   - Vérifiez que les dépôts de la distribution cible sont accessibles
-   - Assurez-vous que les prérequis sont installés
-   - Test : `wget -q --spider http://deb.debian.org`
-
-3. **Erreurs lors de la construction de modules :**
-   - Vérifiez la disponibilité des paquets dans la distribution cible
-   - Vérifiez la syntaxe des marqueurs conditionnels
-   - Contrôlez le script d'installation pour détecter d'éventuelles erreurs
-
-4. **Paquets manquants :**
-   - Vérifiez les conditions condinapt
-   - Vérifiez les noms des paquets pour la distribution cible
-   - Contrôlez les paramètres de variantes de paquets
-
-5. **Problèmes de démarrage :**
-   - Vérifiez la configuration de GRUB
-   - Vérifiez la génération du kernel et de l'initramfs
-   - Contrôlez les fichiers du bootloader
-
-### Mode débogage
-
-Activez l'affichage des logs de débogage en définissant le niveau de verbosité dans votre configuration de build :
-
-**Option 1 : Modifier build.conf**
-```bash
-# Edit linux-live/build.conf and set:
-VERBOSITY_LEVEL=2   # Very verbose output with detailed tracing
-# or
-VERBOSITY_LEVEL=1   # Verbose output (default)
-# or
-VERBOSITY_LEVEL=0   # Minimal output
-```
-
-**Option 2 : Créer une configuration personnalisée avec les paramètres de debug**
-```bash
-cp linux-live/build.conf linux-live/build-debug.conf
-sed -i 's/VERBOSITY_LEVEL=.*/VERBOSITY_LEVEL=2/' linux-live/build-debug.conf
-
-# Enable additional debug options
-sed -i 's/DEBUG_SSH_KEYS="false"/DEBUG_SSH_KEYS="true"/' linux-live/build-debug.conf
-sed -i 's/DEBUG_SET_ROOT_PASSWORD="false"/DEBUG_SET_ROOT_PASSWORD="true"/' linux-live/build-debug.conf
-
-# Build with debug configuration
-BUILD_CONF=linux-live/build-debug.conf ./minios-live -
-```
-
-**Niveaux de verbosité :**
-- `0` : Affichage minimal – seuls les messages essentiels
-- `1` : Affichage verbeux – informations standard de build (par défaut)
-- `2` : Affichage très détaillé – traçage complet avec le débogage bash activé
-
-### Fichiers journaux
-
-Les logs de construction sont stockés dans :
-- `build/log/` – Logs généraux de la construction
-
-### Obtenir de l'aide
-
-- Consultez le [wiki officiel](https://github.com/minios-linux/minios-live/wiki)
-- Parcourez les tickets existants sur GitHub
-- Rejoignez les forums communautaires sur [minios.dev](https://minios.dev)
+Après l’interruption d’une compilation avec privilèges, vérifiez les montages sous le répertoire de travail cible avant de réessayer. Consultez le fichier `build/log/build-*.log` correspondant ; ne modifiez pas sur place les overlays générés ni les fichiers `.sb`.
 
 ## Documentation associée
 
-- **[Créer des modules](/development/Creating-Modules.md)** – Apprenez à créer des modules SquashFS personnalisés avec des logiciels supplémentaires
-- **[Reconstruire l’ISO](/development/Rebuilding-ISO.md)** – Repackez votre système live en cours d’exécution en une ISO bootable avec `sb2iso`
-- **[CondinAPT](/development/CondinAPT.md)** – Comprendre le système conditionnel de gestion de paquets utilisé lors de la construction
+- [Gestion des modules](/preparing-and-customizing/Managing-Modules)
+- [Créer des images personnalisées](/preparing-and-customizing/Creating-Custom-MiniOS-Images)
+- [CondinAPT](/development/CondinAPT)

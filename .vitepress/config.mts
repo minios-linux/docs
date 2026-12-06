@@ -67,99 +67,106 @@ function routeRewrite(id: string) {
   return id
 }
 
-function localizeItems<T extends { text?: string; link?: string; items?: T[] }>(items: T[], locale: string): T[] {
-  const sidebarTextKeys = {
-    'About MiniOS': 'sidebar.about',
-    'Overview': 'sidebar.overview',
-    'System Architecture': 'sidebar.systemArchitecture',
-    'Installation': 'sidebar.installation',
-    'Quick Start Guide': 'sidebar.quickStartGuide',
-    'Hardware Compatibility': 'sidebar.hardwareCompatibility',
-    'Installing MiniOS': 'sidebar.installingMiniOS',
-    'MiniOS Installer': 'sidebar.miniosInstaller',
-    'USB Creation Tools': 'sidebar.usbCreationTools',
-    'UNetbootin': 'sidebar.unetbootin',
-    'dd command': 'sidebar.ddCommand',
-    'Drive Utility': 'sidebar.driveUtility',
-    'Original Method': 'sidebar.originalMethod',
-    'Configuration': 'sidebar.configuration',
-    'Boot Menus': 'sidebar.bootMenus',
-    'Boot Parameters': 'sidebar.bootParameters',
-    'Configuration File': 'sidebar.configurationFile',
-    'live-config Parameters': 'sidebar.liveConfigParameters',
-    'Session Management': 'sidebar.sessionManagement',
-    'Administration': 'sidebar.administration',
-    'Package List': 'sidebar.packageList',
-    'Kernel Management': 'sidebar.kernelManagement',
-    'Security Hardening': 'sidebar.securityHardening',
-    'Performance Optimization': 'sidebar.performanceOptimization',
-    'Virtualization': 'sidebar.virtualization',
-    'Development': 'sidebar.development',
-    'Building MiniOS': 'sidebar.buildingMiniOS',
-    'Creating Modules': 'sidebar.creatingModules',
-    'Rebuilding ISO': 'sidebar.rebuildingIso',
-    'CondinAPT': 'sidebar.condinapt',
-    'CondinAPT in MiniOS': 'sidebar.condinaptInMinios'
-  }
+const basePrefix = base.endsWith('/') ? base.slice(0, -1) : base
+
+function themeLink(locale: string, path: string) {
+  const localized = localePath(locale, path)
+  // VitePress treats a route ending in `.conf` like a static file and does not
+  // prepend `base`, so config.conf needs an explicit base-prefixed URL.
+  return localized.endsWith('/config.conf') ? `${basePrefix}${localized}` : localized
+}
+
+function localizeItems<T extends { key?: string; text?: string; link?: string; items?: T[] }>(items: T[], locale: string): T[] {
   return items.map((item) => ({
     ...item,
-    text: item.text ? message(locale, sidebarTextKeys[item.text] || item.text) : item.text,
-    link: locale !== 'root' && item.link?.startsWith('/') ? localePath(locale, item.link) : item.link,
+    text: item.key ? message(locale, item.key) : item.text,
+    link: item.link?.startsWith('/') ? themeLink(locale, item.link) : item.link,
     items: item.items ? localizeItems(item.items, locale) : undefined
   }))
 }
 
 function nav(locale = 'root') {
-  const p = (path: string) => localePath(locale, path)
+  const p = (path: string) => themeLink(locale, path)
   return [
-    { text: message(locale, 'nav.home'), link: p('/') },
-    { text: message(locale, 'nav.about'), link: p('/about/About-MiniOS') },
-    { text: message(locale, 'nav.quickStart'), link: p('/installation/Quick-Start') },
+    { text: message(locale, 'nav.quickStart'), link: p('/getting-started/Quick-Start') },
     {
       text: message(locale, 'nav.install'),
       items: [
-        { text: message(locale, 'nav.hardwareCompatibility'), link: p('/installation/Hardware-Compatibility') },
-        { text: message(locale, 'nav.installingToDisk'), link: p('/installation/Installing-MiniOS') },
+        { text: message(locale, 'sidebar.installationMethods'), link: p('/installing-minios/Installation-Methods') },
+        { text: message(locale, 'sidebar.verifyingDownloads'), link: p('/installing-minios/Verifying-Downloads') },
         {
-          text: message(locale, 'nav.usbCreationTools'),
-          link: p('/installation/tools/USB-Creation-Tools'),
+          text: message(locale, 'sidebar.installationTools'),
           items: [
-            { text: message(locale, 'nav.rufus'), link: p('/installation/tools/Rufus') },
-            { text: message(locale, 'nav.ventoy'), link: p('/installation/tools/Ventoy') },
-            { text: message(locale, 'nav.balenaEtcher'), link: p('/installation/tools/Balena-Etcher') },
-            { text: message(locale, 'nav.originalMethod'), link: p('/installation/tools/Original-Method') }
+            { text: message(locale, 'sidebar.rufus'), link: p('/installing-minios/installation-tools/Rufus') },
+            { text: message(locale, 'sidebar.ventoy'), link: p('/installing-minios/installation-tools/Ventoy') },
+            { text: message(locale, 'sidebar.balenaEtcher'), link: p('/installing-minios/installation-tools/Balena-Etcher') },
+            { text: message(locale, 'sidebar.driveUtility'), link: p('/installing-minios/installation-tools/Drive-Utility') },
+            { text: message(locale, 'sidebar.dd'), link: p('/installing-minios/installation-tools/dd') }
+          ]
+        },
+        { text: message(locale, 'sidebar.manualFileBasedInstallation'), link: p('/installing-minios/Manual-File-Based-Installation') },
+        { text: message(locale, 'sidebar.miniosInstaller'), link: p('/installing-minios/MiniOS-Installer') }
+      ]
+    },
+    {
+      text: message(locale, 'nav.use'),
+      items: [
+        { text: message(locale, 'sidebar.bootModes'), link: p('/using-minios/Boot-Modes') },
+        { text: message(locale, 'sidebar.sessionsPersistence'), link: p('/using-minios/Sessions-and-Persistence') },
+        { text: message(locale, 'sidebar.miniosApplications'), link: p('/using-minios/MiniOS-Applications') },
+        { text: message(locale, 'sidebar.networking'), link: p('/using-minios/Networking') },
+        { text: message(locale, 'sidebar.installingSoftware'), link: p('/using-minios/Installing-Software') }
+      ]
+    },
+    {
+      text: message(locale, 'nav.customize'),
+      items: [
+        { text: message(locale, 'sidebar.preconfiguringMiniOS'), link: p('/preparing-and-customizing/Preconfiguring-MiniOS') },
+        { text: message(locale, 'sidebar.managingModules'), link: p('/preparing-and-customizing/Managing-Modules') },
+        { text: message(locale, 'sidebar.managingKernels'), link: p('/preparing-and-customizing/Managing-Kernels') },
+        { text: message(locale, 'sidebar.creatingCustomImages'), link: p('/preparing-and-customizing/Creating-Custom-MiniOS-Images') },
+        { text: message(locale, 'sidebar.customizingBootMenu'), link: p('/preparing-and-customizing/Customizing-the-Boot-Menu') }
+      ]
+    },
+    {
+      text: message(locale, 'nav.maintain'),
+      items: [
+        { text: message(locale, 'sidebar.updatingMiniOS'), link: p('/maintenance-and-recovery/Updating-MiniOS') },
+        { text: message(locale, 'sidebar.backingUpMiniOS'), link: p('/maintenance-and-recovery/Backing-Up-MiniOS') },
+        { text: message(locale, 'sidebar.troubleshooting'), link: p('/maintenance-and-recovery/Troubleshooting') },
+        { text: message(locale, 'sidebar.security'), link: p('/maintenance-and-recovery/Security') },
+        { text: message(locale, 'sidebar.performance'), link: p('/maintenance-and-recovery/Performance') },
+        { text: message(locale, 'sidebar.virtualization'), link: p('/maintenance-and-recovery/Virtualization') }
+      ]
+    },
+    {
+      text: message(locale, 'nav.more'),
+      items: [
+        { text: message(locale, 'sidebar.aboutMiniOS'), link: p('/getting-started/About-MiniOS') },
+        { text: message(locale, 'sidebar.hardwareCompatibility'), link: p('/getting-started/Hardware-Compatibility') },
+        {
+          text: message(locale, 'nav.reference'),
+          items: [
+            { text: message(locale, 'sidebar.systemArchitecture'), link: p('/reference/System-Architecture') },
+            { text: message(locale, 'sidebar.networkBoot'), link: p('/reference/boot-process/Network-Boot') },
+            { text: message(locale, 'sidebar.bootParameters'), link: p('/reference/Boot-Parameters') },
+            {
+              text: message(locale, 'sidebar.configuration'),
+              items: [
+                { text: message(locale, 'sidebar.configConf'), link: p('/reference/configuration/config.conf') },
+                { text: message(locale, 'sidebar.liveConfig'), link: p('/reference/configuration/live-config') }
+              ]
+            },
+            { text: message(locale, 'sidebar.packageEditionContents'), link: p('/reference/Package-and-Edition-Contents') }
+          ]
+        },
+        {
+          text: message(locale, 'nav.development'),
+          items: [
+            { text: message(locale, 'sidebar.buildingMiniOS'), link: p('/development/Building-MiniOS') },
+            { text: message(locale, 'sidebar.condinapt'), link: p('/development/CondinAPT') }
           ]
         }
-      ]
-    },
-    {
-      text: message(locale, 'nav.configure'),
-      items: [
-        { text: message(locale, 'nav.bootMenus'), link: p('/configuration/Boot-Menus') },
-        { text: message(locale, 'nav.bootParameters'), link: p('/configuration/Boot-Parameters') },
-        { text: message(locale, 'nav.configurationFile'), link: p('/configuration/Configuration-File') },
-        { text: message(locale, 'nav.liveConfigParameters'), link: p('/configuration/live-config') },
-        { text: message(locale, 'nav.sessionManagement'), link: p('/configuration/Session-Management') }
-      ]
-    },
-    {
-      text: message(locale, 'nav.manage'),
-      items: [
-        { text: message(locale, 'nav.packages'), link: p('/administration/Packages') },
-        { text: message(locale, 'nav.kernelManagement'), link: p('/administration/Kernel-Management') },
-        { text: message(locale, 'nav.securityHardening'), link: p('/administration/Security-Hardening') },
-        { text: message(locale, 'nav.performance'), link: p('/administration/Performance-Optimization') },
-        { text: message(locale, 'nav.virtualization'), link: p('/administration/Virtualization') }
-      ]
-    },
-    {
-      text: message(locale, 'nav.develop'),
-      items: [
-        { text: message(locale, 'nav.buildingMiniOS'), link: p('/development/Building-MiniOS') },
-        { text: message(locale, 'nav.creatingModules'), link: p('/development/Creating-Modules') },
-        { text: message(locale, 'nav.rebuildingIso'), link: p('/development/Rebuilding-ISO') },
-        { text: message(locale, 'nav.condinapt'), link: p('/development/CondinAPT') },
-        { text: message(locale, 'nav.condinaptInMinios'), link: p('/development/CondinAPT-MiniOS') }
       ]
     }
   ]
@@ -287,7 +294,7 @@ function localizeFrontmatterLinks(value: unknown, locale: string): unknown {
   return Object.fromEntries(
     Object.entries(value).map(([key, item]) => {
       if (key === 'link' && typeof item === 'string' && item.startsWith('/') && !localeCodes.some((code) => item.startsWith(`/${code}/`))) {
-        return [key, localePath(locale, item)]
+        return [key, themeLink(locale, item)]
       }
       return [key, localizeFrontmatterLinks(item, locale)]
     })
@@ -298,7 +305,8 @@ function localizeInternalLink(href: string, locale: string) {
   if (!href.startsWith('/') || href.startsWith('//')) return href
 
   const basePath = `/${base.replace(/^\//, '')}`
-  const withoutBase = href.startsWith(basePath) ? href.slice(basePath.length - 1) : href
+  const hadBase = href.startsWith(basePath)
+  const withoutBase = hadBase ? href.slice(basePath.length - 1) : href
   const target = withoutBase.replace(/^\//, '')
   if (!target || target.startsWith(`${locale}/`) || localeCodes.some((code) => target.startsWith(`${code}/`))) return href
   if (target.startsWith('assets/')) return href
@@ -307,10 +315,13 @@ function localizeInternalLink(href: string, locale: string) {
   const [pathOnly, query = ''] = pathAndQuery.split('?')
   const fileName = pathOnly.split('/').pop() || ''
   const extension = fileName.includes('.') ? fileName.split('.').pop() : ''
-  if (extension && extension !== 'md' && extension !== 'html') return href
+  const isConfigConfPage = pathOnly.endsWith('/reference/configuration/config.conf')
+  if (extension && extension !== 'md' && extension !== 'html' && !isConfigConfPage) return href
 
   const cleanPath = pathOnly.replace(/\.(md|html)$/, '')
-  return localePath(locale, cleanPath) + (query ? `?${query}` : '') + (hash ? `#${hash}` : '')
+  const localized = localePath(locale, cleanPath)
+  const localizedPath = hadBase ? `${basePrefix}${localized}` : localized
+  return localizedPath + (query ? `?${query}` : '') + (hash ? `#${hash}` : '')
 }
 
 function localizeHtmlLinks(code: string, locale: string) {
@@ -336,6 +347,12 @@ function normalizeHomeFrontmatter(pageData: { relativePath: string; frontmatter:
 export default withMermaid(defineConfig({
   base,
   cleanUrls: true,
+  vite: {
+    server: {
+      // Allow access via reverse proxies without listing each hostname.
+      allowedHosts: true
+    }
+  },
   title: message('root', 'site.title'),
   description: message('root', 'site.description'),
   mermaid: {
@@ -343,6 +360,27 @@ export default withMermaid(defineConfig({
   },
   markdown: {
     config(md) {
+      // Lokit preserves these source-owned IDs while translating headings.
+      // Attach them to the heading before markdown-it-anchor runs, so links
+      // work in every locale without duplicate HTML IDs on English pages.
+      md.core.ruler.after('inline', 'stable-section-anchors', (state) => {
+        for (let i = 0; i + 1 < state.tokens.length; i++) {
+          const token = state.tokens[i]
+          // An empty <a> is inline HTML inside a paragraph in MarkdownIt.
+          const count = token.type === 'html_block' ? 1 : 3
+          const inline = state.tokens[i + 1]
+          const content = token.type === 'html_block' ? token.content
+            : token.type === 'paragraph_open' && inline?.type === 'inline'
+              ? inline.content : ''
+          const anchor = content.trim().match(/^<a id="([a-z0-9-]+)"><\/a>$/)
+          const heading = state.tokens[i + count]
+          if (anchor && heading?.type === 'heading_open') {
+            heading.attrSet('id', anchor[1])
+            state.tokens.splice(i, count)
+            i--
+          }
+        }
+      })
       const defaultRender = md.renderer.rules.link_open || ((tokens, idx, options, _env, self) => self.renderToken(tokens, idx, options))
       md.renderer.rules.link_open = (tokens, idx, options, env, self) => {
         const locale = typeof env.relativePath === 'string' ? localeFromPath(env.relativePath) : ''
@@ -400,6 +438,10 @@ export default withMermaid(defineConfig({
     }
   },
   transformHtml(code, _id, ctx) {
+    // The default language switcher treats the .conf suffix as a static file
+    // and omits base. Fix its generated links on English and localized pages.
+    code = code.replace(/href="(\/(?:[A-Za-z-]+\/)?reference\/configuration\/config\.conf(?:[?#][^"]*)?)"/g,
+      (match, href) => href.startsWith(base) ? match : `href="${basePrefix}${href}"`)
     const locale = localeFromPath(ctx.page)
     if (!localeCodes.includes(locale)) return code
     return localizeHtmlLinks(code, locale)

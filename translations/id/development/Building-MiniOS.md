@@ -1,717 +1,327 @@
+---
+updated: 2026-12-04
+program_commits:
+    minios-live: a70af61230d2891ed9ca2447019bd7210a670694
+---
+
 # Membangun MiniOS
 
-Panduan ini membahas proses lengkap untuk membangun MiniOS, termasuk pembuatan sistem, pengembangan modul, dan opsi konfigurasi lanjutan.
+MiniOS dirakit dari image inti SquashFS, modul ekstensi yang diurutkan, file kernel dan boot, serta konfigurasi yang dihasilkan. Halaman ini menjelaskan antarmuka build pada source tree saat ini dan dependensi antarhasilnya.
 
-## Ringkasan
+Jalankan `./minios-cmd --help`, `./minios-live --help`, dan periksa `build.conf` yang dipilih sebelum membangun. File-file tersebut adalah acuan untuk versi yang sedang di-checkout.
 
-MiniOS menggunakan sistem build modular di mana sistem operasi dibangun dari modul-modul individual dalam format SquashFS. Setiap modul berisi paket perangkat lunak atau komponen tertentu, dan dimuat secara berurutan untuk membentuk sistem yang lengkap.
+## Persyaratan
 
-## Memulai
+Bangun di Debian atau Ubuntu dengan ruang kosong yang cukup, setidaknya `BUILD_DIR` dan `/tmp`.
+Target desktop pada umumnya memerlukan setidaknya 20 GiB. Proses build memerlukan akses root untuk debootstrap, chroot, mount, perangkat loop, dan pembuatan image; menampilkan bantuan tidak memerlukannya.
 
-### Prasyarat
-
-- Versi terbaru Debian atau Ubuntu untuk proses build
-- Ruang disk yang cukup (disarankan: minimal 20GB ruang kosong)
-- Koneksi internet untuk mengunduh paket
-- Paket yang diperlukan tercantum di `linux-live/prerequisites.list`
-
-### Instalasi Prasyarat
-
-File `prerequisites.list` menggunakan format condinapt dengan penanda kondisi. Instal paket yang diperlukan secara manual:
+Daftar paket host yang menjadi acuan adalah `linux-live/prerequisites.list`. Untuk checkout saat ini, daftar tersebut dapat diinstal dengan:
 
 ```bash
 sudo apt-get update
-sudo apt-get install sudo binutils debootstrap squashfs-tools xz-utils lz4 zstd xorriso mtools rsync curl
-sudo apt-get install grub-efi-amd64-bin grub-pc-bin
+sudo apt-get install \
+  sudo binutils debootstrap squashfs-tools xorriso mtools rsync \
+  grub-common gpg curl jq openssl sbsigntool
 ```
 
-Sebagai alternatif, Anda dapat menggunakan condinapt untuk memproses daftar prasyarat jika tersedia di sistem Anda.
+Di checkout sumber, `minios-live` memeriksa daftar ini sebelum melakukan build, kecuali `SKIP_SETUP_HOST=true`. Di host biasa, proses ini melaporkan paket yang belum tersedia lalu berhenti; instalasi otomatis hanya digunakan dalam alur build container.
 
-## Alat Build
+Untuk build `DECOMPOSE_DPKG_STATUS=true` default, instal `minios-dpkg-state` dari suite generik repositori APT MiniOS. Unduh `.deb` untuk arsitektur host Anda dari [direktori paket MiniOS di GitHub](https://github.com/minios-linux/deb/tree/master/debian/pool/main/m/minios-live-config).
 
-MiniOS menyediakan dua alat utama untuk proses build:
+Dengan dekomposisi diaktifkan, setiap modul yang berisi paket hanya menyimpan perubahan pada `dpkg`database status paket. Sebelum menginstal paket untuk modul baru, builder menggunakan `minios-dpkg-state` untuk merekonstruksi database dari sistem dasar dan modul-modulnya. Dengan demikian, APT dapat mengetahui paket mana yang sudah terinstal saat menyelesaikan dependensi. Saat modul baru dikemas, helper hanya menyimpan perubahan modul tersebut.
 
-### minios-cmd (Direkomendasikan)
+Dengan dekomposisi diaktifkan, tahap `build-live`, `build-modules`, dan `build-boot` memeriksa indeks repositori untuk arsitektur host sebelum melanjutkan. Paket yang terinstal harus memenuhi batas minimum builder dan versi yang dipublikasikan untuk arsitektur tersebut. Builder tidak menginstal atau meng-upgrade paket itu secara otomatis. Jika pemeriksaan gagal, ikuti petunjuk instalasi yang ditampilkan, yang menyertakan URL `.deb` langsung jika tersedia.
 
-Utilitas command-line yang memudahkan konfigurasi dan inisiasi build. Alat ini menyediakan antarmuka yang ramah pengguna untuk mengatur berbagai parameter build:
+Konfigurasi default memeriksa konektivitas Internet. Pemeriksaan ini dapat dinonaktifkan dengan `CHECK_INTERNET_CONNECTION=false` dan dilewati jika menggunakan repositori cache APT yang telah disiapkan. Namun, semua paket dan file boot yang diperlukan tetap harus tersedia dari repositori atau cache yang dikonfigurasi.
 
-- Distribusi target (buster, bookworm, trixie, dll.)
-- Arsitektur (amd64, i386)
-- Lingkungan desktop (core, flux, xfce, lxqt)
-- Varian paket (minimum, standard, toolbox, ultra)
-- Opsi kernel
-- Pengaturan lokal dan zona waktu
+Jika `USE_APT_CACHER=true`, layanan apt-cacher-ng yang dapat dijangkau harus sudah dikonfigurasi di `APT_CACHER_ADDRESS`; jika tidak, atur opsi ke `false` sebelum melakukan build.
 
-**Penggunaan:**
-```bash
-# Build with default configuration
-minios-cmd -d bookworm -a amd64 -de xfce -pv standard
+::: danger Kepercayaan bootstrap
+Jalur bootstrap saat ini memanggil debootstrap dengan `--no-check-gpg` dan mengunduh kunci arsip MiniOS melalui HTTP tanpa autentikasi. Jangan gunakan image yang dihasilkan sebagai artefak rilis tepercaya sebelum jalur sumber ini menerapkan autentikasi kunci dan verifikasi bootstrap.
+:::
 
-# Build with custom options
-minios-cmd -d bookworm -a amd64 -de xfce -pv toolbox -c zstd -l en_US -tz "Europe/Prague"
-```
+## Build cepat
 
-Untuk informasi penggunaan lebih detail, lihat [dokumentasi minios-cmd](https://github.com/minios-linux/minios-live/blob/master/docs/minios-cmd.md).
+Kloning repositori, lalu jalankan frontend dari direktori root-nya:
 
-### minios-live (Lanjutan)
-
-Skrip build inti yang mengatur proses build langkah demi langkah:
-
-- Menyiapkan lingkungan build
-- Menginstal sistem dasar
-- Mengintegrasikan lingkungan desktop yang dipilih
-- Membuat filesystem SquashFS
-- Mengkonfigurasi proses boot
-- Menghasilkan image ISO bootable
-
-**Penggunaan:**
-```bash
-# Complete build
-./minios-live -
-
-# Specific stages
-./minios-live build-bootstrap
-./minios-live build-chroot - build-live
-```
-
-Untuk informasi penggunaan lebih detail, lihat [dokumentasi minios-live](https://github.com/minios-linux/minios-live/blob/master/docs/minios-live.md).
-
-## Struktur Proyek
-
-Sistem build MiniOS diorganisasikan sebagai berikut:
-
-```plaintext
-minios-live/
-├── linux-live/                 # Core scripts and build libraries
-│   ├── bootfiles/              # Files and templates for booting (GRUB, ISOLINUX, EFI, etc.)
-│   ├── environments/           # Environment descriptions and settings
-│   ├── initramfs/              # Scripts for creating initramfs
-│   ├── scripts/                # Module scripts and templates
-│   ├── build-initramfs         # Script for separate initramfs build
-│   ├── build.conf              # Main build configuration file
-│   ├── condinapt               # Script/tool for working with package lists
-│   ├── install-chroot          # Script for installing into the chroot environment
-│   ├── minioslib               # Core Bash function library
-│   └── prerequisites.list      # List of required packages for installation on the host for building
-├── tools/                      # Auxiliary build scripts
-├── minios-cmd                  # CLI utility for setting build parameters
-└── minios-live                 # Main script for building MiniOS
-```
-
-## Proses Build
-
-Proses build mengikuti urutan tahapan yang terstruktur:
-
-```mermaid
-flowchart TD
-    Start([Start Build]) --> Choice{Choose Tool}
-
-    Choice -->|Easy Setup| A([minios-cmd<br/>Configure Parameters])
-    Choice -->|Advanced Control| B([minios-live<br/>Direct Execution])
-
-    A --> A1[Generate build.conf]
-    A1 --> B
-
-    B --> PreCheck{🌐 Internet Check<br/>Network Required}
-    PreCheck -->|❌ No Internet| NetworkFail[❌ Build Cannot Start<br/>• Check network connection<br/>• Verify DNS resolution<br/>• Configure proxy if needed]
-    PreCheck -->|✅ Connected| C1
-
-    NetworkFail --> PreCheck
-
-    C1[build-bootstrap<br/>📦 Create Base System<br/>• Run debootstrap<br/>• Install core packages<br/>• Setup chroot environment]
-
-    C1 --> C2[build-chroot<br/>🔧 Configure System<br/>• Install base packages<br/>• Configure settings<br/><br/>]
-
-    C2 --> C3[build-live<br/>🗜️ Create Core SquashFS<br/>• Compress base system<br/>• Create 00-core.sb module<br/>• Prepare live environment]
-
-    C3 --> C4[build-modules<br/>📚 Build Environment Modules<br/>• Process linked modules<br/>• Create SquashFS files<br/>• Apply conditional packages]
-
-    C4 --> C5[build-boot<br/>🥾 Prepare Boot System<br/>• Setup GRUB & ISOLINUX<br/>• Create initramfs<br/>• Configure boot parameters]
-
-    C5 --> C6[build-config<br/>⚙️ Generate Boot Configs<br/>• Create menu entries<br/>• Configure live options<br/><br/>]
-
-    C6 --> C7[build-iso<br/>💿 Create Final ISO<br/>• Combine all components<br/>• Generate bootable image<br/><br/>]
-
-    C7 --> Success([✅ Final ISO Ready<br/>📁 build/iso/])
-
-    %% Alternative paths
-    C1 -.->|Skip to specific stage| C4
-    C3 -.->|Rebuild modules only| C4
-    C4 -.->|Update boot only| C5
-    C6 -.->|Repack ISO only| C7
-
-    %% Error handling
-    C1 --> Error1{Bootstrap Failed?}
-    Error1 -->|Yes| Fix1[Check network<br/>Verify repositories<br/>Install prerequisites<br/><br/>]
-    Error1 -->|No| C2
-    Fix1 --> C1
-
-    C4 --> Error2{Module Build Failed?}
-    Error2 -->|Yes| Fix2[Check package availability<br/>Verify conditions<br/>Review install scripts<br/><br/>]
-    Error2 -->|No| C5
-    Fix2 --> C4
-
-    %% Styling
-    classDef processBox fill:#e1f5fe,stroke:#0277bd,stroke-width:2px
-    classDef choiceBox fill:#fff3e0,stroke:#f57c00,stroke-width:2px
-    classDef errorBox fill:#ffebee,stroke:#d32f2f,stroke-width:2px
-    classDef successBox fill:#e8f5e8,stroke:#388e3c,stroke-width:2px
-    classDef criticalBox fill:#fce4ec,stroke:#c2185b,stroke-width:3px
-
-    class C1,C2,C3,C4,C5,C6,C7 processBox
-    class Choice,PreCheck,Error1,Error2 choiceBox
-    class Fix1,Fix2 errorBox
-    class Success successBox
-    class NetworkFail criticalBox
-```
-
-### Penjelasan Tahapan Build
-
-1. **`build-bootstrap`** - Membuat sistem dasar minimal menggunakan debootstrap
-2. **`build-chroot`** - Menginstal paket dan mengkonfigurasi sistem dalam lingkungan chroot
-3. **`build-live`** - Membuat image SquashFS utama dengan sistem inti
-4. **`build-modules`** - Membangun modul SquashFS tambahan untuk perangkat lunak ekstra
-5. **`build-boot`** - Menyiapkan bootloader dan file kernel
-6. **`build-config`** - Menghasilkan file konfigurasi boot
-7. **`build-iso`** - Membuat image ISO bootable final
-
-### Opsi Build
-
-#### Build Sistem Lengkap
-
-```bash
-# Full automated build
-./minios-live -
-# or
-./minios-live build-bootstrap - build-iso
-```
-
-#### Build Inkremental
-
-```bash
-# Run only bootstrap stage
-./minios-live build-bootstrap
-
-# Run from chroot to live stages
-./minios-live build-chroot - build-live
-
-# Run from modules to completion
-./minios-live build-modules -
-
-# Build only ISO from existing data
-./minios-live build-iso
-```
-
-## Sistem Konfigurasi
-
-### File Konfigurasi Build
-
-#### Konfigurasi Utama: `linux-live/build.conf`
-
-Ini adalah file konfigurasi utama yang menentukan:
-- **Pengaturan distribusi**: Distribusi target (buster, bookworm, trixie, sid)
-- **Arsitektur**: amd64, i386, i386-pae (khusus bookworm dan sebelumnya; trixie dan sid hanya mendukung amd64)
-- **Lingkungan desktop**: core, flux, xfce, lxqt
-- **Varian paket**: minimum, standard, toolbox, ultra
-- **Kompresi**: xz, lzo, gz, lz4, zstd
-- **Pengaturan kernel**: tipe, dukungan AUFS, kompilasi DKMS
-- **Pengaturan lokal**: bahasa, zona waktu, layout keyboard
-
-#### Konfigurasi Runtime: `minios_build.conf`
-
-Dibuat secara otomatis selama proses build dan berisi pengaturan runtime khusus untuk lingkungan chroot.
-
-### Varian Paket
-
-MiniOS mendukung berbagai varian paket yang menentukan perangkat lunak apa saja yang disertakan:
-
-- **minimum**: Hanya paket esensial
-- **standard**: Aplikasi desktop standar
-- **toolbox**: Alat pengembangan dan utilitas lanjutan
-- **ultra**: Paket perangkat lunak lengkap dengan aplikasi tambahan
-
-Pemilihan paket dikontrol menggunakan penanda kondisi di file `packages.list`:
-```
-# Install only in toolbox and ultra variants
-firefox +pv=toolbox +pv=ultra
-
-# Install only in minimum variant
-basic-tool +pv=minimum
-```
-
-## Sistem Modul
-
-### Struktur Modul
-
-Sistem build menggunakan struktur modul bernomor yang terletak di `linux-live/scripts/`:
-
-```
-00-core/          # Base system packages
-01-kernel/        # Linux kernel
-02-firmware/      # Hardware firmware
-03-gui-base/      # Basic GUI libraries
-04-xfce-desktop/  # Desktop environment
-05-apps/          # Desktop applications
-10-example/       # Example module template
-```
-
-### Komponen Modul
-
-Setiap direktori modul berisi:
-
-- **`packages.list`**: Daftar paket yang akan diinstal dengan penanda kondisi
-- **`install`**: Skrip Bash yang dijalankan saat build modul
-- **`rootcopy-install/`**: File yang disalin ke sistem saat build
-- **`rootcopy-postinstall/`**: File yang disalin setelah instalasi paket
-- **`skip_conditions.conf`**: Kondisi untuk melewati build modul
-- **`patches/`**: Patch yang diterapkan sebelum build (tidak tersedia untuk 00-core)
-
-### Contoh Template Modul
-
-Modul **`10-example/`** berfungsi sebagai template untuk membuat modul baru. Modul ini berisi:
-
-- `packages.list` lengkap dengan contoh penanda kondisi
-- Skrip `install` dasar yang menunjukkan penggunaan condinapt dengan benar
-- Contoh direktori `rootcopy-install/` dan `rootcopy-postinstall/`
-- Komentar dokumentasi yang menjelaskan setiap komponen
-
-**Untuk membuat modul baru**: Salin direktori `10-example` dan modifikasi sesuai kebutuhan Anda:
-```bash
-cp -r linux-live/scripts/10-example linux-live/scripts/06-my-module
-```
-
-Template ini digunakan di seluruh dokumentasi ini dan merupakan titik awal terbaik untuk modul kustom.
-
-### Pemuatan Modul Berdasarkan Lingkungan
-
-Sistem modul bekerja melalui konfigurasi lingkungan di `linux-live/environments/`. Setiap direktori lingkungan berisi symbolic link ke modul-modul yang harus disertakan untuk lingkungan desktop dan varian paket tertentu.
-
-#### Lingkungan yang Tersedia
-
-```bash
-linux-live/environments/
-├── core/          # Core system (no desktop)
-├── flux/          # Flux desktop environment
-├── lxqt/          # LXQt desktop environment
-├── xfce/          # XFCE desktop environment
-└── xfce-debug/    # XFCE with debug modules
-```
-
-Setiap direktori lingkungan berisi symbolic link ke direktori modul di `linux-live/scripts/`:
-
-```bash
-# Example: XFCE environment
-linux-live/environments/xfce/
-├── 01-kernel -> ../../scripts/01-kernel
-├── 02-firmware -> ../../scripts/02-firmware
-├── 03-gui-base -> ../../scripts/03-gui-base
-├── 04-xfce-desktop -> ../../scripts/04-xfce-desktop
-├── 05-apps -> ../../scripts/05-apps
-└── 06-firefox -> ../../scripts/10-firefox
-```
-
-#### Membangun Modul
-
-Untuk membangun modul, gunakan perintah `build-modules`:
-
-```bash
-# Build all unbuilt modules for the current environment
-./minios-live build-modules
-
-# This will build all modules that:
-# 1. Are linked in the current environment directory
-# 2. Haven't been built yet
-# 3. Meet the skip conditions (if any)
-```
-
-### Skrip Instalasi Modul
-
-Skrip `install` di setiap modul:
-- Melakukan source `/minioslib` untuk fungsi umum
-- Melakukan source `/minios_build.conf` untuk konfigurasi build
-- Menyiapkan pilihan debconf untuk konfigurasi paket otomatis
-- Melakukan konfigurasi kustom dan modifikasi file
-- Menggunakan warna konsol untuk format output
-
-Contoh struktur:
-```bash
-#!/bin/bash
-set -e          # exit on error
-set -o pipefail # exit on pipeline error
-set -u          # treat unset variable as error
-
-. /minioslib
-. /minios_build.conf
-
-SCRIPT_DIR="$(dirname "$(readlink -f "$0")")"
-console_colors
-
-# Debconf pre-configurations
-DEBCONF_SETTINGS=(
-    "package-name package-name/option boolean true"
-)
-
-# Apply debconf settings
-for SETTING in "${DEBCONF_SETTINGS[@]}"; do
-    echo "${SETTING}" | debconf-set-selections -v
-done
-
-# Custom installation and configuration logic
-# ...
-```
-
-## Manajemen Paket dengan CondinAPT
-
-CondinAPT adalah sistem instalasi paket bersyarat milik MiniOS yang menangani pemilihan paket berdasarkan parameter build seperti lingkungan desktop, distribusi, dan varian paket.
-
-### Penggunaan Dasar
-
-Setiap modul berisi file `packages.list` dengan spesifikasi paket bersyarat:
-
-```bash
-# Basic syntax examples
-package-name                    # Always install
-package-name +pv=toolbox       # Install only for toolbox variant
-package-name +de=xfce          # Install only for XFCE desktop
-package-name -pv=minimum       # Install except for minimum variant
-preferred-pkg || fallback-pkg  # Try first, use second if unavailable
-```
-
-### Menggunakan CondinAPT di Skrip Modul
-
-Penggunaan standar pada skrip instalasi modul:
-
-```bash
-# Load MiniOS library and install packages
-. /minioslib || exit 1
-/linux-live/condinapt \
-    -l "$CWD/packages.list" \
-    -c /linux-live/build.conf \
-    -m /linux-live/condinapt.map
-```
-
-### Dokumentasi Lengkap
-
-Untuk dokumentasi CondinAPT yang komprehensif termasuk sintaks lanjutan, filter, priority queue, mode debugging, dan contoh nyata, lihat: **[CondinAPT.md](/development/CondinAPT.md)**
-
-### Filter Kondisi Umum
-
-- `+pv=variant` - Varian paket (minimum, standard, toolbox, ultra)
-- `+d=distribution` - Distribusi (bookworm, trixie, jammy, noble)
-- `+de=desktop` - Lingkungan desktop (core, flux, xfce, lxqt)
-- `+da=architecture` - Arsitektur (amd64, i386)
-- `+dt=type` - Tipe distribusi (debian, ubuntu)
-
-## Membangun ISO Pertama Anda
-
-### Mulai Cepat
-
-1. **Clone repositori dan persiapkan:**
 ```bash
 git clone https://github.com/minios-linux/minios-live.git
 cd minios-live
+sudo ./minios-cmd -d trixie -a amd64 -de xfce -pv standard
 ```
 
-2. **Instal prasyarat:**
+Empat opsi target wajib diisi jika tidak ada file konfigurasi yang dipilih:
+
+| Opsi | Pengaturan |
+| --- | --- |
+| `-d`, `--distribution` | Suite distribusi target |
+| `-a`, `--architecture` | Arsitektur target |
+| `-de`, `--desktop-environment` | Lingkungan modul |
+| `-pv`, `--package-variant` | `minimum`, `standard`, `toolbox`, atau `ultra` |
+
+Nilai distribusi, arsitektur, desktop, kompresi, dan varian yang saat ini didukung tercantum di `linux-live/build.conf`. Jangan menyimpulkan dukungan hanya berdasarkan contoh perintah lama.
+
+## Antarmuka build
+
+### `minios-cmd`
+
+`minios-cmd` menyalin template konfigurasi ke direktori kerja target, menulis pengaturan frontend ke salinan tersebut, dan memulai `minios-live -` pipeline lengkap. Opsi umum meliputi:
+
+| Opsi | Efek |
+| --- | --- |
+| `-b`, `--build-dir` | Pilih root output build |
+| `-c`, `--compression-type` | Pilih kompresi SquashFS |
+| `-kp`, `--kernel-provider` | Pilih `distribution` atau `minios` |
+| `-kf`, `--kernel-flavour` | Pilih varian kernel distribusi |
+| `-mk`, `--minios-kernel` | Pilih penyedia kernel MiniOS |
+| `-mks`, `--minios-kernel-series` | Pilih `auto`, `6.1`, atau `6.12` dan tentukan penyedia MiniOS |
+| `-kpm`, `--kernel-payload-mode` | Pilih `runtime` atau `full` |
+| `-dkms`, `--kernel-build-dkms` | Build driver opsional untuk kernel yang dipilih |
+| `-l`, `--locale` | Atur lokal sistem |
+| `-ml`, `--multilingual` | Buat beberapa lokal |
+| `-kl`, `--keep-locales` | Pertahankan lokal yang tersedia |
+| `-tz`, `--timezone` | Atur zona waktu sistem live |
+| `-ib`, `--initramfs-builder` | Pilih `livekit` atau `dracut` |
+| `-mln`, `--menu-language` | Pilih bahasa menu boot |
+
+Contoh:
+
 ```bash
-sudo apt-get update
-sudo apt-get install sudo binutils debootstrap squashfs-tools xz-utils lz4 zstd xorriso mtools rsync grub-efi-amd64-bin grub-pc-bin
+sudo ./minios-cmd -d bookworm -a amd64 -de xfce -pv toolbox \
+  -c zstd -mks 6.1 -kpm runtime -dkms
 ```
 
-3. **Build dengan minios-cmd (direkomendasikan):**
+Buat konfigurasi tanpa memulai build:
+
 ```bash
-./minios-cmd -d bookworm -a amd64 -de xfce -pv standard
+sudo ./minios-cmd --config-only \
+  -d trixie -a amd64 -de xfce -pv standard
 ```
 
-4. **Atau build dengan minios-live:**
+Tanpa tujuan lain, ini akan menulis ke `build/build.conf`. Frontend tetap memerlukan akses root dalam mode ini.
+
+`--config-file FILE` memilih konfigurasi untuk disalin. Implementasi saat ini kemudian menulis nilai baris perintah yang telah diurai dan nilai default frontend yang tidak kosong ke salinan kerja, meskipun redaksi di `--help` lebih singkat. Untuk konfigurasi yang dikelola secara manual dan harus persis, jalankan `minios-live` secara langsung dan periksa file yang aktif, alih-alih mengandalkan penggabungan frontend.
+
+Jangan gabungkan `--config-only` dengan `--config-file` yang mengarah ke konfigurasi yang sudah ada: mode config-only menyalin template default ke jalur tersebut.
+Gunakan `-b DIR --config-only` untuk memilih tujuan terpisah bagi hasil yang dibuat.
+
+### `minios-live`
+
+`minios-live` adalah backend yang telah disiapkan. Di checkout source, secara default backend membaca `linux-live/build.conf`; salinan yang diinstal membaca `/etc/minios-live/build.conf`. Pilih file dan root output lain melalui variabel lingkungan:
+
 ```bash
-./minios-live -
+sudo env \
+  BUILD_CONF=/absolute/path/build-trixie.conf \
+  BUILD_DIR=/absolute/path/minios-build \
+  ./minios-live -
 ```
 
-### Kustomisasi Build Anda
+Gunakan jalur `BUILD_CONF` absolut di seluruh `sudo`. File konfigurasi dijalankan sebagai Bash, jadi hanya gunakan file tepercaya. Backend tidak menyediakan flag untuk mengganti variabel konfigurasi satu per satu.
 
-1. **Salin dan edit konfigurasi:**
+## Tahapan build
+
+Pipeline berjalan dengan urutan berikut:
+
+1. `build-bootstrap` membuat root target minimal dengan debootstrap.
+2. `build-chroot` menginstal dan mengonfigurasi sistem inti.
+3. `build-live` membuat modul `00-core` SquashFS.
+4. `build-modules` membangun modul lingkungan yang dipilih sesuai urutannya.
+5. `build-boot` menghasilkan initramfs, kernel, EFI, dan file bootloader.
+6. `build-config` menghasilkan MiniOS dan konfigurasi boot.
+7. `build-iso` menerbitkan ISO yang dapat di-boot dan checksum.
+8. `remove-sources` menghapus direktori kerja yang dipilih jika dikonfigurasi demikian.
+
+Nama dengan tanda hubung yang ditampilkan di atas dan bentuk dengan garis bawah sama-sama diterima.
+
 ```bash
-cp linux-live/build.conf linux-live/build-custom.conf
-# Edit build-custom.conf with your preferences
+# Complete pipeline
+sudo ./minios-live -
+
+# One stage only
+sudo ./minios-live build-iso
+
+# Inclusive range
+sudo ./minios-live build-chroot - build-live
+
+# First stage through build-live
+sudo ./minios-live - build-live
+
+# build-modules through remove-sources
+sudo ./minios-live build-modules -
 ```
 
-2. **Build dengan konfigurasi kustom:**
-```bash
-BUILD_CONF=linux-live/build-custom.conf ./minios-live -
+Perintah parsial tidak membuat ulang input yang dihilangkan. `build-iso` hanya mengemas pohon image yang telah disiapkan, dan `build-modules` tidak dapat membuat ulang `00-core`. Setelah mengubah tahap sebelumnya, jalankan ulang build hingga tahap terakhir yang bergantung padanya.
+
+Pipeline lengkap dimulai dengan `build-bootstrap`, yang menghapus `core/` dan `image/` yang sudah ada di target terpilih. Simpan konten yang tidak dapat dibuat ulang sebelum memulai; pohon target yang dihasilkan adalah output build, bukan penyimpanan source permanen.
+
+Jika `REMOVE_SOURCES=true`, tahap `remove-sources` terakhir akan menghapus dan membuat ulang seluruh direktori kerja `build/<distribution>-<variant>-<architecture>/`, bukan hanya arsip source yang diunduh. ISO yang diterbitkan, cache bersama, dan log di luar direktori tersebut akan tetap ada.
+
+<a id="configuration"></a>
+
+## Konfigurasi
+
+`linux-live/build.conf` mengontrol identitas target, kernel, lokal, bootloader, pengguna live, layanan, cache, snapshot, pembersihan, dan publikasi. Grup penting meliputi:
+
+- `DISTRIBUTION`, `DISTRIBUTION_ARCH`, `DESKTOP_ENVIRONMENT`, dan `PACKAGE_VARIANT` memilih target dan rangkaian modul.
+- `COMP_TYPE` mengontrol kompresi SquashFS.
+- `LIVE_MODULE_MODE` memilih `merged` (default untuk semua varian) atau `simple` [integrasi live-config](/reference/configuration/live-config#module-integration-and-package-state). Kedua mode dapat digunakan dengan format status paket mana pun.
+- `DECOMPOSE_DPKG_STATUS` memilih format status paket. Gunakan `true` (default) untuk perubahan per modul dalam `var/lib/dpkg/status.d/`, atau `false` untuk `var/lib/dpkg/status` snapshot tradisional. Dengan `false`, build tidak memerlukan tool `minios-dpkg-state` host. Jika Anda mengganti format, build ulang seluruh rangkaian modul dengan `./minios-live -` atau gunakan `BUILD_DIR` terpisah.
+- `KERNEL_*` dan `MINIOS_KERNEL_SERIES` mengontrol pengambilan kernel dan payload.
+- `INITRAMFS_BUILDER`, `INITRAMFS_CRYPT`, `BOOTLOADER`, `MENU_LANG`, dan `SERIAL_CONSOLE` mengontrol artefak boot.
+- `USE_ROOTFS`, `USE_APT_CACHE`, `USE_SHARED_APT_CACHE`, `USE_APT_CACHE_REPO`, dan `USE_APT_CACHER` mengontrol input yang dapat digunakan kembali.
+- `VERBOSITY_LEVEL` menerima `0`, `1`, atau `2`.
+- `REMOVE_OLD_ISO`, `REMOVE_SOURCES`, dan `BUILD_TEST_ISO` mengontrol publikasi dan pembersihan.
+
+Jangan mengedit `build/<target>/build.conf` yang dihasilkan sebagai pengganti pemeliharaan konfigurasi source yang dipilih.
+
+### Pemilihan kernel
+
+Provider `distribution` menyelesaikan pemilihan kernel Debian atau Ubuntu, serta header yang sesuai jika DKMS diaktifkan, dalam status APT bertanda tangan yang terisolasi.
+`KERNEL_AUTO_SELECT=true` mengambil suite sumber dan arsitekturnya dari target ruang pengguna. Setel ke `false` untuk menggunakan kolom distribusi, arsitektur, versi, snapshot, dan kebijakan pembaruan manual di `build.conf`.
+
+Untuk build Debian Trixie atau Devuan Excalibur pada x86 32-bit (i386), pemilihan otomatis menggunakan provider kernel MiniOS. Ini berlaku meskipun konfigurasi menetapkan `KERNEL_PROVIDER=distribution` sebagai provider. Trixie tidak lagi menyediakan kernel distribusi i386.
+
+Provider `minios` menginstal `linux-image-SERIES-mos-ARCH`, memverifikasi dukungan AUFS, dan menggunakan header MiniOS yang sesuai untuk DKMS. Provider ini memerlukan `KERNEL_FLAVOUR=none` serta arsitektur paket ruang pengguna dan kernel yang cocok.
+Dalam kode saat ini, `MINIOS_KERNEL_SERIES=auto` mengarah ke `6.12`; gunakan `6.1` secara eksplisit jika seri tersebut diperlukan.
+
+`KERNEL_PAYLOAD_MODE=runtime` mempertahankan pohon modul kernel, konfigurasi kernel, `System.map`, metadata deployment, dan integrasi runtime di bawah `modprobe.d`, `modules-load.d` dan `udev/rules.d`. Provider ini menghapus status paket khusus build, header, sumber DKMS, alat compiler, dan paket initramfs. Firmware tetap dikelola oleh `02-firmware`. `full` mempertahankan payload diagnostik yang lebih lengkap.
+
+## Sistem modul
+
+Sumber modul berada di `linux-live/scripts/`. Lingkungan di bawah `linux-live/environments/<desktop>/` berisi symlink berurutan ke sumber yang digunakan. Nama lokal lingkungan menentukan urutan build dan dapat mengubah nomor sumber bersama, misalnya:
+
+```text
+linux-live/environments/xfce/06-firefox -> ../../scripts/10-firefox
 ```
 
-## Kustomisasi Lanjutan
+`00-core` dibuat oleh `build-live` dan bukan link lingkungan biasa.
+Modul `01` dan seterusnya bersifat kumulatif: setiap modul dibangun di atas modul yang lebih rendah dan berlaku. `skip_conditions.conf` dapat tidak menyertakan entri untuk target tertentu, jadi periksa lingkungan yang dipilih alih-alih menganggap ada satu rangkaian yang berlaku untuk semua.
 
-### Membuat Lingkungan Kustom
+Gunakan `linux-live/scripts/10-example/` sebagai template penulisan saat ini. Modul dapat berisi:
 
-Anda dapat membuat lingkungan desktop baru sepenuhnya dengan membuat direktori lingkungan baru dan mengonfigurasi modul yang sesuai. Berikut cara membuat lingkungan GNOME sebagai contoh:
-
-1. **Buat direktori lingkungan:**
-```bash
-mkdir -p linux-live/environments/gnome
+```text
+NN-module-name/
+├── packages.list
+├── install
+├── build
+├── postinstall
+├── skip_conditions.conf
+├── patches/
+├── rootcopy-install/
+└── rootcopy-postinstall/
 ```
 
-2. **Buat modul desktop dasar (04-gnome-desktop):**
+Hanya file yang diperlukan modul yang wajib disertakan. `build`, `postinstall`, kondisi skip, patch, dan pohon rootcopy bersifat opsional. `build` dan `patches/` tidak tersedia untuk `00-core`.
+
+Kepemilikan host pada pohon rootcopy tidak dipertahankan; file yang disalin biasanya akan menjadi `root:root`. File manifes `.minios-ownership` di dalam pohon rootcopy menggunakan:
+
+```text
+owner:group relative/path
+```
+
+Path harus tetap berada di dalam pohon. Host menerapkan manifes segera dan mencari nama menggunakan database akun host. Gunakan nilai `UID:GID` numerik untuk akun yang hanya ada di target, atau atur kepemilikan dari `install` atau `postinstall` di dalam chroot. Memindahkan manifes ke `rootcopy-postinstall/` tidak mengubah pencarian nama.
+
+Karena pemeriksaan containment saat ini tidak mengkanonisasi path target, jangan gunakan komponen `..` atau komponen symlink dalam path manifes. Periksa pohon rootcopy sebelum build dengan hak istimewa; path yang dibuat khusus dapat membuat `chown` di sisi host keluar dari pohon yang disalin.
+
+Untuk paket, skrip instalasi modul biasa menggunakan file yang disalin ke chroot oleh `build-modules`:
+
 ```bash
-# Start with the example template for a clean base
-cp -r linux-live/scripts/10-example linux-live/scripts/04-gnome-desktop
-
-# Configure GNOME-specific packages
-cat > linux-live/scripts/04-gnome-desktop/packages.list << EOF
-# Base GNOME desktop packages
-gdm3
-gnome-shell
-gnome-session
-gnome-settings-daemon
-gnome-control-center
-nautilus
-gnome-terminal
-
-# Standard GNOME applications
-gnome-calculator +pv=standard +pv=toolbox +pv=ultra
-gnome-text-editor +pv=standard +pv=toolbox +pv=ultra
-eog +pv=standard +pv=toolbox +pv=ultra
-evince +pv=standard +pv=toolbox +pv=ultra
-
-# Additional GNOME tools
-gnome-tweaks +pv=toolbox +pv=ultra
-gnome-extensions-app +pv=toolbox +pv=ultra
-dconf-editor +pv=toolbox +pv=ultra
-EOF
-
-# Create a custom install script for GNOME-specific configuration
-cat > linux-live/scripts/04-gnome-desktop/install << 'EOF'
 #!/bin/bash
 set -e
 set -o pipefail
 set -u
 
-. /minioslib
-. /minios_build.conf
+. /minioslib || exit 1
+console_colors
+. /minios_build.conf || exit 1
 
 SCRIPT_DIR="$(dirname "$(readlink -f "$0")")"
-
-# Install packages using condinapt
-/condinapt -l "${SCRIPT_DIR}/packages.list" -c "${SCRIPT_DIR}/minios_build.conf" -m "${SCRIPT_DIR}/condinapt.conf"
-if [ $? -ne 0 ]; then
-    echo "Failed to install packages."
-    exit 1
-fi
-
-# Set GNOME as default session
-echo 'gnome' > /etc/skel/.dmrc
-echo '[Desktop]' > /etc/skel/.dmrc
-echo 'Session=gnome' >> /etc/skel/.dmrc
-
-EOF
-chmod +x linux-live/scripts/04-gnome-desktop/install
+/condinapt \
+  -l "${SCRIPT_DIR}/packages.list" \
+  -c "${SCRIPT_DIR}/minios_build.conf" \
+  -m "${SCRIPT_DIR}/condinapt.map"
 ```
 
-3. **Buat modul aplikasi GNOME (05-gnome-apps):**
+Lihat [CondinAPT](/development/CondinAPT) untuk sintaks daftar paket dan peta filter MiniOS saat ini.
+
+### Menambahkan modul
+
+Salin template, lalu tautkan ke setiap lingkungan yang dituju dengan posisi lokal lingkungan yang diinginkan:
+
 ```bash
-cp -r linux-live/scripts/10-example linux-live/scripts/05-gnome-apps
-
-cat > linux-live/scripts/05-gnome-apps/packages.list << EOF
-# GNOME Applications
-gnome-software +pv=standard +pv=toolbox +pv=ultra
-gnome-system-monitor +pv=standard +pv=toolbox +pv=ultra
-gnome-disk-utility +pv=standard +pv=toolbox +pv=ultra
-gnome-screenshot +pv=standard +pv=toolbox +pv=ultra
-gnome-calendar +pv=toolbox +pv=ultra
-gnome-weather +pv=toolbox +pv=ultra
-gnome-maps +pv=ultra
-rhythmbox +pv=toolbox +pv=ultra
-totem +pv=toolbox +pv=ultra
-EOF
-
-# Create a custom install script for GNOME applications
-cat > linux-live/scripts/05-gnome-apps/install << 'EOF'
-#!/bin/bash
-set -e
-set -o pipefail
-set -u
-
-. /minioslib
-. /minios_build.conf
-
-SCRIPT_DIR="$(dirname "$(readlink -f "$0")")"
-
-# Install packages using condinapt
-/condinapt -l "${SCRIPT_DIR}/packages.list" -c "${SCRIPT_DIR}/minios_build.conf" -m "${SCRIPT_DIR}/condinapt.conf"
-if [ $? -ne 0 ]; then
-    echo "Failed to install packages."
-    exit 1
-fi
-
-# Configure default applications for GNOME
-mkdir -p /etc/skel/.config
-
-# Set default applications
-cat > /etc/skel/.config/mimeapps.list << 'MIME_EOF'
-[Default Applications]
-text/plain=gnome-text-editor.desktop
-image/jpeg=eog.desktop
-image/png=eog.desktop
-application/pdf=evince.desktop
-video/mp4=totem.desktop
-audio/mpeg=rhythmbox.desktop
-MIME_EOF
-
-EOF
-chmod +x linux-live/scripts/05-gnome-apps/install
+cp -a linux-live/scripts/10-example linux-live/scripts/10-my-module
+ln -s ../../scripts/10-my-module \
+  linux-live/environments/xfce/07-my-module
 ```
 
-4. **Link modul ke lingkungan GNOME:**
+Sesuaikan `packages.list`, skrip, metadata, dan konten rootcopy sebelum build.
+Validasi setiap desktop, varian, distribusi, dan arsitektur yang diklaim.
+
+## Membangun ulang dengan aman
+
+Artefak modul yang sudah ada akan dilewati. Jika modul kumulatif yang lebih rendah berubah, hapus artefaknya dan seluruh rangkaian modul yang lebih tinggi sebelum menjalankan `build-modules`; jika modul yang lebih tinggi dipertahankan, konten yang dibangun berdasarkan lapisan lama juga akan tetap ada. Identifikasi artefak berdasarkan urutan lingkungan yang dipilih dan nama modul karena kondisi skip dapat membuat nomor tidak berurutan.
+
+Lapisan kernel merupakan pengecualian. Untuk membangun ulang hanya `01-kernel`, hapus artefaknya untuk target yang dipilih, lalu bangun ulang dari modul hingga publikasi:
+
 ```bash
-# Link base system modules (same for all environments)
-ln -s ../../scripts/01-kernel linux-live/environments/gnome/01-kernel
-ln -s ../../scripts/02-firmware linux-live/environments/gnome/02-firmware
-ln -s ../../scripts/03-gui-base linux-live/environments/gnome/03-gui-base
-
-# Link GNOME-specific modules
-ln -s ../../scripts/04-gnome-desktop linux-live/environments/gnome/04-gnome-desktop
-ln -s ../../scripts/05-gnome-apps linux-live/environments/gnome/05-gnome-apps
-
-# Link additional modules as needed
-ln -s ../../scripts/10-firefox linux-live/environments/gnome/06-firefox
+rm build/trixie-standard-amd64/image/minios/01-kernel-*.sb
+sudo ./minios-live build-modules -
 ```
 
-5. **Konfigurasi build untuk lingkungan GNOME:**
+Pastikan path target sebelum menghapus. Jangan gunakan cara pintas ini untuk `00-core` atau menganggapnya aman untuk modul `02` dan seterusnya.
+
+Untuk modul biasa seperti `03-gui-base`, hapus artefaknya dan semua artefak modul berikutnya yang berlaku, lalu jalankan rentang `build-modules -` yang sama. Untuk perubahan khusus initramfs, EFI, atau boot, biarkan modul SquashFS tetap ada dan jalankan:
+
 ```bash
-# Copy and modify build configuration
-cp linux-live/build.conf linux-live/build-gnome.conf
-sed -i 's/DESKTOP_ENVIRONMENT=".*"/DESKTOP_ENVIRONMENT="gnome"/' linux-live/build-gnome.conf
-sed -i 's/PACKAGE_VARIANT=".*"/PACKAGE_VARIANT="standard"/' linux-live/build-gnome.conf
-
-# Build the GNOME system
-BUILD_CONF=linux-live/build-gnome.conf ./minios-live -
+sudo ./minios-live build-boot -
 ```
 
-### Praktik Terbaik Struktur Lingkungan
+Lakukan build lengkap setelah mengubah `00-core`, penyiapan bootstrap/chroot, identitas target, kebijakan repositori, atau input lain yang tidak dapat dibatasi pada tahap berikutnya.
 
-Saat membuat lingkungan kustom:
+## Output dan log
 
-- **Modul dasar** (01-03): Biasanya sama untuk semua lingkungan
-- **Modul desktop** (04): Berisi paket dan konfigurasi inti desktop environment
-- **Modul aplikasi** (05): Aplikasi khusus desktop
-- **Modul opsional** (06+): Paket perangkat lunak tambahan
+Dengan konfigurasi default `BUILD_DIR`, jalur pentingnya adalah:
 
-**Konvensi penamaan modul:**
-- Gunakan format `04-{desktop}-desktop` untuk modul desktop utama
-- Gunakan `05-{desktop}-apps` atau `05-apps` untuk aplikasi
-- Nomori modul tambahan secara berurutan (06, 07, 08, dst.)
+- `build/rootfs/<distribution>-<architecture>-rootfs.tar.gz`
+- `build/aptcache/<distribution>/`
+- `build/<distribution>-<variant>-<architecture>/core/`
+- `build/<distribution>-<variant>-<architecture>/image/`
+- `build/<distribution>-<variant>-<architecture>/image/minios/`
+- `build/<distribution>-<variant>-<architecture>/overlays/`
+- `build/cache/kernel/`
+- `build/iso/*.iso` dan `build/iso/*.iso.sha256`
+- `build/log/build-*.log`
 
-**Pertimbangan konfigurasi:**
-- Setiap lingkungan membutuhkan skip condition yang sesuai di modul
-- Paket khusus desktop sebaiknya menggunakan kondisi `+de={environment}`
-- Uji secara menyeluruh dengan berbagai varian paket (minimum, standard, toolbox, ultra)
+Nama ISO bergantung pada setelan build, mode rilis, dan stempel waktu. Gunakan jalur yang ditampilkan oleh build yang berhasil, alih-alih menebak nama dasar lengkapnya.
 
-### Menambahkan Modul Kustom
+## Rahasia dan artefak debug
 
-1. **Buat modul baru menggunakan template:**
+Jangan simpan token Ubuntu Pro di version control, dokumentasi, riwayat shell, atau log bersama. Sebaiknya gunakan konfigurasi privat di luar repositori:
+
 ```bash
-cp -r linux-live/scripts/10-example linux-live/scripts/06-custom-module
+install -m 600 linux-live/build.conf /private/path/build-trixie.conf
+sudo env BUILD_CONF=/private/path/build-trixie.conf ./minios-live -
 ```
 
-2. **Edit packages.list:**
-```bash
-# Edit linux-live/scripts/06-custom-module/packages.list
-# Add your packages with appropriate conditional markers
-```
+Atur `USE_UBUNTU_PRO=true` dan `UBUNTU_PRO_TOKEN=...` hanya di file tersebut. Proses build menghapus status Pro dari image, tetapi file di host tetap berisi rahasia.
 
-3. **Kustomisasi skrip install:**
-```bash
-# Edit linux-live/scripts/06-custom-module/install
-# Add custom configuration and setup commands
-```
+Jika Pro diminta untuk suite Ubuntu yang didukung, builder memastikan bahwa `esm-infra` dan `esm-apps` diaktifkan dan APT telah memuat kedua indeks keamanan. Jika aktivasi gagal atau pemutakhiran indeks tidak lengkap, build akan dihentikan, bukan diam-diam hanya menggunakan arsip publik.
 
-4. **Link modul ke lingkungan Anda:**
-```bash
-ln -s ../../scripts/06-custom-module linux-live/environments/xfce/06-custom-module
-```
+`DEBUG_SSH_KEYS=true` menghasilkan materi kunci privat untuk keperluan debug. Anggap image yang dihasilkan hanya untuk sementara dan jangan pernah memublikasikannya tanpa memastikan bahwa kunci tersebut tidak ada.
 
-5. **Build modul-modul:**
-```bash
-./minios-live build-modules
-```
+Mengubah kembali opsi ke `false` tidak menghapus kunci yang sudah dibuat di `build/<target>/image/minios/debug_ssh_key`, file `authorized_keys.*` lain di sekitarnya, atau `build/<target>/debug_ssh_key`. Gunakan target yang bersih atau hapus file tersebut secara eksplisit, lalu periksa struktur ISO sebelum dipublikasikan.
 
-## Pemecahan Masalah
+## Pemecahan masalah
 
-### Masalah Umum
+- Kegagalan bootstrap biasanya disebabkan oleh repositori yang tidak dapat dijangkau, dukungan debootstrap, arsitektur, snapshot, atau prasyarat host yang belum terpenuhi.
+- Kegagalan core dan modul biasanya disebabkan oleh ketersediaan paket, filter CondinAPT, skrip maintainer, konten rootcopy, atau modul dasar yang sudah usang.
+- Kegagalan boot biasanya disebabkan oleh kernel yang dipilih, pembuat initramfs, pengambilan EFI, pembuatan GRUB/SYSLINUX, atau input boot yang belum tersedia.
+- Kegagalan ISO biasanya disebabkan oleh struktur direktori image yang sudah disiapkan, xorriso, ruang output, atau setelan pembersihan.
 
-1. **Build gagal dimulai - Koneksi internet diperlukan:**
-   - **Masalah**: `minios-live` melakukan pengecekan koneksi internet secara wajib saat startup
-   - **Solusi**: Pastikan koneksi internet stabil sebelum memulai build
-   - **Cek**: Verifikasi resolusi DNS: `nslookup deb.debian.org`
-   - **Proxy**: Konfigurasi pengaturan proxy jika berada di belakang firewall perusahaan
-   - **Catatan**: Build tidak dapat dilanjutkan tanpa akses internet
+Setelah build dengan hak istimewa terhenti, periksa mount di bawah direktori kerja target sebelum mencoba lagi. Baca `build/log/build-*.log` yang sesuai; jangan perbaiki overlay yang dihasilkan atau file `.sb` di tempat.
 
-2. **Build gagal saat bootstrap:**
-   - Pastikan repository distribusi target tersedia
-   - Pastikan prasyarat sudah terpasang
-   - Tes: `wget -q --spider http://deb.debian.org`
+## Dokumentasi terkait
 
-3. **Error saat build modul:**
-   - Cek ketersediaan paket di distribusi target
-   - Verifikasi sintaks marker kondisional
-   - Tinjau skrip instalasi untuk mencari error
-
-4. **Paket hilang:**
-   - Periksa kondisi condinapt
-   - Verifikasi nama paket untuk distribusi target
-   - Tinjau pengaturan varian paket
-
-5. **Masalah booting:**
-   - Periksa konfigurasi GRUB
-   - Verifikasi pembuatan kernel dan initramfs
-   - Tinjau file bootloader
-
-### Mode Debug
-
-Aktifkan output debug dengan mengatur tingkat verbosity pada konfigurasi build Anda:
-
-**Opsi 1: Edit build.conf**
-```bash
-# Edit linux-live/build.conf and set:
-VERBOSITY_LEVEL=2   # Very verbose output with detailed tracing
-# or
-VERBOSITY_LEVEL=1   # Verbose output (default)
-# or
-VERBOSITY_LEVEL=0   # Minimal output
-```
-
-**Opsi 2: Buat konfigurasi kustom dengan pengaturan debug**
-```bash
-cp linux-live/build.conf linux-live/build-debug.conf
-sed -i 's/VERBOSITY_LEVEL=.*/VERBOSITY_LEVEL=2/' linux-live/build-debug.conf
-
-# Enable additional debug options
-sed -i 's/DEBUG_SSH_KEYS="false"/DEBUG_SSH_KEYS="true"/' linux-live/build-debug.conf
-sed -i 's/DEBUG_SET_ROOT_PASSWORD="false"/DEBUG_SET_ROOT_PASSWORD="true"/' linux-live/build-debug.conf
-
-# Build with debug configuration
-BUILD_CONF=linux-live/build-debug.conf ./minios-live -
-```
-
-**Tingkat verbosity:**
-- `0`: Output minimal - hanya pesan penting
-- `1`: Output verbose - informasi build standar (default)
-- `2`: Output sangat verbose - pelacakan detail dengan bash debugging aktif
-
-### File Log
-
-Log build disimpan di:
-- `build/log/` - Log build umum
-
-### Mendapatkan Bantuan
-
-- Cek [wiki resmi](https://github.com/minios-linux/minios-live/wiki)
-- Tinjau isu yang sudah ada di GitHub
-- Bergabung dengan forum komunitas di [minios.dev](https://minios.dev)
-
-## Dokumentasi Terkait
-
-- **[Membuat Modul](/development/Creating-Modules.md)** - Pelajari cara membuat modul SquashFS kustom dengan software tambahan
-- **[Membangun Ulang ISO](/development/Rebuilding-ISO.md)** - Kemasi ulang sistem live yang sedang berjalan menjadi ISO bootable menggunakan `sb2iso`
-- **[CondinAPT](/development/CondinAPT.md)** - Pahami sistem manajemen paket kondisional yang digunakan dalam proses build
+- [Mengelola modul](/preparing-and-customizing/Managing-Modules)
+- [Menyusun image kustom](/preparing-and-customizing/Creating-Custom-MiniOS-Images)
+- [CondinAPT](/development/CondinAPT)
